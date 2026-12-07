@@ -92,10 +92,10 @@ the default config); bits 12-15 are the D-pad, passed through the remap unchange
 | 7   | Square   | Examine                  |
 | 8   | Select   |                          |
 | 11  | Start    |                          |
-| 12  | D-pad    | Left                     |
-| 13  | D-pad    | Down                     |
-| 14  | D-pad    | Right                    |
-| 15  | D-pad    | Up                       |
+| 12  | D-pad    | Up                       |
+| 13  | D-pad    | Right                    |
+| 14  | D-pad    | Down                     |
+| 15  | D-pad    | Left                     |
 
 The vanilla scripts only use bits 4, 6, 7 and 12-15.
 
