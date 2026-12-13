@@ -18,7 +18,7 @@ Tests whether another entity is close to this one.
 | **Stack** | pops 1 |
 | **Result** | register 0: 1 if close, 0 if not |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 370 times in 49 fields |
+| **Used by the game** | 366 times in 48 fields |
 
 ## Arguments
 

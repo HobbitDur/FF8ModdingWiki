@@ -17,7 +17,7 @@ Prevents the player from talking to this entity.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 706 times in 151 fields |
+| **Used by the game** | 704 times in 150 fields |
 
 ## Example
 

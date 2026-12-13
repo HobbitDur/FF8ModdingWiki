@@ -17,7 +17,7 @@ Moves every sound effect to the left or to the right little by little.
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | once, in `doani2_2` |
+| **Used by the game** | never |
 
 ## Arguments
 
@@ -25,8 +25,8 @@ Push the stack values in this order: the last row is the top of the stack.
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack 1 (first pushed) | **Duration** | Number of frames | always `10` |
-| Stack 2 (top) | **Pan** | Final pan: 0 left, 128 centre, 255 right | always `0` |
+| Stack 1 (first pushed) | **Duration** | Number of frames | – |
+| Stack 2 (top) | **Pan** | Final pan: 0 left, 128 centre, 255 right | – |
 
 ## Description
 

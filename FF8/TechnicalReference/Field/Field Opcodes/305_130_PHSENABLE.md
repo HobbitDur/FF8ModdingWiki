@@ -27,7 +27,7 @@ Allows or forbids changing the party from the menu.
 
 ## Description
 
-Nothing happens if [PHSPOWER](../138-phspower/) has turned the function off.
+It is forbidden again each time the player enters a field. Nothing happens if [PHSPOWER](../138-phspower/) has turned the function off.
 
 ## Example
 

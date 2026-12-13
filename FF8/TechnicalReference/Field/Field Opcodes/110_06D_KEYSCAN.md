@@ -18,13 +18,13 @@ Tests whether a button is held down.
 | **Stack** | pops 1 |
 | **Result** | register 0: 1 or 0 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 462 times in 128 fields |
+| **Used by the game** | 459 times in 125 fields |
 
 ## Arguments
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Buttons** | Sum of the buttons to test | `0` to `65535`, mostly `192`, `128`, `16` |
+| Stack | **Buttons** | Sum of the buttons to test | `4` to `65535`, mostly `192`, `128`, `16` |
 
 ## Description
 

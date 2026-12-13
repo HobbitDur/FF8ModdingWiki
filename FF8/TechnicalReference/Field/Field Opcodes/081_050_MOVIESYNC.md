@@ -17,7 +17,7 @@ Waits until the current movie ends.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Waits until the movie ends |
-| **Used by the game** | 184 times in 81 fields |
+| **Used by the game** | 138 times in 74 fields |
 
 ## Example
 

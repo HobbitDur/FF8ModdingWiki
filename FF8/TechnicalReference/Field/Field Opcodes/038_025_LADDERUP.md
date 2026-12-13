@@ -17,7 +17,7 @@ Moves the entity up a ladder in a straight line, with an animation.
 | **Inline argument** | Triangle |
 | **Stack** | pops 4 |
 | **Script flow** | Waits until the climb ends |
-| **Used by the game** | 45 times in 6 fields |
+| **Used by the game** | 38 times in 4 fields |
 
 ## Arguments
 
@@ -28,7 +28,7 @@ Push the stack values in this order: the last row is the top of the stack.
 | Inline | **Triangle** | Walkmesh triangle at the end of the ladder | `5` to `143` |
 | Stack 1 (first pushed) | **X** | World X coordinate | `-5930` to `324` |
 | Stack 2 | **Y** | World Y coordinate | `-31250` to `737` |
-| Stack 3 | **Z** | World Z coordinate (height) | `-2777` to `2021` |
+| Stack 3 | **Z** | World Z coordinate (height) | `0` to `2021` |
 | Stack 4 (top) | **Animation** | Animation played while climbing | `0`, `3`, `4`, `5`, `6`, `7` |
 
 ## Description

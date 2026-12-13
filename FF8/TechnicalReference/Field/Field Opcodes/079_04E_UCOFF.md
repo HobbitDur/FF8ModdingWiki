@@ -17,7 +17,7 @@ Takes control away from the player and disables the menu. Used at the start of e
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 4,218 times in 761 fields |
+| **Used by the game** | 4,216 times in 759 fields |
 
 ## Description
 

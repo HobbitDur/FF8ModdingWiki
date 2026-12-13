@@ -17,7 +17,7 @@ Moves the entity down a ladder in three parts: getting on, climbing, getting off
 | **Inline argument** | Triangle |
 | **Stack** | pops 9 |
 | **Script flow** | Waits until the entity is off the ladder |
-| **Used by the game** | 123 times in 33 fields |
+| **Used by the game** | 119 times in 32 fields |
 
 ## Arguments
 

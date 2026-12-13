@@ -17,11 +17,11 @@ Waits until the animation of this background entity ends.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Waits until the animation ends |
-| **Used by the game** | 26 times in 10 fields |
+| **Used by the game** | 23 times in 7 fields |
 
 ## Example
 
-From `bg2f_1a`:
+From `bvtr_1`:
 
 ```
 BGANIMESYNC

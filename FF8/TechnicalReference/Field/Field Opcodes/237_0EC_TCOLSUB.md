@@ -17,7 +17,7 @@ Goes little by little from the current colour of the screen to a new one, which 
 | **Inline argument** | none |
 | **Stack** | pops 4 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 29 times in 13 fields |
+| **Used by the game** | 28 times in 12 fields |
 
 ## Arguments
 
@@ -25,9 +25,9 @@ Push the stack values in this order: the last row is the top of the stack.
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack 1 (first pushed) | **Red** | Final colour, 0 to 255 | `0`, `40`, `255` |
-| Stack 2 | **Green** |  | `0`, `50`, `80`, `150`, `255` |
-| Stack 3 | **Blue** |  | `0`, `50`, `120`, `150`, `255` |
+| Stack 1 (first pushed) | **Red** | Final colour, 0 to 255 | `0`, `40` |
+| Stack 2 | **Green** |  | `0`, `50`, `80`, `150` |
+| Stack 3 | **Blue** |  | `0`, `50`, `120`, `150` |
 | Stack 4 (top) | **Duration** | Number of frames | `10`, `15`, `20`, `30`, `90` |
 
 ## Description

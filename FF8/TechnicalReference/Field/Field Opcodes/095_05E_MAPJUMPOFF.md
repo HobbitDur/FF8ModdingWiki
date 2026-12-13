@@ -17,7 +17,7 @@ Prevents the player from leaving the field by walking through its exits.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 39 times in 27 fields |
+| **Used by the game** | 28 times in 26 fields |
 
 ## Description
 
@@ -25,7 +25,7 @@ Only the [gateways]({{ site.baseurl }}/technical-reference/field/field-file-form
 
 ## Example
 
-From `bg2f_1a`:
+From `bg2f_21`:
 
 ```
 MAPJUMPOFF

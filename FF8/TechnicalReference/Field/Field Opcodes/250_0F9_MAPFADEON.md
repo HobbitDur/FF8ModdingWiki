@@ -17,7 +17,7 @@ The screen fades to black when the player leaves the field. This is the normal b
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 17 times in 14 fields |
+| **Used by the game** | 13 times in 12 fields |
 
 ## Example
 

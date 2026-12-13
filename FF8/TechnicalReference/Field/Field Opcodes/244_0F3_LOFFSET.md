@@ -17,7 +17,7 @@ Moves the model offset from the last one to a new one, at constant speed.
 | **Inline argument** | none |
 | **Stack** | pops 4 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 1,143 times in 78 fields |
+| **Used by the game** | 1,083 times in 76 fields |
 
 ## Arguments
 

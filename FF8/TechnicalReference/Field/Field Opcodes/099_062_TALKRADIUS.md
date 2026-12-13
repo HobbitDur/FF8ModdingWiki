@@ -17,7 +17,7 @@ Sets how close the player must be to talk to this entity.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 320 times in 156 fields |
+| **Used by the game** | 303 times in 154 fields |
 
 ## Arguments
 

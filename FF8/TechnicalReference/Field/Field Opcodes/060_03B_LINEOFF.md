@@ -17,7 +17,7 @@ Turns the trigger line of this entity off: the player no longer starts its scrip
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 900 times in 268 fields |
+| **Used by the game** | 866 times in 261 fields |
 
 ## Example
 

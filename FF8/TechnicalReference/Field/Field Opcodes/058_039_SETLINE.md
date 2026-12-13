@@ -17,7 +17,7 @@ Places the line that starts the scripts of a line entity when the player reaches
 | **Inline argument** | none |
 | **Stack** | pops 6 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 1,106 times in 478 fields |
+| **Used by the game** | 1,105 times in 477 fields |
 
 ## Arguments
 

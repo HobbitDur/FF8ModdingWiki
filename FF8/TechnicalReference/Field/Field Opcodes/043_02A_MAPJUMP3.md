@@ -17,7 +17,7 @@ Leaves the field and loads another one. The height it takes is ignored.
 | **Inline argument** | Triangle |
 | **Stack** | pops 5 |
 | **Script flow** | Never continues: the script stays here until the field unloads |
-| **Used by the game** | 1,451 times in 353 fields |
+| **Used by the game** | 1,447 times in 350 fields |
 
 ## Arguments
 

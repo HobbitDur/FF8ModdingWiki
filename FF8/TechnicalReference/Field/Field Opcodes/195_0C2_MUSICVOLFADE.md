@@ -17,7 +17,7 @@ Sets the volume of a music, then changes it little by little.
 | **Inline argument** | none |
 | **Stack** | pops 4 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 11 times in 7 fields |
+| **Used by the game** | 9 times in 5 fields |
 
 ## Arguments
 
@@ -27,7 +27,7 @@ Push the stack values in this order: the last row is the top of the stack.
 |---|---|---|---|
 | Stack 1 (first pushed) | **Channel** | 0 for the main music, 1 for the second one ([DUALMUSIC](../0bb-dualmusic/)) | always `0` |
 | Stack 2 | **Duration** | Number of frames | `60`, `90`, `120`, `200`, `240` |
-| Stack 3 | **Start volume** | 0 to 127 | `0`, `10`, `55`, `127`, `180` |
+| Stack 3 | **Start volume** | 0 to 127 | `0`, `10`, `127` |
 | Stack 4 (top) | **End volume** | 0 to 127 | `0`, `30`, `100`, `127` |
 
 ## Description

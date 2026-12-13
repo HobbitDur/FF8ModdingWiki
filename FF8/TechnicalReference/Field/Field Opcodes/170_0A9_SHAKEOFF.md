@@ -17,7 +17,7 @@ Stops [SHAKE](../0a8-shake/). The current swing ends first.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 198 times in 83 fields |
+| **Used by the game** | 194 times in 81 fields |
 
 ## Example
 

@@ -17,7 +17,7 @@ Goes little by little from one colour to another, added to the picture.
 | **Inline argument** | none |
 | **Stack** | pops 7 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 86 times in 27 fields |
+| **Used by the game** | 85 times in 26 fields |
 
 ## Arguments
 

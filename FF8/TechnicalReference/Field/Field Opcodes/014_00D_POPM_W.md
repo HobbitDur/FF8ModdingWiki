@@ -17,7 +17,7 @@ Stores the top of the stack in a 16-bit savemap variable.
 | **Inline argument** | Variable |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 1,662 times in 362 fields |
+| **Used by the game** | 1,659 times in 360 fields |
 
 ## Arguments
 

@@ -17,7 +17,7 @@ Repeats an animation of the background. The script does not wait.
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 330 times in 171 fields |
+| **Used by the game** | 310 times in 168 fields |
 
 ## Arguments
 

@@ -17,7 +17,7 @@ Makes the controller vibrate.
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 140 times in 57 fields |
+| **Used by the game** | 127 times in 53 fields |
 
 ## Arguments
 
@@ -26,7 +26,7 @@ Push the stack values in this order: the last row is the top of the stack.
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
 | Stack 1 (first pushed) | **Pattern** | Index in the table of vibration patterns | `0` to `44` |
-| Stack 2 (top) | **Priority** | A vibration can only replace one with the same priority or a lower one | `1` to `20`, mostly `1`, `3`, `2` |
+| Stack 2 (top) | **Priority** | A vibration can only replace one with the same priority or a lower one | `1`, `2`, `3` |
 
 ## Description
 

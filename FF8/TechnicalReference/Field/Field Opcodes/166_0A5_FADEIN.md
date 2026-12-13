@@ -17,7 +17,7 @@ Fades the screen from black to the picture, in 16 frames.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 1,320 times in 852 fields |
+| **Used by the game** | 1,319 times in 851 fields |
 
 ## Description
 

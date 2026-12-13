@@ -17,7 +17,7 @@ Enables random battles.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 315 times in 258 fields |
+| **Used by the game** | 311 times in 255 fields |
 
 ## Description
 

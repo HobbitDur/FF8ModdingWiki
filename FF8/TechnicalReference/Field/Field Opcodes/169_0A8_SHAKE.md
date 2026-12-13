@@ -17,7 +17,7 @@ Shakes the screen until [SHAKEOFF](../0a9-shakeoff/).
 | **Inline argument** | none |
 | **Stack** | pops 4 |
 | **Script flow** | Continues on the next frame |
-| **Used by the game** | 207 times in 93 fields |
+| **Used by the game** | 206 times in 92 fields |
 
 ## Arguments
 

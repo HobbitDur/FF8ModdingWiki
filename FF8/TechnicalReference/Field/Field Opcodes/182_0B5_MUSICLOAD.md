@@ -17,13 +17,13 @@ Loads a music, without playing it.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Waits until the music is loaded |
-| **Used by the game** | 717 times in 343 fields |
+| **Used by the game** | 715 times in 341 fields |
 
 ## Arguments
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Music** | Music number | `0` to `128` |
+| Stack | **Music** | Music number | `0` to `97` |
 
 ## Description
 

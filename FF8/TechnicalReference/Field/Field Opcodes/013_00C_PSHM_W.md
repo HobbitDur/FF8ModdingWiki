@@ -17,7 +17,7 @@ Reads an unsigned 16-bit savemap variable and pushes it on the stack.
 | **Inline argument** | Variable |
 | **Stack** | pops nothing, pushes 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 7,930 times in 565 fields |
+| **Used by the game** | 7,912 times in 563 fields |
 
 ## Arguments
 

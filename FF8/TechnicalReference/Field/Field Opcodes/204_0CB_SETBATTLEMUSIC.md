@@ -17,13 +17,13 @@ Chooses the music of the next battles.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 110 times in 63 fields |
+| **Used by the game** | 109 times in 62 fields |
 
 ## Arguments
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Music** | Music number | `1`, `5`, `13`, `59`, `62`, `93` |
+| Stack | **Music** | Music number | `5`, `13`, `59`, `62`, `93` |
 
 ## Description
 

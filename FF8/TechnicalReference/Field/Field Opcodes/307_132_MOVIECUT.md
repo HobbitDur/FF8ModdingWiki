@@ -21,7 +21,7 @@ Turns off every movie: [MOVIEREADY](../0a3-movieready/), [MOVIE](../04f-movie/) 
 
 ## Description
 
-It is a debug opcode. The setting is saved with the game, and no opcode turns the movies on again.
+It is a debug opcode. It lasts until the player leaves the field: the setting is reset each time a field loads.
 
 ## Example
 

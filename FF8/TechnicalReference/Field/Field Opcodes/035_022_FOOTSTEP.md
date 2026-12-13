@@ -17,7 +17,7 @@ Chooses the footstep sounds of the entity, for example for grass or metal.
 | **Inline argument** | Second foot |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 31 times in 16 fields |
+| **Used by the game** | 29 times in 14 fields |
 
 ## Arguments
 

@@ -17,7 +17,7 @@ Sets the size of the round shadow under the entity.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 79 times in 33 fields |
+| **Used by the game** | 77 times in 32 fields |
 
 ## Arguments
 

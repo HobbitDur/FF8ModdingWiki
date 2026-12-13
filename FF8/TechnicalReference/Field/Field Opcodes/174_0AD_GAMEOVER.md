@@ -17,7 +17,7 @@ Ends the game and goes back to the title screen.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Never continues |
-| **Used by the game** | 6 times in 5 fields |
+| **Used by the game** | 4 times in 3 fields |
 
 ## Description
 

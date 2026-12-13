@@ -17,7 +17,7 @@ Finds the entities of the current party members again.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 140 times in 55 fields |
+| **Used by the game** | 133 times in 54 fields |
 
 ## Description
 

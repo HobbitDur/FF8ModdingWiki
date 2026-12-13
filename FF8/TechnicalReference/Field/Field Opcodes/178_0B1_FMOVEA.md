@@ -17,7 +17,7 @@ Moves the entity to another entity. It faces the way it goes, but its animation 
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Waits until the entity arrives |
-| **Used by the game** | 6 times in 5 fields |
+| **Used by the game** | 4 times in 3 fields |
 
 ## Arguments
 
@@ -26,7 +26,7 @@ Push the stack values in this order: the last row is the top of the stack.
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
 | Stack 1 (first pushed) | **Entity** | ID of the entity to go to, pushed with [PSHAC](../013-pshac/) | entity IDs |
-| Stack 2 (top) | **Stop distance** | The entity stops this far from the target, plus its own push radius. 0 goes to the exact point | `0`, `1`, `80`, `170` |
+| Stack 2 (top) | **Stop distance** | The entity stops this far from the target, plus its own push radius. 0 goes to the exact point | `0`, `80`, `170` |
 
 ## Description
 

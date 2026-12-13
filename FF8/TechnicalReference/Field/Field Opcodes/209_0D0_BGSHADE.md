@@ -17,7 +17,7 @@ Changes the colour of a part of the background from one to another, and waits.
 | **Inline argument** | none |
 | **Stack** | pops 7 |
 | **Script flow** | Waits until the fade ends |
-| **Used by the game** | 902 times in 119 fields |
+| **Used by the game** | 891 times in 116 fields |
 
 ## Arguments
 

@@ -17,7 +17,7 @@ Plays a sound effect from the sound list of the field.
 | **Inline argument** | Sound |
 | **Stack** | pops 3 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 3,972 times in 479 fields |
+| **Used by the game** | 3,968 times in 477 fields |
 
 ## Arguments
 

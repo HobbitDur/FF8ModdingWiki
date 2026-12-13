@@ -17,7 +17,7 @@ Plays an animation, and repeats it. The script does not wait.
 | **Inline argument** | Animation |
 | **Stack** | unchanged |
 | **Script flow** | Continues on the next frame |
-| **Used by the game** | 1,104 times in 251 fields |
+| **Used by the game** | 1,102 times in 250 fields |
 
 ## Arguments
 

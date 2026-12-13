@@ -17,7 +17,7 @@ Closes a message window.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Waits until the window has closed |
-| **Used by the game** | 1,345 times in 258 fields |
+| **Used by the game** | 1,326 times in 250 fields |
 
 ## Arguments
 

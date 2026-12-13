@@ -17,7 +17,7 @@ Chooses the 3D model of the entity.
 | **Inline argument** | Model |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 7,633 times in 881 fields |
+| **Used by the game** | 7,543 times in 866 fields |
 
 ## Arguments
 
@@ -31,7 +31,7 @@ Use it in the first script of the entity: models are loaded once, when the field
 
 ## Example
 
-From `bccent12`:
+From `bccent1a`:
 
 ```
 SETMODEL 0  # Model

@@ -17,7 +17,7 @@ Removes the entity from the field. It only works in the first script of the enti
 | **Inline argument** | Unused |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 2,670 times in 412 fields |
+| **Used by the game** | 2,646 times in 410 fields |
 
 ## Arguments
 

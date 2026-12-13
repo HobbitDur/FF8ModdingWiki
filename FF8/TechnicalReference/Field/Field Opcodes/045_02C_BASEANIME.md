@@ -17,7 +17,7 @@ Sets the idle, walk and run animations of the entity.
 | **Inline argument** | Idle |
 | **Stack** | pops 2 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 7,724 times in 881 fields |
+| **Used by the game** | 7,634 times in 866 fields |
 
 ## Arguments
 
@@ -35,7 +35,7 @@ The engine plays them by itself: the walk or run animation while the entity move
 
 ## Example
 
-From `bccent12`:
+From `bccent1a`:
 
 ```
 PSHN_L 2     # Run

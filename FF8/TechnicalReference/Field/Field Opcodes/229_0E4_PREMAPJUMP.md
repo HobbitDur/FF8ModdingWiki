@@ -17,7 +17,7 @@ Tells the engine where an exit made by a script leads, without jumping. It has n
 | **Inline argument** | none |
 | **Stack** | pops 4 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 790 times in 252 fields |
+| **Used by the game** | 787 times in 250 fields |
 
 ## Arguments
 
@@ -25,10 +25,10 @@ Push the stack values in this order: the last row is the top of the stack.
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack 1 (first pushed) | **Field** | Destination field ID | `0` to `8341` |
+| Stack 1 (first pushed) | **Field** | Destination field ID | `0` to `973` |
 | Stack 2 | **X** | Where the exit is | `-10079` to `16886` (11% computed) |
 | Stack 3 | **Y** |  | `-32242` to `14968` |
-| Stack 4 (top) | **Z** |  | `-8032` to `14146`, mostly `0`, `-8`, `8341` |
+| Stack 4 (top) | **Z** |  | `-8032` to `14146`, mostly `0`, `-8`, `567` |
 
 ## Description
 

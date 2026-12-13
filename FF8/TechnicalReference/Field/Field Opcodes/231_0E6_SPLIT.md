@@ -17,7 +17,7 @@ Sends each of the three party members to a point. Used at the start of scenes.
 | **Inline argument** | none |
 | **Stack** | pops 9 |
 | **Script flow** | Waits until all have arrived |
-| **Used by the game** | 95 times in 55 fields |
+| **Used by the game** | 90 times in 54 fields |
 
 ## Arguments
 

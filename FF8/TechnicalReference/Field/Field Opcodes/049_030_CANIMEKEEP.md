@@ -17,7 +17,7 @@ Plays the chosen frames of an animation, then stays on the last frame. The scrip
 | **Inline argument** | Animation |
 | **Stack** | pops 2 |
 | **Script flow** | Waits until the animation ends, then continues on the next frame |
-| **Used by the game** | 3,451 times in 396 fields |
+| **Used by the game** | 3,439 times in 395 fields |
 
 ## Arguments
 

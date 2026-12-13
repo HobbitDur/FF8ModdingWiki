@@ -17,7 +17,7 @@ Plays an animation of the background once, and waits for its end.
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Waits until the animation ends |
-| **Used by the game** | 630 times in 191 fields |
+| **Used by the game** | 629 times in 190 fields |
 
 ## Arguments
 

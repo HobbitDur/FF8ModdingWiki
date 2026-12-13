@@ -18,7 +18,7 @@ Reads how the last battle ended.
 | **Stack** | unchanged |
 | **Result** | register 0: see below |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 31 times in 25 fields |
+| **Used by the game** | 29 times in 23 fields |
 
 ## Description
 

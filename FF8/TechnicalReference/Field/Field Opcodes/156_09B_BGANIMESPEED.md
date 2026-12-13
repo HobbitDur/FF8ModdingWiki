@@ -17,7 +17,7 @@ Sets how long each state of a background animation stays on the screen.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 932 times in 342 fields |
+| **Used by the game** | 931 times in 341 fields |
 
 ## Arguments
 

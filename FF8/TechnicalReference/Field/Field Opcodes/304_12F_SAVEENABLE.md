@@ -25,6 +25,10 @@ Allows or forbids saving from the menu.
 |---|---|---|---|
 | Stack | **Allowed** | 1 allows it, 0 forbids it | `0`, `1` |
 
+## Description
+
+Saving is forbidden again each time the player enters a field.
+
 ## Example
 
 From `bchtr_1`:

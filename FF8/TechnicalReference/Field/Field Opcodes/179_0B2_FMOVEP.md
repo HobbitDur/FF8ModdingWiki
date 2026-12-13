@@ -17,7 +17,7 @@ Moves the entity to a party member. It faces the way it goes, but its animation 
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Waits until the entity arrives |
-| **Used by the game** | 2 times in 1 field |
+| **Used by the game** | never |
 
 ## Arguments
 

@@ -17,7 +17,7 @@ Sets how far the head of this entity can turn, so that it stays natural.
 | **Inline argument** | none |
 | **Stack** | pops 3 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 33 times in 19 fields |
+| **Used by the game** | 31 times in 17 fields |
 
 ## Arguments
 

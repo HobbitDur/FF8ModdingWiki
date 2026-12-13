@@ -17,7 +17,7 @@ Plays an animation, then stays on the last frame. The script waits for the end.
 | **Inline argument** | Animation |
 | **Stack** | unchanged |
 | **Script flow** | Waits until the animation ends, then continues on the next frame |
-| **Used by the game** | 4,210 times in 482 fields |
+| **Used by the game** | 4,209 times in 481 fields |
 
 ## Arguments
 

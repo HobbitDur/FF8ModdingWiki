@@ -17,13 +17,13 @@ Sets the size of the entity for collisions and for its push script.
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 1,301 times in 275 fields |
+| **Used by the game** | 1,298 times in 274 fields |
 
 ## Arguments
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Radius** | World units. 48 by default | `0` to `4000`, mostly `1`, `48`, `150` |
+| Stack | **Radius** | World units. 48 by default | `0` to `4000`, mostly `1`, `48`, `8` |
 
 ## Description
 

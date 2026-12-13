@@ -17,11 +17,11 @@ Goes back to the default footstep sounds, after [FOOTSTEP](../022-footstep/).
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 20 times in 5 fields |
+| **Used by the game** | 16 times in 4 fields |
 
 ## Example
 
-From `bg2f_1a`:
+From `dogate_1`:
 
 ```
 FOOTSTEPCUT

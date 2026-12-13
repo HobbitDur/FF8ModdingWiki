@@ -87,7 +87,7 @@ Every page has the same sections:
 | Notes | Traps, bugs, and corrections of older documentation |
 | PC implementation | Functions and variables of `FF8_EN.exe` |
 
-"Values in the game scripts" comes from all the scripts of the PC version (882 files, 1.4 million instructions). "Computed" means that the script gives a variable or the result of a calculation instead of a number.
+"Values in the game scripts" comes from the 866 field scripts the PC version can load (1.4 million instructions). Sixteen more files, such as `bg2f_1a` and `logo`, are left out: they use an older format with other opcode numbers, and their fields are not in `maplist`. "Computed" means that the script gives a variable or the result of a calculation instead of a number.
 
 Nine opcodes have no known name: their pages are called UNKNOWN, with the number used by older documentation and by tools, but what they do is known.
 

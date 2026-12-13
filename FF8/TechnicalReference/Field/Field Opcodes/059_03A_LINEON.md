@@ -17,7 +17,7 @@ Turns the trigger line of this entity on.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 160 times in 64 fields |
+| **Used by the game** | 125 times in 59 fields |
 
 ## Description
 

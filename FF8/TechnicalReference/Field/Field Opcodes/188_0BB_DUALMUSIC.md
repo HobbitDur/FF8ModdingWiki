@@ -17,13 +17,13 @@ Plays the music loaded by [MUSICLOAD](../0b5-musicload/) on top of the current o
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues on the next frame |
-| **Used by the game** | 18 times in 14 fields |
+| **Used by the game** | 16 times in 12 fields |
 
 ## Arguments
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Volume** | 0 to 127 | `0`, `10`, `15`, `60`, `80`, `127` |
+| Stack | **Volume** | 0 to 127 | `0`, `15`, `60`, `80`, `127` |
 
 ## Description
 

@@ -17,7 +17,7 @@ Waits until the colour change of the screen ends.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Waits until the colour change ends |
-| **Used by the game** | 546 times in 186 fields |
+| **Used by the game** | 486 times in 184 fields |
 
 ## Description
 

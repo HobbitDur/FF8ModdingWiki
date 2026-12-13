@@ -17,7 +17,7 @@ Sets the three animations used by [LADDERUP2](../027-ladderup2/) and [LADDERDOWN
 | **Inline argument** | Bottom |
 | **Stack** | pops 2 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 288 times in 44 fields |
+| **Used by the game** | 285 times in 42 fields |
 
 ## Arguments
 
@@ -26,8 +26,8 @@ Push the stack values in this order: the last row is the top of the stack.
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
 | Inline | **Bottom** | Animation for getting on or off at the bottom | `0`, `3`, `4`, `5`, `6`, `11` |
-| Stack 1 (first pushed) | **Top** | Animation for getting on or off at the top | `-2619` to `8`, mostly `4`, `5`, `0` |
-| Stack 2 (top) | **Climb** | Animation played while climbing | `0`, `3`, `4`, `5`, `12`, `8341` |
+| Stack 1 (first pushed) | **Top** | Animation for getting on or off at the top | `0`, `3`, `4`, `5`, `6`, `7`, `8` |
+| Stack 2 (top) | **Climb** | Animation played while climbing | `3`, `4`, `5`, `12` |
 
 ## Description
 

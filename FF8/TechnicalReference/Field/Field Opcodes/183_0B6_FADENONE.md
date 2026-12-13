@@ -17,7 +17,7 @@ Shows the picture at once and removes any fade or colour.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 58 times in 49 fields |
+| **Used by the game** | 56 times in 47 fields |
 
 ## Description
 

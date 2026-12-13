@@ -17,7 +17,7 @@ Walking into this entity no longer starts its push script.
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 223 times in 77 fields |
+| **Used by the game** | 220 times in 74 fields |
 
 ## Description
 

@@ -17,7 +17,7 @@ Sets the speed of the text of a window.
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 22 times in 2 fields |
+| **Used by the game** | 2 times in 1 field |
 
 ## Arguments
 
@@ -31,6 +31,16 @@ Push the stack values in this order: the last row is the top of the stack.
 ## Description
 
 The normal speed comes from the player's settings and is set again when a field loads.
+
+## Example
+
+From `rgcock3`:
+
+```
+PSHN_L 1     # Window
+PSHN_L 6144  # Speed
+SETMESSPEED
+```
 
 ## Notes
 

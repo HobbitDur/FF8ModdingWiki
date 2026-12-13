@@ -17,7 +17,7 @@ Starts the movie prepared by [MOVIEREADY](../0a3-movieready/).
 | **Inline argument** | none |
 | **Stack** | unchanged |
 | **Script flow** | Waits until the movie is ready, then continues |
-| **Used by the game** | 199 times in 90 fields |
+| **Used by the game** | 138 times in 75 fields |
 
 ## Description
 

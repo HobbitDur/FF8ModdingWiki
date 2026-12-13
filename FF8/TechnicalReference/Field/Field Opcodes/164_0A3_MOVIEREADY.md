@@ -17,7 +17,7 @@ Prepares a movie, to be started by [MOVIE](../04f-movie/).
 | **Inline argument** | none |
 | **Stack** | pops 2 |
 | **Script flow** | Continues on the next frame |
-| **Used by the game** | 156 times in 90 fields |
+| **Used by the game** | 139 times in 75 fields |
 
 ## Arguments
 
