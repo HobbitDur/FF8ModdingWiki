@@ -6,29 +6,44 @@ nav_order: 160
 permalink: /technical-reference/field/field-opcodes/09f-setgeta/
 ---
 
--   Opcode: **0x09F**
--   Short name: **SETGETA**
--   Long name: Set/Get Actor?
+# SETGETA: set the model height
 
-#### Argument
+Stores a height offset for the model. No visible effect was found on PC.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x09F` |
+| **Category** | Model |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,875 times in 552 fields |
 
-#### Stack
+## Arguments
 
-  
-*Height offset ("geta")*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Height** | 17 by default | `0` to `255` |
 
-**SETGETA**
+## Description
 
-#### Description
+*Geta* are Japanese raised sandals: the value was probably meant to raise the model from the ground. The PC version writes it in the model data, but nothing that reads it was found in the model code. To move the model, use [DOFFSET](../0f0-doffset/).
 
-Sets a per-actor vertical/height offset for this entity's model ("geta", Japanese for raised clog/elevation). The handler pops one byte and stores it in the entity field at `entity+599`; unless a global suppression bit is set (`dword_1D9CDDC & 2`) it also copies the value into the actor's model instance (`+97`), which applies the elevation to the rendered model. Because the value keys off the model, it is the same for a given character in a given field. Returns 2.
+## Example
 
-PC handler: `SCRIPT_SETGETA`.
+From `bcform1a`:
 
-## Function addresses
+```
+PSHN_L 240  # Height
+SETGETA
+```
 
-| Function | Address | Description |
+## See also
+
+[SETROOTTRANS](../0a0-setroottrans/), [DOFFSET](../0f0-doffset/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETGETA` | 0x526C30 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SETGETA` | 0x526C30 | Opcode handler |

@@ -6,29 +6,44 @@ nav_order: 100
 permalink: /technical-reference/field/field-opcodes/063-pushradius/
 ---
 
--   Opcode: **0x063**
--   Short name: **PUSHRADIUS**
--   Long name: Set Push Radius
+# PUSHRADIUS: set push distance
 
-#### Argument
+Sets the size of the entity for collisions and for its push script.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x063` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,301 times in 275 fields |
 
-#### Stack
+## Arguments
 
-  
-*Distance*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Radius** | World units. 48 by default | `0` to `4000`, mostly `1`, `48`, `150` |
 
-**PUSHRADIUS**
+## Description
 
-#### Description
+It is the collision radius: it also keeps other entities away, and is added to the distances of [MOVE](../03e-move/), [TALKRADIUS](../062-talkradius/) and [ISTOUCH](../05b-istouch/).
 
-Pops one value and stores it as this entity's push radius (+502): the distance at which the player triggers this entity's **push** script. Most events have a push radius of 48 when active and a push radius of 1 when inactive.
+## Example
 
-PC handler: `SCRIPT_PUSHRADIUS`.
+From `bccent_1`:
 
-## Function addresses
+```
+PSHN_L 1    # Radius
+PUSHRADIUS
+```
 
-| Function | Address | Description |
+## See also
+
+[PUSHON](../059-pushon/), [THROUGHON](../067-throughon/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_PUSHRADIUS` | 0x51EE00 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_PUSHRADIUS` | 0x51EE00 | Opcode handler |

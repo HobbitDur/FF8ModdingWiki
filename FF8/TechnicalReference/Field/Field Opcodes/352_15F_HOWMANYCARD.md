@@ -6,32 +6,46 @@ nav_order: 352
 permalink: /technical-reference/field/field-opcodes/15f-howmanycard/
 ---
 
--   Opcode: **0x15F**
--   Short name: **HOWMANYCARD**
--   Long name: How Many Card
+# HOWMANYCARD: count a card
 
-#### Argument
+Counts how many copies of a card the player has.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x15F` |
+| **Category** | Items, money and cards |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: number of copies, or -1 if the player never had the card |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | once, in `tipub1` |
 
-#### Stack
+## Arguments
 
-Card ID
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Card** | [Card ID]({{ site.baseurl }}/technical-reference/list/card-list/): 0 to 76 normal, 77 to 109 rare | always `12` |
 
-**HOWMANYCARD**
+## Description
 
-#### Description
+For a rare card, the result is 1 if the player has it and 0 if someone else does.
 
-Stores in `I[0]` how many copies of card **Card ID** the player owns.
+## Example
 
-- **Normal card** (ID 0-76): the number of copies, or `-1` if the card was
-  never owned.
-- **Rare card** (ID 77-109): `1` if the player holds it (location `240`), `0`
-  if someone else holds it, `-1` if it was never obtained.
+From `tipub1`:
 
-#### Reference (addresses)
+```
+PSHN_L 12    # Card
+HOWMANYCARD
+```
 
-| Function             | Address  | Description                 |
-|----------------------|----------|-----------------------------|
-| `SCRIPT_HOWMANYCARD` | 0x522540 | Field script opcode handler |
-| `GetOwnedCardCount`  | 0x534950 | Count routine               |
+## See also
+
+[WHERECARD](../160-wherecard/), [GETCARD](../136-getcard/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_HOWMANYCARD` | 0x522540 | Opcode handler |
+| `GetOwnedCardCount` | 0x534950 | Counts the card |

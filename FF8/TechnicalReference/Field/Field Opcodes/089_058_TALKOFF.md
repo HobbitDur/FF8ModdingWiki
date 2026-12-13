@@ -6,26 +6,33 @@ nav_order: 89
 permalink: /technical-reference/field/field-opcodes/058-talkoff/
 ---
 
--   Opcode: **0x058**
--   Short name: **TALKOFF**
--   Long name: Talk script off
+# TALKOFF: talk off
 
-#### Argument
+Prevents the player from talking to this entity.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x058` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 706 times in 151 fields |
 
-#### Stack
+## Example
 
-none
+From `bccent1a`:
 
-#### Description
+```
+TALKOFF
+```
 
-Disables talking to this entity by setting its talk-disabled flag (+587 = 1). No stack use.
+## See also
 
-PC handler: `SCRIPT_TALKOFF`.
+[TALKON](../057-talkon/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_TALKOFF` | 0x51EBD0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_TALKOFF` | 0x51EBD0 | Opcode handler |

@@ -6,29 +6,58 @@ nav_order: 182
 permalink: /technical-reference/field/field-opcodes/0b5-musicload/
 ---
 
--   Opcode: **0x0B5**
--   Short name: **MUSICLOAD**
--   Long name: Load Music
+# MUSICLOAD: load a music
 
-#### Argument
+Loads a music, without playing it.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0B5` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Waits until the music is loaded |
+| **Used by the game** | 717 times in 343 fields |
 
-#### Stack
+## Arguments
 
-  
-*Music Track*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Music** | Music number | `0` to `128` |
 
-**MUSICLOAD**
+## Description
 
-#### Description
+To change the music, use [MUSICLOAD](../0b5-musicload/), then one of these:
 
-Preloads a new field music track. The handler pops one byte (the track number) into the savemap and kicks off an asynchronous load of that AKAO sequence. It blocks the script until the load finishes, returning 1 (wait) while loading and 2 once the track is ready. Start the loaded track with [MUSICCHANGE](../0b4-musicchange/).
+| Opcode | Effect |
+|---|---|
+| [MUSICCHANGE](../0b4-musicchange/) | Replaces the current music |
+| [CROSSMUSIC](../0ba-crossmusic/) | Replaces it, with a given volume |
+| [DUALMUSIC](../0bb-dualmusic/) | Plays it on top of the current music |
+| [MUSICSKIP](../144-musicskip/), [CHOICEMUSIC](../135-choicemusic/), [MUSICREPLAY](../141-musicreplay/) | See their pages |
 
-PC handler: `SCRIPT_MUSICLOAD`.
+Random battles are disabled until the music starts.
 
-## Function addresses
+## Example
 
-| Function | Address | Description |
+From `bcform1a`:
+
+```
+PSHN_L 59  # Music
+MUSICLOAD
+```
+
+## Notes
+
+-   If two musics are already playing ([DUALMUSIC](../0bb-dualmusic/)), nothing is loaded.
+
+## See also
+
+[MUSICCHANGE](../0b4-musicchange/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MUSICLOAD` | 0x51F730 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MUSICLOAD` | 0x51F730 | Opcode handler |
+| `Music_LoadTrackToSpareBuffer` | 0x52CD10 | Loads a music |

@@ -6,29 +6,44 @@ nav_order: 305
 permalink: /technical-reference/field/field-opcodes/130-phsenable/
 ---
 
--   Opcode: **0x130**
--   Short name: **PHSENABLE**
--   Long name: Set PHS Enabled
+# PHSENABLE: allow changing the party
 
-#### Argument
+Allows or forbids changing the party from the menu.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x130` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 167 times in 72 fields |
 
-#### Stack
+## Arguments
 
-  
-*0=disable, 1=enable*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Allowed** | 1 allows it, 0 forbids it | `0`, `1` |
 
-**PHSENABLE**
+## Description
 
-#### Description
+Nothing happens if [PHSPOWER](../138-phspower/) has turned the function off.
 
-Enables or disables the PHS (switch) submenu. The handler pops one value and, unless the savemap misc flag `0x200` is set, sets (non-zero) or clears (0) bit 2 of the savemap "can save here" flags — the same bit that gates PHS access.
+## Example
 
-PC handler: `SCRIPT_PHSENABLE`.
+From `bchtr_1`:
 
-## Function addresses
+```
+PSHN_L 1   # Allowed
+PHSENABLE
+```
 
-| Function | Address | Description |
+## See also
+
+[PHSPOWER](../138-phspower/), [SAVEENABLE](../12f-saveenable/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_PHSENABLE` | 0x522280 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_PHSENABLE` | 0x522280 | Opcode handler |

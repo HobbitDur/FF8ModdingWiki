@@ -6,31 +6,52 @@ nav_order: 142
 permalink: /technical-reference/field/field-opcodes/08d-submember/
 ---
 
--   Opcode: **0x08D**
--   Short name: **SUBMEMBER**
--   Long name: Remove party member from game
+# SUBMEMBER: remove from the group
 
-#### Argument
+Makes a character unavailable and takes off what they have junctioned.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x08D` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 57 times in 11 fields |
 
-#### Stack
+## Arguments
 
-  
-*Player-Character ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Character** | Character ID: 0 Squall, 1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea, 8 Laguna, 9 Kiros, 10 Ward | `0` to `10`, mostly `5`, `2`, `3` |
 
-**SUBMEMBER**
+## Description
 
-#### Description
+The character is not taken out of the party of three: use [SUBPARTY](../087-subparty/) or [SETPARTY](../08a-setparty/) too.
 
-Removes a PC from the available roster (and therefore from the active party). The handler pops one word (the character id), releases that character's loaded model, then clears their availability flags: main-cast ids clear the low bits of `SG_ARRAY_CHARA_DATA[id].Exists`, and Laguna-party ids 8-10 clear the matching `miscFlag` bit. Ids 6 and 7 additionally run their own cleanup routine. Returns 2.
+The game keeps several things separate:
 
-See [SETPARTY](../08a-setparty/) for the character id list.
+| | Opcodes |
+|---|---|
+| Who the player can choose (the members shown in the PHS) | [ADDMEMBER](../08c-addmember/), [SUBMEMBER](../08d-submember/), [ISMEMBER](../08e-ismember/) |
+| Who is in the party of three | [SETPARTY](../08a-setparty/), [ADDPARTY](../086-addparty/), [SUBPARTY](../087-subparty/), [CHANGEPARTY](../088-changeparty/), [ISPARTY](../08b-isparty/) |
+| Which entities of the field follow the player | [REFRESHPARTY](../089-refreshparty/), [JOIN](../093-join/), [SPLIT](../0e6-split/), [FOLLOWON](../0ac-followon/), [FOLLOWOFF](../0ab-followoff/) |
 
-PC handler: `SCRIPT_SUBMEMBER`.
+## Example
 
-## Function addresses
+From `test1`:
 
-| Function | Address | Description |
+```
+PSHN_L 5   # Character
+SUBMEMBER
+```
+
+## See also
+
+[ADDMEMBER](../08c-addmember/), [SUBPARTY](../087-subparty/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SUBMEMBER` | 0x51E710 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SUBMEMBER` | 0x51E710 | Opcode handler |

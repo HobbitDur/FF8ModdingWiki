@@ -6,26 +6,37 @@ nav_order: 268
 permalink: /technical-reference/field/field-opcodes/10b-battlecut/
 ---
 
--   Opcode: **0x10B**
--   Short name: **BATTLECUT**
--   Long name: (?)
+# BATTLECUT: turn all battles off
 
-#### Argument
+Turns off every battle: random ones and those started by [BATTLE](../069-battle/).
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x10B` |
+| **Category** | Battle |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 5 times in 5 fields |
 
-#### Stack
+## Description
 
-none
+It is a debug opcode: from then on [BATTLE](../069-battle/) does nothing and [BATTLEON](../06b-battleon/) has no effect. The setting is saved with the game, and no opcode turns the battles on again.
 
-#### Description
+## Example
 
-Disables battles on the current field: the handler sets the savemap `battleOff` flag to 1 and also sets a misc-flag bit (`VAR_MISC_FLAG_UNK6`). While `battleOff` is set, random encounters do not trigger. Takes no stack arguments. It is mostly seen in debug rooms, but the effect is real.
+From `bgmast_6`:
 
-PC handler: `SCRIPT_BATTLECUT`.
+```
+BATTLECUT
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[BATTLE](../069-battle/), [BATTLEOFF](../06c-battleoff/), [MOVIECUT](../132-moviecut/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_BATTLECUT` | 0x523350 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_BATTLECUT` | 0x523350 | Opcode handler |

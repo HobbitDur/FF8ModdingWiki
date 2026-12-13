@@ -6,26 +6,49 @@ nav_order: 181
 permalink: /technical-reference/field/field-opcodes/0b4-musicchange/
 ---
 
--   Opcode: **0x0B4**
--   Short name: **MUSICCHANGE**
--   Long name: Start music
+# MUSICCHANGE: play the loaded music
 
-#### Argument
+Plays the music loaded by [MUSICLOAD](../0b5-musicload/) instead of the current one.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0B4` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 578 times in 322 fields |
 
-#### Stack
+## Description
 
-none
+To change the music, use [MUSICLOAD](../0b5-musicload/), then one of these:
 
-#### Description
+| Opcode | Effect |
+|---|---|
+| [MUSICCHANGE](../0b4-musicchange/) | Replaces the current music |
+| [CROSSMUSIC](../0ba-crossmusic/) | Replaces it, with a given volume |
+| [DUALMUSIC](../0bb-dualmusic/) | Plays it on top of the current music |
+| [MUSICSKIP](../144-musicskip/), [CHOICEMUSIC](../135-choicemusic/), [MUSICREPLAY](../141-musicreplay/) | See their pages |
 
-Starts playing the music track preloaded by [MUSICLOAD](../0b5-musicload/), replacing the current field music. Takes no arguments and pops nothing. If nothing has been loaded (the load flag `unk_1D9CDE0` is 0) it does nothing and returns 2. Otherwise it clears the load flag, plays the loaded track, applies the saved music volume and returns 3 (yield).
+## Example
 
-PC handler: `SCRIPT_MUSICCHANGE`.
+From `bcform1a`:
 
-## Function addresses
+```
+MUSICCHANGE
+```
 
-| Function | Address | Description |
+## Notes
+
+-   Does nothing if no music is loaded.
+
+## See also
+
+[MUSICLOAD](../0b5-musicload/), [MUSICVOL](../0c0-musicvol/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MUSICCHANGE` | 0x51F7F0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MUSICCHANGE` | 0x51F7F0 | Opcode handler |
+| `PlayMusic_SdMusicPlay` | 0x46B510 | Plays a music |

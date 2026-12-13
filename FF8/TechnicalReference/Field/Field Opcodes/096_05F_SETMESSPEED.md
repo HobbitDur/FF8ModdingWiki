@@ -6,33 +6,43 @@ nav_order: 96
 permalink: /technical-reference/field/field-opcodes/05f-setmesspeed/
 ---
 
--   Opcode: **0x05F**
--   Short name: **SETMESSPEED**
--   Long name: Set Message Speed
+# SETMESSPEED: set message speed
 
-#### Argument
+Sets the speed of the text of a window.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x05F` |
+| **Category** | Messages |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 22 times in 2 fields |
 
-#### Stack
+## Arguments
 
-  
-*Message Channel*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Speed (always 6144)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Window** | Message window, 0 to 7 | `0`, `1` |
+| Stack 2 (top) | **Speed** | Higher is faster | always `6144` |
 
-**SETMESSPEED**
+## Description
 
-#### Description
+The normal speed comes from the player's settings and is set again when a field loads.
 
-Reads two stack values (message channel and speed) and calls the text engine's set-message-speed routine with them. Higher speed values print the message faster.
+## Notes
 
-This is only used twice and both in the same place: During the Ragnarok scene right before the dialogue goes to "auto-play" mode and that dreadful song starts. Because it's never called anywhere else, it's safe to assume that it's field-specific. In other words, changing areas "resets" the message speed.
+-   **Bug:** the handler reads its two values but leaves them on the stack. They stay there until the script ends.
+-   The game only uses it in the Ragnarok scene where the dialogue goes on by itself.
 
-PC handler: `SCRIPT_SETMESSPEED`.
+## See also
 
-## Function addresses
+[MESMODE](../106-mesmode/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETMESSPEED` | 0x528E10 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SETMESSPEED` | 0x528E10 | Opcode handler |

@@ -6,27 +6,41 @@ nav_order: 126
 permalink: /technical-reference/field/field-opcodes/07d-movesync/
 ---
 
--   Opcode: **0x07D**
--   Short name: **MOVESYNC**
--   Long name: Move Sync
+# MOVESYNC: wait for the movement
 
-#### Argument
+Waits until the entity arrives, after a movement that does not wait.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x07D` |
+| **Category** | Movement |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Waits until the entity arrives |
+| **Used by the game** | 368 times in 113 fields |
 
-#### Stack
+## Description
 
-  
-**MOVESYNC**
+Used after [RMOVE](../078-rmove/), [RMOVEA](../079-rmovea/), [RPMOVEA](../07a-rpmovea/), [RCMOVE](../07b-rcmove/) and [RFMOVE](../07c-rfmove/).
 
-#### Description
+## Example
 
-Pauses script execution until this entity has finished its current move. The handler tests this entity's move-state word (`entity+542`): it returns 2 (done, advance) when the state equals 2, otherwise returns 1 (wait, retry next frame). Takes no arguments and pops nothing.
+From `bccent1a`:
 
-PC handler: `SCRIPT_MOVESYNC`.
+```
+MOVESYNC
+```
 
-## Function addresses
+## Notes
 
-| Function | Address | Description |
+-   If the entity has never moved in this field, it waits forever.
+
+## See also
+
+[RMOVE](../078-rmove/), [MOVECANCEL](../12b-movecancel/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MOVESYNC` | 0x524600 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MOVESYNC` | 0x524600 | Opcode handler |

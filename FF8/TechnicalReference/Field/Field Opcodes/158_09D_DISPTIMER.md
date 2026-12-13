@@ -6,31 +6,49 @@ nav_order: 158
 permalink: /technical-reference/field/field-opcodes/09d-disptimer/
 ---
 
--   Opcode: **0x09D**
--   Short name: **DISPTIMER**
--   Long name: Display countdown timer
+# DISPTIMER: show the countdown
 
-#### Argument
+Shows the countdown timer and starts it.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x09D` |
+| **Category** | Countdown timer |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 51 times in 32 fields |
 
-#### Stack
+## Arguments
 
-  
-*X position*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Y position*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **X** | Left of the timer on the screen | `10`, `12`, `20`, `220`, `240`, `250` |
+| Stack 2 (top) | **Y** | Top of the timer | `10`, `12`, `20`, `25`, `190`, `200` |
 
-**DISPTIMER**
+## Description
 
-#### Description
+The timer also goes on during battles, which end when it reaches 0.
 
-Display the countdown timer on the screen and start counting it down. The handler pops the Y position first and the X position second, stores them in the savemap timer-position fields, sets the "show timer" flag in the savemap `miscFlag`, applies the on-screen position (`setFieldTimerPosition`) and enables the countdown (`setBattleCountdown(1)`). Returns 2.
+## Example
 
-PC handler: `SCRIPT_DISPTIMER`.
+From `doani1_2`:
 
-## Function addresses
+```
+PSHN_L 20  # X
+PSHN_L 20  # Y
+DISPTIMER
+```
 
-| Function | Address | Description |
+## See also
+
+[SETTIMER](../09c-settimer/), [KILLTIMER](../0b9-killtimer/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_DISPTIMER` | 0x521730 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_DISPTIMER` | 0x521730 | Opcode handler |
+| `Countdown_SetScreenPosition` | 0x4A6CE0 | Places the timer |

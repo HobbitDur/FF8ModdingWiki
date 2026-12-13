@@ -6,29 +6,41 @@ nav_order: 206
 permalink: /technical-reference/field/field-opcodes/0cd-sestop/
 ---
 
--   Opcode: **0x0CD**
--   Short name: **SESTOP**
--   Long name: Stop sound effect
+# SESTOP: stop a sound
 
-#### Argument
+Stops a sound effect.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0CD` |
+| **Category** | Sound effects |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 449 times in 167 fields |
 
-#### Stack
+## Arguments
 
-  
-*Channel (must be a power of 2)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Channel** | Channel mask, one bit for each channel. [SESTOP](../0cd-sestop/) and the volume opcodes use the same value | `1` to `1023`, mostly `2`, `1`, `4` |
 
-**SESTOP**
+## Example
 
-#### Description
+From `bdifrit1`:
 
-Stop the sound effect currently playing on the given channel. Channel is defined in the call to [EFFECTPLAY2](../021-effectplay2/) and must be a power of 2. The handler reads the channel value from the stack and, while the entity's ready bit is set, stops the sound; it can yield (return 1) until the stop completes before advancing.
+```
+PSHN_L 2  # Channel
+SESTOP
+```
 
-PC handler: `SCRIPT_SESTOP`.
+## See also
 
-## Function addresses
+[EFFECTPLAY2](../021-effectplay2/), [SEVOLTRANS](../0c8-sevoltrans/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SESTOP` | 0x5201A0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SESTOP` | 0x5201A0 | Opcode handler |
+| `Sfx_Stop_Mask` | 0x46B450 | Stops the sound |

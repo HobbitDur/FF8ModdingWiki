@@ -6,27 +6,34 @@ nav_order: 248
 permalink: /technical-reference/field/field-opcodes/0f7-rundisable/
 ---
 
--   Opcode: **0x0F7**
--   Short name: **RUNDISABLE**
--   Long name: Disable Running
+# RUNDISABLE: running off
 
-#### Argument
+Makes the player walk only.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0F7` |
+| **Category** | Player control |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 81 times in 67 fields |
 
-#### Stack
+## Example
 
-  
-**RUNDISABLE**
+From `bcform1a`:
 
-#### Description
+```
+RUNDISABLE
+```
 
-Disables running. Sets the global `RUN_DISABLE` flag to 1. Takes no stack arguments.
+## See also
 
-PC handler: `SCRIPT_RUNDISABLE`.
+[RUNENABLE](../0f6-runenable/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_RUNDISABLE` | 0x526170 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_RUNDISABLE` | 0x526170 | Opcode handler |
+| `RUN_DISABLE` | 0x1CE4904 | 1 when the player can only walk |

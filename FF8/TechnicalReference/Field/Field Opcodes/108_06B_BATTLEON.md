@@ -6,28 +6,42 @@ nav_order: 108
 permalink: /technical-reference/field/field-opcodes/06b-battleon/
 ---
 
--   Opcode: **0x06B**
--   Short name: **BATTLEON**
--   Long name: Battles on
-
-#### Argument
-
-none
-
-#### Stack
-
-none
-
-#### Description
+# BATTLEON: random battles on
 
 Enables random battles.
 
-Runtime note: this clears the temporary field encounter disable flag checked by the field encounter tick. Random encounters are still blocked by cutscenes, field state, map encounter settings and Enc-None. Concretely it clears the savemap `battleOff` flag (unless a cutscene lock is active, in which case it just clears the pending disable bit). No stack use. See [Encounter Trigger Runtime](../../../battle/encounter-trigger-runtime/).
+| | |
+|---|---|
+| **Opcode** | `0x06B` |
+| **Category** | Battle |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 315 times in 258 fields |
 
-PC handler: `SCRIPT_BATTLEON`.
+## Description
 
-## Function addresses
+If a music is being loaded ([MUSICLOAD](../0b5-musicload/)), they are enabled when it starts.
 
-| Function | Address | Description |
+## Example
+
+From `bchtl1a`:
+
+```
+BATTLEON
+```
+
+## Notes
+
+-   Does nothing when battles are turned off ([BATTLECUT](../10b-battlecut/)).
+
+## See also
+
+[BATTLEOFF](../06c-battleoff/), [BATTLEMODE](../0cc-battlemode/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_BATTLEON` | 0x523300 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_BATTLEON` | 0x523300 | Opcode handler |
+| `Field_RandomEncounterStep` | 0x47CA90 | Starts the random battles |

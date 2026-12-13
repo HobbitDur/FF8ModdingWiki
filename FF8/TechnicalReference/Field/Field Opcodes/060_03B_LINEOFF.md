@@ -6,27 +6,33 @@ nav_order: 60
 permalink: /technical-reference/field/field-opcodes/03b-lineoff/
 ---
 
--   Opcode: **0x03B**
--   Short name: **LINEOFF**
--   Long name: Line Collisions Off
+# LINEOFF: turn the line off
 
-#### Argument
+Turns the trigger line of this entity off: the player no longer starts its scripts.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x03B` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 900 times in 268 fields |
 
-#### Stack
+## Example
 
-  
-**LINEOFF**
+From `bcform_1`:
 
-#### Description
+```
+LINEOFF
+```
 
-Disables line collisions with this entity by writing 0 to the line's active flag (entity+404). Returns 2 (done + continue).
+## See also
 
-PC handler: `SCRIPT_LINEOFF`.
+[SETLINE](../039-setline/), [LINEON](../03a-lineon/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_LINEOFF` | 0x51DD00 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_LINEOFF` | 0x51DD00 | Opcode handler |

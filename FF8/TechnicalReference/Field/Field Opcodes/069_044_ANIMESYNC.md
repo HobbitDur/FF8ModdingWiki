@@ -6,26 +6,37 @@ nav_order: 69
 permalink: /technical-reference/field/field-opcodes/044-animesync/
 ---
 
--   Opcode: **0x044**
--   Short name: **ANIMESYNC**
--   Long name: Animation Synchronize
+# ANIMESYNC: wait for the animation
 
-#### Argument
+Waits until the current animation of the entity has ended.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x044` |
+| **Category** | Animation |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Waits until the animation ends |
+| **Used by the game** | 5,626 times in 482 fields |
 
-#### Stack
+## Description
 
-none
+Used after [RANIME](../031-ranime/) and the other opcodes that do not wait. For a looping animation, it waits until the end of the current loop.
 
-#### Description
+## Example
 
-Pauses this script until the entity's current animation is finished playing. Each frame it tests the "animation active" bit (0x800) of `execution_flags` (entity+352): while the bit is set it returns 1 (wait), and once it clears it returns 2 (done + continue). Takes no arguments and pops nothing.
+From `bccent1a`:
 
-PC handler: `SCRIPT_ANIMESYNC`.
+```
+ANIMESYNC
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[RANIME](../031-ranime/), [RANIMEKEEP](../032-ranimekeep/), [RANIMELOOP](../035-ranimeloop/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ANIMESYNC` | 0x5264D0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ANIMESYNC` | 0x5264D0 | Opcode handler |

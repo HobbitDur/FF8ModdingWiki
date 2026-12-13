@@ -66,7 +66,7 @@ A CD-check interlude runs before all of this whenever the disc number stored in 
 Each frame, `FFFieldDirector` state 4 executes in order:
 
 1. **Script VM** — `field_script_vm_run_frame` (see below), called from the frame updater with the current draw buffer.
-2. **Input** — pad/keyboard state is polled into current/previous bitmasks (`dword_1CE48A0/A4`); the reset combination forces a title-screen exit; the menu button opens the menu (saving the party position for the return).
+2. **Input** — pad/keyboard state is polled into current/previous bitmasks (`FIELD_PAD_HELD_RAW/A4`); the reset combination forces a title-screen exit; the menu button opens the menu (saving the party position for the return).
 3. **Camera** — `Call_Bs_parseCamera2` re-reads the camera from the `.ca` section (or from the movie camera while an FMV plays).
 4. **Entity motion** — `field_update_entities_motion`: analog/digital movement of the player (walk/run speed, run disable, footstep bookkeeping), scripted motion interpolation, jumps (parabolic, `.id` triangle targeted) and ladders for every character entity.
 5. **Talk/examine check** — `field_check_talk_interaction`: on button press, finds the closest facing entity within its talk radius and raises its talk-request flag.

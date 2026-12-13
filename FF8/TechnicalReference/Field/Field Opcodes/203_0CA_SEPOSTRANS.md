@@ -6,33 +6,50 @@ nav_order: 203
 permalink: /technical-reference/field/field-opcodes/0ca-sepostrans/
 ---
 
--   Opcode: **0x0CA**
--   Short name: **SEPOSTRANS**
--   Long name: Sound Effect Pan Transition
+# SEPOSTRANS: fade the pan of a sound
 
-#### Argument
+Moves a sound effect to the left or to the right little by little.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0CA` |
+| **Category** | Sound effects |
+| **Inline argument** | none |
+| **Stack** | pops 3 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 118 times in 36 fields |
 
-#### Stack
+## Arguments
 
-  
-*Sound channel*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Frame count*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Channel** | Channel mask, one bit for each channel. [SESTOP](../0cd-sestop/) and the volume opcodes use the same value | `1` to `8192`, mostly `512`, `2`, `1` |
+| Stack 2 | **Duration** | Number of frames | `0` to `800`, mostly `30`, `300`, `150` |
+| Stack 3 (top) | **Pan** | Final pan: 0 left, 128 centre, 255 right | `0` to `255`, mostly `64`, `128`, `192` |
 
-*Final pan (0-255)*
+## Description
 
-**SEPOSTRANS**
-
-#### Description
-
-Transitions the pan of the sound in *sound channel* over *frame count* toward *final pan*. 0=left, 255=right. Pops three values (channel mask, frame count, final pan) and calls `Sfx_SetPanTrans_Mask`. Note the handler passes **2×*frame count*** as the transition duration.
-
-PC handler: `SCRIPT_SEPOSTRANS`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | One channel | All channels |
 |---|---|---|
-| `SCRIPT_SEPOSTRANS` | 0x520150 | Field script opcode handler (verified IDA function) |
+| Volume | [SEVOL](../0c7-sevol/), [SEVOLTRANS](../0c8-sevoltrans/) | [ALLSEVOL](../0c3-allsevol/), [ALLSEVOLTRANS](../0c4-allsevoltrans/) |
+| Pan | [SEPOS](../0c9-sepos/), [SEPOSTRANS](../0ca-sepostrans/) | [ALLSEPOS](../0c5-allsepos/), [ALLSEPOSTRANS](../0c6-allsepostrans/) |
+
+## Example
+
+From `gmcont1`:
+
+```
+PSHN_L 512  # Channel
+PSHN_L 30   # Duration
+PSHN_L 64   # Pan
+SEPOSTRANS
+```
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_SEPOSTRANS` | 0x520150 | Opcode handler |
+| `Sfx_SetPanTrans_Mask` | 0x46BE20 | Changes the pan |

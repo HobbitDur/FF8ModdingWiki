@@ -6,26 +6,37 @@ nav_order: 91
 permalink: /technical-reference/field/field-opcodes/05a-pushoff/
 ---
 
--   Opcode: **0x05A**
--   Short name: **PUSHOFF**
--   Long name: Push script off
+# PUSHOFF: push off
 
-#### Argument
+Walking into this entity no longer starts its push script.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x05A` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 223 times in 77 fields |
 
-#### Stack
+## Description
 
-none
+The entity still blocks the way: use [THROUGHON](../067-throughon/) for that.
 
-#### Description
+## Example
 
-Disables this entity's "push" script by setting its push-disabled flag (+585 = 1). No stack use. See [PUSHON](../059-pushon/).
+From `bcgate1a`:
 
-PC handler: `SCRIPT_PUSHOFF`.
+```
+PUSHOFF
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[PUSHON](../059-pushon/), [THROUGHON](../067-throughon/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_PUSHOFF` | 0x51EC10 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_PUSHOFF` | 0x51EC10 | Opcode handler |

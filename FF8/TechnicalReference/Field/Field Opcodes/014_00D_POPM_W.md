@@ -6,26 +6,32 @@ nav_order: 14
 permalink: /technical-reference/field/field-opcodes/00d-popm-w/
 ---
 
--   Opcode: **0x00D**
--   Short name: **POPM\_W**
--   Long name: Pop to memory (word)
+# POPM\_W: pop to 16-bit variable
 
-#### Argument
+Stores the top of the stack in a 16-bit savemap variable.
 
-Byte offset into the savemap field-variable block (`VARMAP_START`), i.e. a savemap variable number — not a raw pointer.
+| | |
+|---|---|
+| **Opcode** | `0x00D` |
+| **Category** | Stack and variables |
+| **Inline argument** | Variable |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,662 times in 362 fields |
 
-#### Stack
+## Arguments
 
-..., *value* =&gt; ...
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Variable** | Variable number, which is the byte offset in the 1,280-byte variable block of the savemap. See [Variables]({{ site.baseurl }}/technical-reference/miscellaneous/variables/) | `16` to `1046`, mostly `256`, `528`, `1024` |
+| Stack | **Value** | Only the low 16 bits are kept | `0` to `5999` (15% computed) |
 
-#### Description
+## Notes
 
-Pop *value* from stack and store its low word at variable offset **Argument**. Returns 2.
+-   Variables 1024 to 1279 are temporary: they are cleared every time a field loads.
 
-PC handler: `SCRIPT_POPM_W`.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_POPM_W` | 0x51CCD0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_POPM_W` | 0x51CCD0 | Opcode handler |

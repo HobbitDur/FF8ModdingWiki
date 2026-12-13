@@ -6,35 +6,48 @@ nav_order: 103
 permalink: /technical-reference/field/field-opcodes/066-getinfo/
 ---
 
--   Opcode: **0x066**
--   Short name: **GETINFO**
--   Long name: Get Worldspace Coordinates?
+# GETINFO: get position
 
-#### Argument
+Reads the position, direction and speed of this entity.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x066` |
+| **Category** | Movement |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Result** | registers, see below |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 578 times in 114 fields |
 
-#### Stack
+## Description
 
-none
+| Register | Content |
+|---|---|
+| 0 | X |
+| 1 | Y |
+| 2 | Z |
+| 3 | not written |
+| 4 | Facing, 0 to 255 |
+| 5 | Walkmesh triangle |
+| 6 | Movement speed |
 
-#### Description
+Read them with [PSHI_L](../008-pshi-l/).
 
-Reads this entity's current position and orientation into its temp variables (I registers), all at once:
+## Example
 
-- I[0] = X position (walkmesh units; internal fixed-point >> 12)
-- I[1] = Y position
-- I[2] = Z position
-- I[4] = facing direction (+577, 0-255)
-- I[5] = orientation value at +506
-- I[6] = orientation value at +510
+From `bccent_1`:
 
-(I[3] is left untouched.) No stack use. Temp variables can be accessed with `PSHI_L`.
+```
+GETINFO
+```
 
-PC handler: `SCRIPT_GETINFO`.
+## See also
 
-## Function addresses
+[PGETINFO](../070-pgetinfo/), [COPYINFO](../114-copyinfo/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_GETINFO` | 0x51EE30 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_GETINFO` | 0x51EE30 | Opcode handler |

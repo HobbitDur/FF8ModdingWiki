@@ -6,50 +6,56 @@ nav_order: 346
 permalink: /technical-reference/field/field-opcodes/159-sealedoff/
 ---
 
--   Opcode: **0x159**
--   Short name: **SEALEDOFF**
--   Long name: Enable Sealed Options (Ultimecia's Castle)
+# SEALEDOFF: unseal a function
 
-#### Argument
+Gives back one or more sealed functions in Ultimecia's Castle.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x159` |
+| **Category** | GF and story unlocks |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 8 times in 1 field |
 
-#### Stack
+## Arguments
 
-  
-*Option flags*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Functions** | Sum of the values below | `1`, `2`, `4`, `8`, `16`, `32`, `64`, `128` |
 
-**SEALEDOFF**
+## Description
 
-#### Description
+| Value | Function |
+|---|---|
+| 1 | Items |
+| 2 | Magic |
+| 4 | GF |
+| 8 | Draw |
+| 16 | Command abilities |
+| 32 | Limit breaks |
+| 64 | Resurrection |
+| 128 | Save |
 
-Enables (un-seals) features of the game pertaining to the last dungeon's mechanic (items, saving, etc). Pops one value (the option flags) and **clears** those bits from the current map seal: `map_seal = ~flags & map_seal`. The result is written to `VAR_MAP_ADDRESS->map_seal`, `MAP_SEAL` and `SG_SETTING.mapSeal`, then `engine_restore_game_status` re-applies it. So each bit passed here re-enables (unlocks) the corresponding feature that [LASTIN](../157-lastin/) sealed.
+The current state is in variable 243: a bit set to 1 is sealed. The scripts of the castle also note the released functions in variable 334, where a bit set to 1 is released.
 
-Whether or not these are enabled/disabled is stored in [byte 334](../../Miscellaneous/Variables). 0=Sealed, 1=Unsealed
+## Example
 
-Flags:
+From `testbl9`:
 
-  
-1\. Items
+```
+PSHN_L 1   # Functions
+SEALEDOFF
+```
 
-2\. Magic
+## See also
 
-4\. GF
+[LASTIN](../157-lastin/)
 
-8\. Draw
+## PC implementation
 
-16\. Command Ability
-
-32\. Limit Break
-
-64\. Resurrection
-
-128\. Save
-
-PC handler: `SCRIPT_SEALEDOFF`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SEALEDOFF` | 0x51E9C0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SEALEDOFF` | 0x51E9C0 | Opcode handler |
+| `MAP_SEAL` | 0x1CFF6E8 | Sealed functions |

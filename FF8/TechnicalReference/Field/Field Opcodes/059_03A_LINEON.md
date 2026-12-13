@@ -6,27 +6,37 @@ nav_order: 59
 permalink: /technical-reference/field/field-opcodes/03a-lineon/
 ---
 
--   Opcode: **0x03A**
--   Short name: **LINEON**
--   Long name: Line Collisions On
+# LINEON: turn the line on
 
-#### Argument
+Turns the trigger line of this entity on.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x03A` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 160 times in 64 fields |
 
-#### Stack
+## Description
 
-  
-**LINEON**
+[SETLINE](../039-setline/) already turns it on. This undoes [LINEOFF](../03b-lineoff/).
 
-#### Description
+## Example
 
-Enables line collisions with this entity by writing 1 to the line's active flag (entity+404). Returns 2 (done + continue).
+From `bghall1a`:
 
-PC handler: `SCRIPT_LINEON`.
+```
+LINEON
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[SETLINE](../039-setline/), [LINEOFF](../03b-lineoff/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_LINEON` | 0x51DCE0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_LINEON` | 0x51DCE0 | Opcode handler |

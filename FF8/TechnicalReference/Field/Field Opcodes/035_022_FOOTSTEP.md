@@ -6,29 +6,47 @@ nav_order: 35
 permalink: /technical-reference/field/field-opcodes/022-footstep/
 ---
 
--   Opcode: **0x022**
--   Short name: **FOOTSTEP**
--   Long name: Set footstep sound mapping
+# FOOTSTEP: set the footstep sounds
 
-#### Argument
+Chooses the footstep sounds of the entity, for example for grass or metal.
 
-Footstep sound-set id (inline byte).
+| | |
+|---|---|
+| **Opcode** | `0x022` |
+| **Category** | Sound effects |
+| **Inline argument** | Second foot |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 31 times in 16 fields |
 
-#### Stack
+## Arguments
 
-  
-*Key*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Second foot** | Index in the [.sfx list]({{ site.baseurl }}/technical-reference/field/field-file-format/sound-ids/) of the field | `0` to `11`, mostly `1`, `3`, `2` |
+| Stack | **First foot** | Index in the same list | `0` to `10`, mostly `0`, `2`, `1` |
 
-**FOOTSTEP**
+## Description
 
-#### Description
+Without it, the entity uses the default sounds of the game, which are not the same for Quistis, Rinoa, Selphie and Edea. [FOOTSTEPCUT](../0e3-footstepcut/) goes back to them.
 
-Configures this entity's footstep sound. One value (*Key*) is popped from the stack and stored together with the inline **Argument** into the entity's footstep-config field at +188: byte +188 = *Key* (the surface/region selector), byte +189 = **Argument** (the footstep sound-set id to play on that surface). This is why the game always emits it as a *Key*-*Argument* pair (0-0, 0-1, 1-0, 1-2, 2-3, 3-4, 4-5, 5-6, 6-7, 8-9, 10-11). Returns 2.
+## Example
 
-PC handler: `SCRIPT_FOOTSTEP`.
+From `doani1_1`:
 
-## Function addresses
+```
+PSHN_L 2    # First foot
+FOOTSTEP 3  # Second foot
+```
 
-| Function | Address | Description |
+## See also
+
+[FOOTSTEPCUT](../0e3-footstepcut/), [FOOTSTEPON](../0e0-footstepon/), [FOOTSTEPCOPY](../10c-footstepcopy/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_FOOTSTEP` | 0x520460 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_FOOTSTEP` | 0x520460 | Opcode handler |
+| `Field_PlayFootstepSoundPanned` | 0x520260 | Plays a footstep |
+| `SFX_DATA` | 0x1CE4BFC | Sound list of the field |

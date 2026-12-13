@@ -6,28 +6,49 @@ nav_order: 310
 permalink: /technical-reference/field/field-opcodes/135-choicemusic/
 ---
 
--   Opcode: **0x135**
--   Short name: **CHOICEMUSIC**
--   Long name: Play the concert music
+# CHOICEMUSIC: play the concert
 
-#### Argument
+Plays the concert of Fisherman's Horizon, with the chosen instruments.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x135` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 42 times in 8 fields |
 
-#### Stack
+## Arguments
 
-*Music part mask*
+Push the stack values in this order: the last row is the top of the stack.
 
-**CHOICEMUSIC**
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Instruments** | One bit for each part of the music. Variable 360 holds the value made from the four choices of the player | `2` to `8384513` |
+| Stack 2 (top) | **Unused** | The handler ignores it | `0`, `2`, `4`, `6` |
 
-#### Description
+## Description
 
-Starts the Fisherman's Horizon concert piece with the parts in the mask, once per loaded track, and stores the handle in the savemap music field. Variable 360 holds the mask, built from the four instrument choices in variables 346-349. Only the low 26 bits of the mask are used.
+The music must be loaded first with [MUSICLOAD](../0b5-musicload/). On PC a few exact values play a single instrument, which is what the player hears while choosing.
 
-PC handler: `SCRIPT_CHOICEMUSIC`.
+## Example
 
-## Function addresses
+From `fhwise12`:
 
-| Function | Address | Description |
+```
+PSHN_L 8     # Instruments
+PSHN_L 6     # Unused
+CHOICEMUSIC
+```
+
+## See also
+
+[MUSICLOAD](../0b5-musicload/), [MUSICCHANGE](../0b4-musicchange/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_CHOICEMUSIC` | 0x51F9A0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_CHOICEMUSIC` | 0x51F9A0 | Opcode handler |
+| `Music_ChoiceMusic_Concert` | 0x46B990 | Plays the concert |

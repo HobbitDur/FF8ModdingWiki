@@ -6,31 +6,46 @@ nav_order: 320
 permalink: /technical-reference/field/field-opcodes/13f-whoami/
 ---
 
--   Opcode: **0x13F**
--   Short name: **WHOAMI**
--   Long name: Get Junction Correspondent?
+# WHOAMI: who plays this character
 
-#### Argument
+During a Laguna dream, tells which party member is behind a character.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x13F` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: character ID of the party member, or 255 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 2 times in 1 field |
 
-#### Stack
+## Arguments
 
-  
-*Character ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Character** | Character ID: 0 Squall, 1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea, 8 Laguna, 9 Kiros, 10 Ward | `9`, `10` |
 
-**WHOAMI**
+## Description
 
-#### Description
+For example, for Kiros it gives the character whose junctions Kiros is using. Outside a dream, it gives the same ID.
 
-Pops one value (a field character ID), maps it through `getPointerCharaData`, and stores the resulting real-character slot into temp variable 0 (I[0], entity+320).
+## Example
 
-This is only used twice in the game - both at Esthar's "front gate" before the last dream sequence.
+From `ewbrdg1`:
 
-PC handler: `SCRIPT_WHOAMI`.
+```
+PSHN_L 9  # Character
+WHOAMI
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[JUNCTION](../109-junction/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_WHOAMI` | 0x51EF70 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_WHOAMI` | 0x51EF70 | Opcode handler |
+| `getPointerCharaData` | 0x52CC20 | Finds the character |

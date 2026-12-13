@@ -6,29 +6,40 @@ nav_order: 99
 permalink: /technical-reference/field/field-opcodes/062-talkradius/
 ---
 
--   Opcode: **0x062**
--   Short name: **TALKRADIUS**
--   Long name: Set Talk Radius
+# TALKRADIUS: set talk distance
 
-#### Argument
+Sets how close the player must be to talk to this entity.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x062` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 320 times in 156 fields |
 
-#### Stack
+## Arguments
 
-  
-*Distance*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Distance** | World units, measured from the edge of the player's push radius. 128 by default | `1` to `4000` |
 
-**TALKRADIUS**
+## Example
 
-#### Description
+From `bghall_6`:
 
-Pops one value and stores it as this entity's talk radius (+504): the maximum distance the player can be to fire this entity's **talk** script when pressing OK. Most humanoids have a talk radius of about 200.
+```
+PSHN_L 1    # Distance
+TALKRADIUS
+```
 
-PC handler: `SCRIPT_TALKRADIUS`.
+## See also
 
-## Function addresses
+[TALKON](../057-talkon/), [ISTOUCH](../05b-istouch/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_TALKRADIUS` | 0x51EDD0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_TALKRADIUS` | 0x51EDD0 | Opcode handler |

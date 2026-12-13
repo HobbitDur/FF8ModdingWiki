@@ -6,27 +6,37 @@ nav_order: 307
 permalink: /technical-reference/field/field-opcodes/132-moviecut/
 ---
 
--   Opcode: **0x132**
--   Short name: **MOVIECUT**
--   Long name: ?
+# MOVIECUT: turn all movies off
 
-#### Argument
+Turns off every movie: [MOVIEREADY](../0a3-movieready/), [MOVIE](../04f-movie/) and [MOVIESYNC](../050-moviesync/) then do nothing.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x132` |
+| **Category** | Movies |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 2 times in 2 fields |
 
-#### Stack
+## Description
 
-  
-**MOVIECUT**
+It is a debug opcode. The setting is saved with the game, and no opcode turns the movies on again.
 
-#### Description
+## Example
 
-Sets bit `0x0100` of the field variable-map `miscFlag` (`VAR_MAP_ADDRESS->miscFlag`) and returns. This is a persistent flag on the field savemap; it takes no stack or inline arguments. Mostly seen in debug rooms, so its visible in-game effect is minimal, but it is not a pure no-op — it does flip that flag bit.
+From `bgmast_6`:
 
-PC handler: `SCRIPT_MOVIECUT`.
+```
+MOVIECUT
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[MOVIE](../04f-movie/), [BATTLECUT](../10b-battlecut/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MOVIECUT` | 0x51F600 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MOVIECUT` | 0x51F600 | Opcode handler |

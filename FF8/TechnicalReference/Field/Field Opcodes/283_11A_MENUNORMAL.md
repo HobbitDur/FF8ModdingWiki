@@ -6,26 +6,38 @@ nav_order: 283
 permalink: /technical-reference/field/field-opcodes/11a-menunormal/
 ---
 
--   Opcode: **0x11A**
--   Short name: **MENUNORMAL**
--   Long name: Open menu
+# MENUNORMAL: open the menu
 
-#### Argument
+Opens the main menu.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x11A` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 7 times in 6 fields |
 
-#### Stack
+## Description
 
-none
+The script goes on when the player leaves the menu.
 
-#### Description
+## Example
 
-Opens the main menu. Requests the menu module (`globalFieldNextModuleID = 5`) with menu id 0 (normal menu) and copies the field's "can save here" flag into the menu state. Takes no stack arguments. Returns 3 (yield).
+From `bgmd1_1`:
 
-PC handler: `SCRIPT_MENUNORMAL`.
+```
+MENUNORMAL
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[MENUENABLE](../0de-menuenable/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MENUNORMAL` | 0x521D10 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MENUNORMAL` | 0x521D10 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next: 5 asks for the menu |

@@ -6,27 +6,48 @@ nav_order: 264
 permalink: /technical-reference/field/field-opcodes/107-facedirinit/
 ---
 
--   Opcode: **0x107**
--   Short name: **FACEDIRINIT**
--   Long name: Initiate Head Facing
+# FACEDIRINIT: take control of the head
 
-#### Argument
+Prepares the head of this entity for the other head opcodes.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x107` |
+| **Category** | Head movement |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 110 times in 49 fields |
 
-#### Stack
+## Description
 
-  
-**FACEDIRINIT**
+It reads the current position of the head in the animation, to start from there.
 
-#### Description
-
-Call this before using any other FACEDIR functions. It "unlocks" the character's head from its model. The handler reads the model's current head orientation and initializes the entity's head-tracking fields (+552/+556/+560) from it. Takes no stack arguments.
-
-PC handler: `SCRIPT_FACEDIRINIT`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | Waits | Does not wait |
 |---|---|---|
-| `SCRIPT_FACEDIRINIT` | 0x528350 | Field script opcode handler (verified IDA function) |
+| Look at a point | [FACEDIR](../0fd-facedir/) | [RFACEDIR](../10f-rfacedir/) |
+| Look at an entity | [FACEDIRA](../0fe-facedira/) | [RFACEDIRA](../110-rfacedira/) |
+| Look at a party member | [FACEDIRP](../0ff-facedirp/) | [RFACEDIRP](../111-rfacedirp/) |
+| Turn the head by angles | [FACEDIRI](../108-facediri/) | [RFACEDIRI](../10e-rfacediri/) |
+| Back to normal | [FACEDIROFF](../101-facediroff/) | [RFACEDIROFF](../112-rfacediroff/) |
+
+Call [FACEDIRINIT](../107-facedirinit/) first. [FACEDIRLIMIT](../100-facedirlimit/) sets how far the head can turn.
+
+## Example
+
+From `bcform_1`:
+
+```
+FACEDIRINIT
+```
+
+## See also
+
+[FACEDIR](../0fd-facedir/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_FACEDIRINIT` | 0x528350 | Opcode handler |
+| `Field_Chara_SetModelPoseAndHeadLook` | 0x472B30 | Turns the head every frame |

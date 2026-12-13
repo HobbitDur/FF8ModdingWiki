@@ -6,31 +6,45 @@ nav_order: 176
 permalink: /technical-reference/field/field-opcodes/0af-shadelevel/
 ---
 
-\_\_NOTOC\_\_
+# SHADELEVEL: set the shadow darkness
 
--   Opcode: **0x0AF**
--   Short name: **SHADELEVEL**
--   Long name: Shade Level
+Sets how dark the round shadow under the entity is.
 
-#### Argument
+| | |
+|---|---|
+| **Opcode** | `0x0AF` |
+| **Category** | Shadow |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 2,230 times in 282 fields |
 
-none
+## Arguments
 
-#### Stack
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Level** | 0 no shadow, 255 the darkest. 96 by default | `0` to `400`, mostly `0`, `96`, `1` |
 
-  
-*Shade level*
+## Description
 
-**SHADELEVEL**
+It was described as the light on the model. It only changes the shadow on the floor: for the model, use [POLYCOLOR](../0b7-polycolor/).
 
-#### Description
+## Example
 
-Sets this actor's shade (lighting) level. The handler pops one byte and stores it in the entity field at `entity+609`, which the model renderer uses to darken/brighten the actor. Returns 2.
+From `bgbtl_1`:
 
-PC handler: `SCRIPT_SHADELEVEL`.
+```
+PSHN_L 96   # Level
+SHADELEVEL
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[SHADESET](../0b3-shadeset/), [SHADEFORM](../0b0-shadeform/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SHADELEVEL` | 0x526E30 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SHADELEVEL` | 0x526E30 | Opcode handler |
+| `Field_Chara_DrawCircleShadows` | 0x472F20 | Draws the shadows |

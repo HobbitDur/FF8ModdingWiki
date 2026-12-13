@@ -6,28 +6,38 @@ nav_order: 94
 permalink: /technical-reference/field/field-opcodes/05d-mapjumpon/
 ---
 
--   Opcode: **0x05D**
--   Short name: **MAPJUMPON**
--   Long name: Enable Field Exits
+# MAPJUMPON: enable exits
 
-#### Argument
+Lets the player leave the field through its exits again.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x05D` |
+| **Category** | Map jumps |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 16 times in 15 fields |
 
-#### Stack
+## Description
 
-  
-**MAPJUMPON**
+Exits are enabled by default. This only undoes [MAPJUMPOFF](../05e-mapjumpoff/).
 
-#### Description
+## Example
 
-Lets the player leave a field via a field exit (ie walk off the screen to go to another area) by clearing the field-exit-disable flag (= 0). This is the default behavior of fields; this opcode only undoes [MAPJUMPOFF](../05e-mapjumpoff/). No stack use.
+From `bg2f_21`:
 
-PC handler: `SCRIPT_MAPJUMPON`.
+```
+MAPJUMPON
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[MAPJUMPOFF](../05e-mapjumpoff/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MAPJUMPON` | 0x521CB0 | Field script opcode handler (verified IDA function) |
-| field-exit-disable flag byte | 0x1CE4902 | Global byte, not a function |
+| `SCRIPT_MAPJUMPON` | 0x521CB0 | Opcode handler |
+| `FIELD_EXITS_DISABLED` | 0x1CE4902 | 1 when the exits are disabled |

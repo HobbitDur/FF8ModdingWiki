@@ -6,35 +6,62 @@ nav_order: 115
 permalink: /technical-reference/field/field-opcodes/072-lscroll/
 ---
 
--   Opcode: **0x072**
--   Short name: **LSCROLL**
--   Long name: L? Scroll
+# LSCROLL: move the camera to a position
 
-#### Argument
+Moves the camera to a position, at constant speed.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x072` |
+| **Category** | Camera scrolling |
+| **Inline argument** | none |
+| **Stack** | pops 3 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 111 times in 48 fields |
 
-#### Stack
+## Arguments
 
-  
-*X*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Y*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **X** | Horizontal position in pixels | `-160` to `160`, mostly `0`, `-48`, `8` |
+| Stack 2 | **Y** | Vertical position in pixels | `-235` to `128`, mostly `0`, `-8`, `8` |
+| Stack 3 (top) | **Duration** | Number of frames | `1` to `620` |
 
-*Frame count*
+## Description
 
-**LSCROLL**
+The camera stays there until another scroll opcode is used. The script does not wait: use [SCROLLSYNC](../077-scrollsync/) for that.
 
-#### Description
+| Movement | To a position | To an entity | To a party member |
+|---|---|---|---|
+| **D**: at once | [DSCROLL](../071-dscroll/) | [DSCROLLA](../074-dscrolla/) | [DSCROLLP](../07f-dscrollp/) |
+| **L**: constant speed | [LSCROLL](../072-lscroll/) | [LSCROLLA](../075-lscrolla/) | [LSCROLLP](../080-lscrollp/) |
+| **C**: starts and ends slowly | [CSCROLL](../073-cscroll/) | [CSCROLLA](../076-cscrolla/) | [CSCROLLP](../081-cscrollp/) |
 
-Starts a background/camera scroll toward target offset (*X*, *Y*), taking *frame count* frames to get there. The handler pops the three words (frame count first, then *Y*, then *X*), stores them in the shared scroll state (`FIELD_SCROLL_TARGET_X`, `FIELD_SCROLL_TARGET_Y`, `FIELD_SCROLL_DURATION`) and selects scroll **mode 4** (`FIELD_SCROLL_MODE = 4`), resetting the scroll phase to 0. The opcode only arms the scroll and returns immediately; use [SCROLLSYNC](../077-scrollsync/) to wait for completion.
+The same opcodes ending with **2** act on one background layer: [DSCROLL2](../0d3-dscroll2/), [LSCROLL2](../0d4-lscroll2/), [CSCROLL2](../0d5-cscroll2/), [DSCROLLA2](../0d6-dscrolla2/), [LSCROLLA2](../0d7-lscrolla2/), [CSCROLLA2](../0d8-cscrolla2/), [DSCROLLP2](../0d9-dscrollp2/), [LSCROLLP2](../0da-lscrollp2/), [CSCROLLP2](../0db-cscrollp2/). Those ending with **3** are [DSCROLL3](../120-dscroll3/), [LSCROLL3](../121-lscroll3/) and [CSCROLL3](../122-cscroll3/).
 
-`LSCROLL` differs from [DSCROLL](../071-dscroll/) (mode 3) only in the mode index it writes: `DSCROLL` takes no duration (snaps directly), `LSCROLL` interpolates over *frame count*, and [CSCROLL](../073-cscroll/) (mode 5) uses the same three parameters with a different interpolation curve.
+## Example
 
-PC handler: `SCRIPT_LSCROLL`.
+From `tiyane1`:
 
-## Function addresses
+```
+PSHN_L 15  # X (made negative below)
+CAL NEG
+PSHN_L 8   # Y (made negative below)
+CAL NEG
+PSHN_L 60  # Duration
+LSCROLL
+```
 
-| Function | Address | Description |
+## See also
+
+[SCROLLSYNC](../077-scrollsync/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_LSCROLL` | 0x520C90 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_LSCROLL` | 0x520C90 | Opcode handler |
+| `Field_Scroll_UpdateLayers` | 0x475E60 | Moves the layers every frame |
+| `FIELD_SCROLL_MODE` | 0x1CE4780 | Scroll data, one record for each layer |

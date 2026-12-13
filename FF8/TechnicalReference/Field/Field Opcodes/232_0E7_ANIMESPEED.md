@@ -6,29 +6,44 @@ nav_order: 232
 permalink: /technical-reference/field/field-opcodes/0e7-animespeed/
 ---
 
--   Opcode: **0x0E7**
--   Short name: **ANIMESPEED**
--   Long name: Set animation speed
+# ANIMESPEED: set animation speed
 
-#### Argument
+Sets the speed of the animations of the entity.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0E7` |
+| **Category** | Animation |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,120 times in 175 fields |
 
-#### Stack
+## Arguments
 
-  
-*Speed (frames of animation per half second)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Speed** | 16 is the normal speed, one animation frame for each frame of the game. 8 is half, 32 double | `4` to `64`, mostly `16`, `32`, `8` |
 
-**ANIMESPEED**
+## Description
 
-#### Description
+It stays until it is changed again.
 
-Sets the speed of this entity's animations. Frame speed of 1 means 2 frames per second. The handler pops one 16-bit value and stores it into the entity's animation-speed field (+520).
+## Example
 
-PC handler: `SCRIPT_ANIMESPEED`.
+From `bccent1a`:
 
-## Function addresses
+```
+PSHN_L 16   # Speed
+ANIMESPEED
+```
 
-| Function | Address | Description |
+## See also
+
+[ANIME](../02d-anime/), [BASEANIME](../02c-baseanime/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ANIMESPEED` | 0x5264A0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ANIMESPEED` | 0x5264A0 | Opcode handler |

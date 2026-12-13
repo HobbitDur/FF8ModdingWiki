@@ -4,44 +4,66 @@ parent: Field Opcodes
 title: 02A_MAPJUMP3
 nav_order: 43
 permalink: /technical-reference/field/field-opcodes/02a-mapjump3/
-author: HobbitDur
 ---
 
--   Opcode: **0x02A**
--   Short name: **MAPJUMP3**
--   Long name: Jump to map
+# MAPJUMP3: jump to a field, with a height
 
-#### Argument
+Leaves the field and loads another one. The height it takes is ignored.
 
-Destination walkmesh triangle ID (16-bit; stored to `wm2field_FieldZ`).
+| | |
+|---|---|
+| **Opcode** | `0x02A` |
+| **Category** | Map jumps |
+| **Inline argument** | Triangle |
+| **Stack** | pops 5 |
+| **Script flow** | Never continues: the script stays here until the field unloads |
+| **Used by the game** | 1,451 times in 353 fields |
 
-#### Stack
+## Arguments
 
-  
-*Destination Field Map ID*
+Push the stack values in this order: the last row is the top of the stack.
 
-*XCoord*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Triangle** | Walkmesh triangle to arrive on, in the destination field. `32767` means triangle 0, with the player placed at its centre | `0` to `454` |
+| Stack 1 (first pushed) | **Field** | Destination field ID, a 0-based line of `maplist` | `78` to `973` |
+| Stack 2 | **X** | World X of the arrival point. `32767` means the centre of the triangle | `-9438` to `23005` |
+| Stack 3 | **Y** | World Y of the arrival point | `-31474` to `20686` |
+| Stack 4 | **Unused** | Stored but never read on PC. Scripts give the height of the arrival point | `-8037` to `19559` |
+| Stack 5 (top) | **Facing** | Direction of the player on arrival, 0 to 255, see [DIR](../052-dir/) | `0` to `1049`, mostly `128`, `0`, `64` |
 
-*YCoord*
+## Description
 
-*(extra parameter)*
+Same as [MAPJUMP](../029-mapjump/) with one more value, which the PC version never uses: the height is always computed from the triangle.
 
-*Facing direction*
+## Example
 
-**MAPJUMP3**
+From `gnroad1`:
 
-#### Description
+```
+PSHN_L 784   # Field
+PSHN_L 5     # X
+PSHN_L 600   # Y (made negative below)
+CAL NEG
+PSHN_L 8     # Unused (made negative below)
+CAL NEG
+PSHN_L 128   # Facing
+MAPJUMP3 46  # Triangle
+```
 
-Same as [MAPJUMP](../029-mapjump/) but pops one extra value. The five stack values are, from the top: facing direction (`wm2field_FieldTarget`), an extra parameter stored to `wm2field_UnusedJumpParam`, the Y then X spawn coordinates (`wm2field_FieldY`/`wm2field_FieldX`), and last the destination field map ID (`MenuState_opcode_menu_id`). The inline 16-bit argument is the walkmesh triangle to spawn on, in the destination field's `.id` (`wm2field_FieldZ`). It sets the low byte of `globalFieldNextModuleID` to 1 to request the field change next frame. The handler only acts on the first frame it runs: the ready-mask test (`ready_bit_index` / `opcode_ready_mask`) lets it pop its values once, and returning 1 never advances the script, so the script stays on this opcode until the field unloads. Nothing placed after it runs.
+## Notes
 
-The field ID is a 0-based line of `maplist`, so values below 102 are valid: see [Field IDs below 102]({{ site.baseurl }}/technical-reference/field/field-jump/#field-ids-below-102). The opcode always asks for the field module, so an ID below 72 does not reach the world map the way a gateway does.
+-   Nothing placed after this opcode runs.
+-   It always loads a field. Field IDs below 72 are world map entries and do not lead to the world map here: use [WORLDMAPJUMP](../10d-worldmapjump/). See [Field IDs below 102]({{ site.baseurl }}/technical-reference/field/field-jump/#field-ids-below-102).
 
-The extra value was historically guessed to be a facing angle (never above 360, usually a multiple of 4). On PC, `wm2field_UnusedJumpParam` is only written (by MAPJUMP3 and [DISCJUMP](../038-discjump/)) and never read, so the value has no effect.
+## See also
 
-PC handler: `SCRIPT_MAPJUMP3`.
+[MAPJUMP](../029-mapjump/), [MAPJUMP0](../05c-mapjump0/), [DISCJUMP](../038-discjump/), [WORLDMAPJUMP](../10d-worldmapjump/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MAPJUMP3` | 0x521AC0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MAPJUMP3` | 0x521AC0 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next: 1 asks for another field |
+| `Field_Walkmesh_PlaceEntitiesOnLoad` | 0x477C90 | Places the player in the new field |

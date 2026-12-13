@@ -6,28 +6,38 @@ nav_order: 224
 permalink: /technical-reference/field/field-opcodes/0df-menudisable/
 ---
 
--   Opcode: **0x0DF**
--   Short name: **MENUDISABLE**
--   Long name: Disable the menu
+# MENUDISABLE: disable the menu
 
-#### Argument
+Prevents the player from opening the menu.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0DF` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 152 times in 64 fields |
 
-#### Stack
+## Description
 
-none
+The menu is enabled again by [MENUENABLE](../0de-menuenable/), by [UCON](../04d-ucon/), or when a field loads.
 
-**MENUDISABLE**
+## Example
 
-#### Description
+From `bccent1a`:
 
-Stops the player opening the menu: sets `MENU_DISABLED`. Undone by [MENUENABLE](../0de-menuenable/), and field entry clears it. The Raijin dog chase in occupied Balamb uses it.
+```
+MENUDISABLE
+```
 
-PC handler: `SCRIPT_MENUDISABLE`.
+## See also
 
-## Function addresses
+[MENUENABLE](../0de-menuenable/), [UCOFF](../04e-ucoff/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MENUDISABLE` | 0x521CF0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MENUDISABLE` | 0x521CF0 | Opcode handler |
+| `MENU_DISABLED` | 0x1CE4903 | 1 when the menu is disabled |

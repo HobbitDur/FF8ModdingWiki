@@ -6,29 +6,36 @@ nav_order: 337
 permalink: /technical-reference/field/field-opcodes/150-keysignchange/
 ---
 
--   Opcode: **0x150**
--   Short name: **KEYSIGNCHANGE** (exe symbol; historically misspelled KEYSIGHNCHANGE)
--   Long name: N/A
+# KEYSIGNCHANGE: change the key of the music
 
-#### Argument
+Does nothing on PC.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x150` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | once, in `test` |
 
-#### Stack
+## Arguments
 
-  
-(some value)
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Key** | Ignored | always `1` |
 
-**KEYSIGNCHANGE**
+## Example
 
-#### Description
+From `test`:
 
-Dummied out, does nothing.
+```
+PSHN_L 1       # Key
+KEYSIGNCHANGE
+```
 
-PC handler: `SCRIPT_KEYSIGNCHANGE`.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_KEYSIGNCHANGE` | 0x51FBA0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_KEYSIGNCHANGE` | 0x51FBA0 | Opcode handler |

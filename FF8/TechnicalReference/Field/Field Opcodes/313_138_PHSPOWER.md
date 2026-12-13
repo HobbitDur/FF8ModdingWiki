@@ -6,29 +6,44 @@ nav_order: 313
 permalink: /technical-reference/field/field-opcodes/138-phspower/
 ---
 
--   Opcode: **0x138**
--   Short name: **PHSPOWER**
--   Long name: Enable/Disable PHS
+# PHSPOWER: turn the party menu on or off
 
-#### Argument
+Turns on or off the possibility of changing the party, everywhere in the game.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x138` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 28 times in 24 fields |
 
-#### Stack
+## Arguments
 
-  
-*0 or 1 (0=disable, 1=enable)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **On** | 1 turns it on, 0 turns it off | `0`, `1` |
 
-**PHSPOWER**
+## Description
 
-#### Description
+Used for long parts of the story where the party is fixed. [PHSENABLE](../130-phsenable/) then has no effect until it is turned on again.
 
-Enables or disables the ability to switch party members. Pops one value: non-zero **enables** PHS (clears bit `0x0200` of the field `miscFlag`), zero **disables** it (sets bit `0x0200` of `miscFlag` and also clears bit `0x02` of `unk11[5]`).
+## Example
 
-PC handler: `SCRIPT_PHSPOWER`.
+From `bchtr_1`:
 
-## Function addresses
+```
+PSHN_L 1  # On
+PHSPOWER
+```
 
-| Function | Address | Description |
+## See also
+
+[PHSENABLE](../130-phsenable/), [HOLD](../131-hold/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_PHSPOWER` | 0x522230 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_PHSPOWER` | 0x522230 | Opcode handler |

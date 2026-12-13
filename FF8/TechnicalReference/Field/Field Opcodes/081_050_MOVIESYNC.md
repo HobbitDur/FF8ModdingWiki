@@ -6,26 +6,37 @@ nav_order: 81
 permalink: /technical-reference/field/field-opcodes/050-moviesync/
 ---
 
--   Opcode: **0x050**
--   Short name: **MOVIESYNC**
--   Long name: Movie Synchronize
+# MOVIESYNC: wait for the movie
 
-#### Argument
+Waits until the current movie ends.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x050` |
+| **Category** | Movies |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Waits until the movie ends |
+| **Used by the game** | 184 times in 81 fields |
 
-#### Stack
+## Example
 
-none
+From `bg2f_11`:
 
-#### Description
+```
+MOVIESYNC
+```
 
-Pauses execution of this script until the current FMV movie is finished playing (returns 1 while the movie is still running, then cleans up and returns 2). No stack use.
+## Notes
 
-PC handler: `SCRIPT_MOVIESYNC`.
+-   Does not wait when movies are turned off ([MOVIECUT](../132-moviecut/)).
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[MOVIE](../04f-movie/), [MOVIEREADY](../0a3-movieready/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MOVIESYNC` | 0x51F4F0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MOVIESYNC` | 0x51F4F0 | Opcode handler |

@@ -6,39 +6,43 @@ nav_order: 76
 permalink: /technical-reference/field/field-opcodes/04b-winsize/
 ---
 
--   Opcode: **0x04B**
--   Short name: **WINSIZE**
--   Long name: Set Window Size
+# WINSIZE: set the window size
 
-#### Argument
+Sets the position and size of a message window, for [MESW](../046-mesw/), [MES](../047-mes/) and [ASK](../04a-ask/).
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x04B` |
+| **Category** | Messages |
+| **Inline argument** | none |
+| **Stack** | pops 5 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 24 times in 11 fields |
 
-#### Stack
+## Arguments
 
-  
-*Message Channel*
+Push the stack values in this order: the last row is the top of the stack.
 
-*X*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Window** | Message window, 0 to 7. Several can be open at the same time | `0`, `1` |
+| Stack 2 | **X** | Left of the window, on a 320 x 224 screen | `0`, `60`, `80` |
+| Stack 3 | **Y** | Top of the window | `0`, `8`, `200` |
+| Stack 4 | **Width** |  | `91`, `127`, `167` |
+| Stack 5 (top) | **Height** |  | `0`, `1`, `4`, `62`, `64`, `87` |
 
-*Y*
+## Description
 
-*Width*
+The window is moved to stay on the screen, 8 pixels from the edges. If the window is open, the script waits until it closes.
 
-*Height*
+The opcodes starting with `A` ([AMESW](../064-amesw/), [AMES](../065-ames/), [AASK](../06f-aask/)) compute their own size and ignore this one.
 
-**WINSIZE**
+## See also
 
-#### Description
+[MESW](../046-mesw/), [MES](../047-mes/), [ASK](../04a-ask/)
 
-Pops five values (message channel, X, Y, Width, Height) and sets the window rectangle for that channel, then calls `setTextPosition`. The rectangle is clamped to the screen: X is pulled in so `X+Width < 304` and never below 8; Y so `Y+Height < 224` and never below 8 (limits of 312x224). The chosen center/size is cached in the per-channel window arrays (`word_1D9CF98`+), so a following MES on the same channel uses it. If the channel is already busy (its bit in `VAR_MAP unk[1]`) the opcode retries (returns 5) without popping.
+## PC implementation
 
-Only useful before calling MES, which has no built-in size parameters. WINSIZE is only used in the first hallway of the game, where Quistis is imitating Squall (and also in some debug areas). Probably, Square's eventers used this a few times, hated how tedious it was, and asked for the AMES family of opcodes to be added, but didn't change the ones they already did.
-
-PC handler: `SCRIPT_WINSIZE`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_WINSIZE` | 0x529A20 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_WINSIZE` | 0x529A20 | Opcode handler |

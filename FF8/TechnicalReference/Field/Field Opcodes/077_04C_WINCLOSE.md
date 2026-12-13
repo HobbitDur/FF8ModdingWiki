@@ -6,27 +6,40 @@ nav_order: 77
 permalink: /technical-reference/field/field-opcodes/04c-winclose/
 ---
 
--   Opcode: **0x04C**
--   Short name: **WINCLOSE**
--   Long name: Close Message Window
+# WINCLOSE: close a window
 
-#### Argument
+Closes a message window.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x04C` |
+| **Category** | Messages |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Waits until the window has closed |
+| **Used by the game** | 1,345 times in 258 fields |
 
-  
-*Message Channel*
+## Arguments
 
-**WINCLOSE**
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Window** | Message window, 0 to 7 | `0`, `1`, `2`, `3`, `4`, `5`, `6`, `7` |
 
-#### Description
+## Example
 
-Pops one value (message channel) and closes the window on that channel: it clears the channel's "open"/"persistent" bits in `VAR_MAP unk[1]` and `unk[2]` and, if the window is still animating open, plays its close animation (retrying, return 1, until finished). Used to close a persistent window opened by [AMES](../065-ames/).
+From `bcform1a`:
 
-PC handler: `SCRIPT_WINCLOSE`.
+```
+PSHN_L 3  # Window
+WINCLOSE
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[AMES](../065-ames/), [RAMESW](../116-ramesw/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_WINCLOSE` | 0x529B60 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_WINCLOSE` | 0x529B60 | Opcode handler |

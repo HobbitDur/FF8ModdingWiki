@@ -6,26 +6,33 @@ nav_order: 261
 permalink: /technical-reference/field/field-opcodes/104-salarydispoff/
 ---
 
--   Opcode: **0x104**
--   Short name: **SALARYDISPOFF** (exe symbol; historically misspelled SARALYDISPOFF)
--   Long name: Salary display off
+# SALARYDISPOFF: pay message off
 
-#### Argument
+Hides the message shown when the SeeD pay arrives. The money is still paid.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x104` |
+| **Category** | SeeD rank |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 3 times in 3 fields |
 
-#### Stack
+## Example
 
-none
+From `gmmoni1`:
 
-#### Description
+```
+SALARYDISPOFF
+```
 
-Turns off the display of salary alerts.
+## See also
 
-PC handler: `SCRIPT_SALARYDISPOFF`.
+[SALARYDISPON](../105-salarydispon/), [SALARYOFF](../102-salaryoff/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SALARYDISPOFF` | 0x51DBF0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SALARYDISPOFF` | 0x51DBF0 | Opcode handler |

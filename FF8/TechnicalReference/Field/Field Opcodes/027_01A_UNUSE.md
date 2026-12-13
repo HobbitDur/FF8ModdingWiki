@@ -6,26 +6,51 @@ nav_order: 27
 permalink: /technical-reference/field/field-opcodes/01a-unuse/
 ---
 
--   Opcode: **0x01A**
--   Short name: **UNUSE**
--   Long name: Unuse entity
+# UNUSE: remove this entity
 
-#### Argument
+Removes the entity from the field. It only works in the first script of the entity.
 
-Always 0.
+| | |
+|---|---|
+| **Opcode** | `0x01A` |
+| **Category** | Entity setup |
+| **Inline argument** | Unused |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 2,670 times in 412 fields |
 
-#### Stack
+## Arguments
 
-No change.
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Unused** | Always 0 | always `0` |
 
-#### Description
+## Description
 
-Disable this entity's scripts, hides its model, and makes it throughable. Call [USE](../0e5-use/) to re-enable.
+It clears the "in use" flag of the entity. The engine reads that flag once, when the field has loaded and the first script of every entity has run: entities without it are removed from the list. They have no model, no scripts and no collision until the player leaves the field.
 
-PC handler: `SCRIPT_UNUSE` (unused / no-op opcode).
+This is how scripts leave out characters who are not there at this point of the story.
 
-## Function addresses
+## Example
 
-| Function | Address | Description |
+From `bccent1a`:
+
+```
+UNUSE 0  # Unused
+```
+
+## Notes
+
+-   Calling it later has no effect. Use [HIDE](../061-hide/) to hide an entity during a scene.
+-   Script requests sent to a removed entity do nothing, so other scripts do not need to check.
+
+## See also
+
+[USE](../0e5-use/), [HIDE](../061-hide/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNUSE` | 0x51DD80 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_UNUSE` | 0x51DD80 | Opcode handler |
+| `jumpFromWorldmapToField` | 0x52BC00 | Loads the field scripts and drops the unused entities |

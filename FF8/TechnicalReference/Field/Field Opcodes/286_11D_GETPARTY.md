@@ -6,29 +6,45 @@ nav_order: 286
 permalink: /technical-reference/field/field-opcodes/11d-getparty/
 ---
 
--   Opcode: **0x11D**
--   Short name: **GETPARTY**
--   Long name: Get characetr in party slot
+# GETPARTY: get a party member
 
-#### Argument
+Reads which character is in a place of the party.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x11D` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: character ID, or 255 if the place is empty |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 37 times in 16 fields |
 
-#### Stack
+## Arguments
 
-  
-*Party Slot*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Party slot** | 0, 1 or 2 | `0`, `1`, `2` |
 
-**GETPARTY**
+## Description
 
-#### Description
+See [ADDPARTY](../086-addparty/) for the list of characters.
 
-Writes the character ID in the given party slot into temporary variable 0 (the entity's I[0] result register at +320). The handler pops the slot index and reads `SG_PARTY_FIELD1[slot]` from the savemap; only slots 0-2 are valid, so passing 3 or greater reads out of bounds and gives garbage (so don't do it!).
+## Example
 
-PC handler: `SCRIPT_GETPARTY`.
+From `bgmd2_4`:
 
-## Function addresses
+```
+PSHN_L 2  # Party slot
+GETPARTY
+```
 
-| Function | Address | Description |
+## See also
+
+[ISPARTY](../08b-isparty/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_GETPARTY` | 0x51E640 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_GETPARTY` | 0x51E640 | Opcode handler |

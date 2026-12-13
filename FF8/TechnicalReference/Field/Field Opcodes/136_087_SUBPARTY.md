@@ -6,31 +6,54 @@ nav_order: 136
 permalink: /technical-reference/field/field-opcodes/087-subparty/
 ---
 
--   Opcode: **0x087**
--   Short name: **SUBPARTY**
--   Long name: Remove party member from active party
+# SUBPARTY: remove from the party
 
-#### Argument
+Takes a character out of the party.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x087` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 93 times in 20 fields |
 
-#### Stack
+## Arguments
 
-  
-*Player-Character ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Character** | Character ID: 0 Squall, 1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea, 8 Laguna, 9 Kiros, 10 Ward | `0`, `1`, `2`, `3`, `4`, `5`, `6`, `7` |
 
-**SUBPARTY**
+## Description
 
-#### Description
+Party members with 0 HP get 1 HP back.
 
-Removes a PC from the active party. The handler pops one word (the character id). If the character occupies an active-party slot it clears that field slot (sets it to -1) and clears the battle-party entry. It then refreshes game status and, as a safety pass, revives any remaining active-party member left at 0 HP (sets HP to 1 and clears the KO status bit). The character stays available (this only removes them from the active trio). Returns 2.
+The game keeps several things separate:
 
-See [SETPARTY](../08a-setparty/) for the character id list.
+| | Opcodes |
+|---|---|
+| Who the player can choose (the members shown in the PHS) | [ADDMEMBER](../08c-addmember/), [SUBMEMBER](../08d-submember/), [ISMEMBER](../08e-ismember/) |
+| Who is in the party of three | [SETPARTY](../08a-setparty/), [ADDPARTY](../086-addparty/), [SUBPARTY](../087-subparty/), [CHANGEPARTY](../088-changeparty/), [ISPARTY](../08b-isparty/) |
+| Which entities of the field follow the player | [REFRESHPARTY](../089-refreshparty/), [JOIN](../093-join/), [SPLIT](../0e6-split/), [FOLLOWON](../0ac-followon/), [FOLLOWOFF](../0ab-followoff/) |
 
-PC handler: `SCRIPT_SUBPARTY`.
+## Example
 
-## Function addresses
+From `bccent1a`:
 
-| Function | Address | Description |
+```
+PSHN_L 5  # Character
+SUBPARTY
+```
+
+## See also
+
+[ADDPARTY](../086-addparty/), [SUBMEMBER](../08d-submember/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SUBPARTY` | 0x51E270 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SUBPARTY` | 0x51E270 | Opcode handler |
+| `SG_PARTY_FIELD1` | 0x1CFE990 | Party in the field |
+| `Stat_RefreshPartyAndGFData` | 0x495EF0 | Updates the stats |

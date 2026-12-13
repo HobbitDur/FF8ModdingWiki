@@ -6,26 +6,38 @@ nav_order: 79
 permalink: /technical-reference/field/field-opcodes/04e-ucoff/
 ---
 
--   Opcode: **0x04E**
--   Short name: **UCOFF**
--   Long name: User Control Off
+# UCOFF: player control off
 
-#### Argument
+Takes control away from the player and disables the menu. Used at the start of every scene.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x04E` |
+| **Category** | Player control |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 4,218 times in 761 fields |
 
-#### Stack
+## Description
 
-none
+The party members stop and go back to their idle animation, and no longer follow the player. Entities cannot be talked to. Messages still react to the buttons.
 
-#### Description
+## Example
 
-Disable user control. Sets `MENU_DISABLED` and the user-control-off flag, then freezes each of the up-to-three party field entities: their animation is reset to the base (idle) animation and their execution flags are set so the player can no longer move them. Player can still advance dialogue. No stack use. Ends when [UCON](../04d-ucon/) is called.
+From `bccent1a`:
 
-PC handler: `SCRIPT_UCOFF`.
+```
+UCOFF
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[UCON](../04d-ucon/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UCOFF` | 0x51DE90 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_UCOFF` | 0x51DE90 | Opcode handler |
+| `FIELD_USER_CONTROL_OFF` | 0x1D9D018 | 1 when the player has no control |

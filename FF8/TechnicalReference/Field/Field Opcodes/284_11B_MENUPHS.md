@@ -6,26 +6,38 @@ nav_order: 284
 permalink: /technical-reference/field/field-opcodes/11b-menuphs/
 ---
 
--   Opcode: **0x11B**
--   Short name: **MENUPHS**
--   Long name: Open PHS menu
+# MENUPHS: open the party menu
 
-#### Argument
+Opens the PHS menu, where the player chooses the party.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x11B` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 50 times in 37 fields |
 
-#### Stack
+## Description
 
-none
+The script goes on when the player leaves the menu. Use [REFRESHPARTY](../089-refreshparty/) afterwards.
 
-#### Description
+## Example
 
-Opens the PHS (switch) menu. Requests the menu module (`globalFieldNextModuleID = 5`) with menu id 1 (PHS) and marks the menu state as save-enabled (value 2). Takes no stack arguments. Returns 3 (yield).
+From `bccent1a`:
 
-PC handler: `SCRIPT_MENUPHS`.
+```
+MENUPHS
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[HOLD](../131-hold/), [PHSPOWER](../138-phspower/), [REFRESHPARTY](../089-refreshparty/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MENUPHS` | 0x521D40 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MENUPHS` | 0x521D40 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next: 5 asks for the menu |

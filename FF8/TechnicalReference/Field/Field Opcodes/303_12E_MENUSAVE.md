@@ -6,26 +6,38 @@ nav_order: 303
 permalink: /technical-reference/field/field-opcodes/12e-menusave/
 ---
 
--   Opcode: **0x12E**
--   Short name: **MENUSAVE**
--   Long name: Open save menu
+# MENUSAVE: open the save menu
 
-#### Argument
+Opens the save menu.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x12E` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 7 times in 4 fields |
 
-#### Stack
+## Description
 
-none
+The script goes on when the player leaves the menu.
 
-#### Description
+## Example
 
-Opens the save menu. Requests the menu module (`globalFieldNextModuleID = 5`) with menu id 24 (save) and marks the menu state as save-enabled (value 1). Takes no stack arguments. Returns 3 (yield).
+From `bgmast_6`:
 
-PC handler: `SCRIPT_MENUSAVE`.
+```
+MENUSAVE
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[SAVEENABLE](../12f-saveenable/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MENUSAVE` | 0x522190 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MENUSAVE` | 0x522190 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next: 5 asks for the menu |

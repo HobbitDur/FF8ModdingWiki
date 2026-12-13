@@ -6,35 +6,45 @@ nav_order: 190
 permalink: /technical-reference/field/field-opcodes/0bd-effectload/
 ---
 
--   Opcode: **0x0BD**
--   Short name: **EFFECTLOAD**
--   Long name: Play Ambient Sound Loop
+# EFFECTLOAD: load an ambient sound
 
-#### Argument
+Chooses the ambient sound bank of the field.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0BD` |
+| **Category** | Sound effects |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Waits until it is loaded |
+| **Used by the game** | 402 times in 271 fields |
 
-#### Stack
+## Arguments
 
-  
-*Effect ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Bank** | Index in the list of sound banks | `0` to `87` |
 
-**EFFECTLOAD**
+## Description
 
-#### Description
+The choice is saved, so that it can be loaded again after a battle or the menu. On PC the loading functions are empty.
 
-Start playing a background looping ("ambient") sound effect. The handler pops one byte (the effect id), stores it in the savemap (`unk777[18]`), and triggers the ambient-effect change (`SmEffectChange`) which selects the effect file by id from the filename table (`off_B8ED00`). It blocks until the effect is ready (returning 1 while loading, 2 when done). The stored id is also re-applied by the field's sound reset path, so the ambient loop persists. Sound effect IDs follow no pattern I can see from the FMT file.
+## Example
 
-  
-Test data
+From `bvtr_1`:
 
--   5 = Train
--   10 = Lava cavern
+```
+PSHN_L 5    # Bank
+EFFECTLOAD
+```
 
-PC handler: `SCRIPT_EFFECTLOAD`.
+## See also
 
-## Function addresses
+[EFFECTPLAY2](../021-effectplay2/), [LOADSYNC](../0be-loadsync/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_EFFECTLOAD` | 0x51FDE0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_EFFECTLOAD` | 0x51FDE0 | Opcode handler |
+| `FIELD_SOUND_BANK_NAMES` | 0xB8ED00 | List of bank names |

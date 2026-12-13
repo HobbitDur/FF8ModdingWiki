@@ -6,27 +6,45 @@ nav_order: 107
 permalink: /technical-reference/field/field-opcodes/06a-battleresult/
 ---
 
--   Opcode: **0x06A**
--   Short name: **BATTLERESULT**
--   Long name: Get Battle Result
+# BATTLERESULT: get the battle result
 
-#### Argument
+Reads how the last battle ended.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x06A` |
+| **Category** | Battle |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Result** | register 0: see below |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 31 times in 25 fields |
 
-#### Stack
+## Description
 
-none
+| Result | Meaning |
+|---|---|
+| 1 | The party was defeated |
+| 2 | The party escaped |
+| 3 | The countdown timer ran out |
+| 4 | Victory |
+| 5 | The battle was ended by a script |
 
-#### Description
+## Example
 
-Writes the outcome byte of the most recent battle (`battle_result_byte`) into temp variable I[0] (+320). Read it with `PSHI_L 0`. No stack use.
+From `crodin1`:
 
-PC handler: `SCRIPT_BATTLERESULT`.
+```
+BATTLERESULT
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[BATTLE](../069-battle/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_BATTLERESULT` | 0x5232E0 | Field script opcode handler (verified IDA function) |
-| `battle_result_byte` | 0x1CFF6E7 | Global byte, not a function |
+| `SCRIPT_BATTLERESULT` | 0x5232E0 | Opcode handler |
+| `battle_result_byte_1CFF6E7` | 0x1CFF6E7 | Result of the last battle |

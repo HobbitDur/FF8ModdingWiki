@@ -6,36 +6,46 @@ nav_order: 266
 permalink: /technical-reference/field/field-opcodes/109-junction/
 ---
 
--   Opcode: **0x0109**
--   Short name: **JUNCTION**
--   Long name: Set "dream world" status
+# JUNCTION: Laguna dream
 
-#### Argument
+Starts or ends a Laguna dream.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x109` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 57 times in 16 fields |
 
-#### Stack
+## Arguments
 
-  
-*Junction mode*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Mode** | 0 ends the dream, 1 starts it, 3 starts it and opens the junction exchange menu | `0`, `1`, `3` |
 
-**JUNCTION**
+## Description
 
-#### Description
+In a dream, Laguna, Kiros and Ward get what the party members have junctioned. The normal party is saved when the dream starts and comes back when it ends.
 
-  
-When set to 0, ends all "dream world" related stuff (GF junction carryover, Squall-&gt;Laguna, party lock, etc).
+## Example
 
-When set to 1, only Squall's junctions gets carried over.
+From `bvtr_2`:
 
-When set to 3, the whole party gets carried over.
+```
+PSHN_L 1  # Mode
+JUNCTION
+```
 
-Runtime: the handler pops one value and calls the Laguna dream-mode setter with bit 0. When bit 0 is set it backs up/carries over the junction data (GFs, junctions) into the reserved savemap region; if bit 1 is also set (value 3) it additionally requests the junction-setup menu (module 5, menu id 22) before yielding. When bit 0 is clear (value 0) it restores the pre-dream junction data instead. Returns 3 (yield).
+## See also
 
-PC handler: `SCRIPT_JUNCTION`.
+[SETPARTY](../08a-setparty/), [ADDPASTGIL](../152-addpastgil/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_JUNCTION` | 0x51EFB0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_JUNCTION` | 0x51EFB0 | Opcode handler |
+| `goToLagunaDreamMode` | 0x4ACAE0 | Switches to the dream characters |
+| `Party_SetupLagunaDreamParty` | 0x4ACF50 | Prepares the dream party |

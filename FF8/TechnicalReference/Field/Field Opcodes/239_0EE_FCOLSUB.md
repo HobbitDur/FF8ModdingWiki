@@ -6,41 +6,68 @@ nav_order: 239
 permalink: /technical-reference/field/field-opcodes/0ee-fcolsub/
 ---
 
--   Opcode: **0x0EE**
--   Short name: **FCOLSUB**
--   Long name: Subtractive screen color fade
+# FCOLSUB: fade between two removed colours
 
-#### Argument
+Goes little by little from one colour to another, removed from the picture. This is the usual way to fade to black and back.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0EE` |
+| **Category** | Screen effects |
+| **Inline argument** | none |
+| **Stack** | pops 7 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 373 times in 167 fields |
 
-#### Stack
+## Arguments
 
-  
-*Red Start*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Green Start*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Red 1** | Start colour, 0 to 255 | `0` to `255`, mostly `0`, `255`, `80` |
+| Stack 2 | **Green 1** |  | `0` to `255`, mostly `0`, `255`, `80` |
+| Stack 3 | **Blue 1** |  | `0` to `255`, mostly `0`, `255`, `80` |
+| Stack 4 | **Red 2** | Final colour, 0 to 255 | `0` to `255`, mostly `255`, `0`, `20` |
+| Stack 5 | **Green 2** |  | `0` to `255`, mostly `255`, `0`, `40` |
+| Stack 6 | **Blue 2** |  | `0` to `255`, mostly `255`, `0`, `80` |
+| Stack 7 (top) | **Duration** | Number of frames | `1` to `600`, mostly `30`, `60`, `120` |
 
-*Blue Start*
+## Description
 
-*Red End*
+From 0, 0, 0 to 255, 255, 255 the screen goes black. The other way round, the picture comes back. The script does not wait: use [COLSYNC](../0ef-colsync/).
 
-*Green End*
-
-*Blue End*
-
-*Transition Time*
-
-**FCOLSUB**
-
-#### Description
-
-Runs a full-screen color fade in **subtract** mode. The handler sets the field fade state to 6 (subtractive), then pops seven values (start RGB, end RGB, and the transition duration in frames) into the fade-color registers and mirrors all of them into the savemap fade block so the effect survives across frames. Over *Transition Time* frames the screen color is interpolated from the start RGB to the end RGB and subtracted from the rendered image.
-
-PC handler: `SCRIPT_FCOLSUB`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | Adds the colour: the screen gets brighter | Removes the colour: the screen gets darker |
 |---|---|---|
-| `SCRIPT_FCOLSUB` | 0x528B20 | Field script opcode handler (verified IDA function) |
+| At once | [DCOLADD](../0e9-dcoladd/) | [DCOLSUB](../0ea-dcolsub/) |
+| From the current colour to a new one | [TCOLADD](../0eb-tcoladd/) | [TCOLSUB](../0ec-tcolsub/) |
+| From one colour to another | [FCOLADD](../0ed-fcoladd/) | [FCOLSUB](../0ee-fcolsub/) |
+
+With the opcodes that add, 255, 255, 255 gives a white screen. With those that remove, it gives a black one. 0, 0, 0 is the normal picture. Removing only blue and some green gives an orange light.
+
+## Example
+
+From `gmden1`:
+
+```
+PSHN_L 255  # Red 1
+PSHN_L 255  # Green 1
+PSHN_L 255  # Blue 1
+PSHN_L 20   # Red 2
+PSHN_L 40   # Green 2
+PSHN_L 80   # Blue 2
+PSHN_L 60   # Duration
+FCOLSUB
+```
+
+## See also
+
+[COLSYNC](../0ef-colsync/), [FADEOUT](../0a6-fadeout/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_FCOLSUB` | 0x528B20 | Opcode handler |
+| `Field_BG_UpdateScreenFade` | 0x47B980 | Draws the fade every frame |
+| `FIELD_FADE_STATE` | 0x1CE4868 | Current fade |

@@ -6,54 +6,63 @@ nav_order: 205
 permalink: /technical-reference/field/field-opcodes/0cc-battlemode/
 ---
 
--   Opcode: **0x0CC**
--   Short name: **BATTLEMODE**
--   Long name: Edit random battle flags
+# BATTLEMODE: set random battle flags
 
-#### Argument
+Sets the flags of the random battles of the field.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0CC` |
+| **Category** | Battle |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 89 times in 52 fields |
 
-#### Stack
+## Arguments
 
-  
-*Battle Flags*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Flags** | See the table below | `0`, `4`, `18`, `22`, `128`, `256`, `260`, `262` |
 
-**BATTLEMODE**
+## Description
 
-#### Description
+| Value | Effect |
+|---|---|
+| 1 | The party cannot escape |
+| 2 | No victory sequence: the battle ends at once and the music is left alone |
+| 4 | The countdown timer ([DISPTIMER](../09d-disptimer/)) goes on during the battle |
+| 8 | No experience |
+| 16 | The music of the field goes on during the battle |
+| 32 | The party strikes first |
+| 64 | The enemies strike first |
+| 128 | Neither side strikes first by chance |
 
-Set which flags are present during random battles.
+Add the values to combine them.
 
-#### Battle Flags
+Some scripts also use 256. No code that reads it was found.
 
-  
-+0: Regular battle.
+## Example
 
-+1: ?
+From `doani1_1`:
 
-+2: Disable victory fanfare (battle music keeps playing after win/loss)
+```
+PSHN_L 128  # Flags
+BATTLEMODE
+```
 
-+4: Inherit countdown timer from field.
+## See also
 
-+8: ? (prevents items/xp from being earned when used in otherwise regular battles)
+[BATTLE](../069-battle/), [BATTLEON](../06b-battleon/)
 
-+16: Use current music as battle music.
+## PC implementation
 
-+32: ?
-
-+64: ?
-
-+128: ?
-
-+256: ?
-
-The handler pops one 16-bit value and stores it both into a savemap field and into the global `ENCOUTER_BATTLE_FLAG`, which the encounter/battle setup reads when the next battle starts.
-
-PC handler: `SCRIPT_BATTLEMODE`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_BATTLEMODE` | 0x523230 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_BATTLEMODE` | 0x523230 | Opcode handler |
+| `Battle_InitSurpriseAttackAndAtb` | 0x48AFD0 | Reads 32, 64 and 128 |
+| `checkVictory` | 0x486500 | Reads 2 |
+| `computeEscape` | 0x486130 | Reads 1 |
+| `Battle_ComputeExpDistribution` | 0x494D40 | Reads 8 |
+| `SmBattleSound` | 0x52CE30 | Reads 16 |
+| `ENCOUTER_BATTLE_FLAG` | 0x1CFF6E2 | Flags of the current battle |

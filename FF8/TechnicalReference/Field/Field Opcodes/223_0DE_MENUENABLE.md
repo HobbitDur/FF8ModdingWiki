@@ -6,28 +6,34 @@ nav_order: 223
 permalink: /technical-reference/field/field-opcodes/0de-menuenable/
 ---
 
--   Opcode: **0x0DE**
--   Short name: **MENUENABLE**
--   Long name: Enable the menu
+# MENUENABLE: enable the menu
 
-#### Argument
+Lets the player open the menu.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0DE` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 33 times in 24 fields |
 
-#### Stack
+## Example
 
-none
+From `bccent1a`:
 
-**MENUENABLE**
+```
+MENUENABLE
+```
 
-#### Description
+## See also
 
-Lets the player open the menu again: clears `MENU_DISABLED`. Undoes [MENUDISABLE](../0df-menudisable/).
+[MENUDISABLE](../0df-menudisable/)
 
-PC handler: `SCRIPT_MENUENABLE`.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MENUENABLE` | 0x521D00 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MENUENABLE` | 0x521D00 | Opcode handler |
+| `MENU_DISABLED` | 0x1CE4903 | 1 when the menu is disabled |

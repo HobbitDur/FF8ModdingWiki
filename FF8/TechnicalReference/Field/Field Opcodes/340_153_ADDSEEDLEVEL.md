@@ -6,31 +6,45 @@ nav_order: 340
 permalink: /technical-reference/field/field-opcodes/153-addseedlevel/
 ---
 
--   Opcode: **0x153**
--   Short name: **ADDSEEDLEVEL**
--   Long name: Add SeeD Level
+# ADDSEEDLEVEL: add SeeD points
 
-#### Argument
+Adds points to the SeeD rank, or removes some.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x153` |
+| **Category** | SeeD rank |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 24 times in 14 fields |
 
-#### Stack
+## Arguments
 
-  
-Amount
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Points** | 100 points are one rank. Negative to remove | `-100`, `40`, `60`, `100`, `150` (21% computed) |
 
-**ADDSEEDLEVEL**
+## Description
 
-#### Description
+The total stays between 100 (rank 1) and 3,100 (rank A).
 
-Add the given amount of points to the player's SeeD level. Pops one value (the amount) and adds it to `VAR_MAP_ADDRESS->SeeDRankPoints`, then clamps the result: if below 100 it is forced to 100, and it is capped at 3100.
+## Example
 
-100 points per rank - minimum 100 (rank 1), maximum 3100 (rank A)
+From `bg2f_22`:
 
-PC handler: `SCRIPT_ADDSEEDLEVEL`.
+```
+PSHN_L 100    # Points (made negative below)
+CAL NEG
+ADDSEEDLEVEL
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[SALARYON](../103-salaryon/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ADDSEEDLEVEL` | 0x522480 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ADDSEEDLEVEL` | 0x522480 | Opcode handler |

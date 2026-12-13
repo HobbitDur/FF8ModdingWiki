@@ -6,26 +6,51 @@ nav_order: 54
 permalink: /technical-reference/field/field-opcodes/035-ranimeloop/
 ---
 
--   Opcode: **0x035**
--   Short name: **RANIMELOOP**
--   Long name: Resume script, Play looping animation
+# RANIMELOOP: loop an animation
 
-#### Argument
+Plays an animation, and repeats it. The script does not wait.
 
-Model Animation ID
+| | |
+|---|---|
+| **Opcode** | `0x035` |
+| **Category** | Animation |
+| **Inline argument** | Animation |
+| **Stack** | unchanged |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 1,104 times in 251 fields |
 
-#### Stack
+## Arguments
 
-none
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Animation** | Animation ID of the model | `0` to `40` |
 
-#### Description
+## Description
 
-Loops an animation. Starts the animation given by the inline argument in looping mode (`execution_flags` bits set to 0x20, entity+352) and returns 3 (done + yield) immediately, so the animation keeps cycling while the script continues.
+| | Goes back to idle | Holds the last frame | Loops |
+|---|---|---|---|
+| Waits for the end | [ANIME](../02d-anime/) | [ANIMEKEEP](../02e-animekeep/) | |
+| Waits, frame range | [CANIME](../02f-canime/) | [CANIMEKEEP](../030-canimekeep/) | |
+| Does not wait | [RANIME](../031-ranime/) | [RANIMEKEEP](../032-ranimekeep/) | [RANIMELOOP](../035-ranimeloop/) |
+| Does not wait, frame range | [RCANIME](../033-rcanime/) | [RCANIMEKEEP](../034-rcanimekeep/) | [RCANIMELOOP](../036-rcanimeloop/) |
 
-PC handler: `SCRIPT_RANIMELOOP`.
+Use [ANIMESYNC](../044-animesync/) later to wait for the end of the animation. The speed is set by [ANIMESPEED](../0e7-animespeed/).
 
-## Function addresses
+## Example
 
-| Function | Address | Description |
+From `bccent_1`:
+
+```
+RANIMELOOP 1  # Animation
+```
+
+## See also
+
+[ANIMESYNC](../044-animesync/), [ANIMESPEED](../0e7-animespeed/), [BASEANIME](../02c-baseanime/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_RANIMELOOP` | 0x526A30 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_RANIMELOOP` | 0x526A30 | Opcode handler |
+| `Field_CharaSetModelAnimation` | 0x532890 | Starts an animation of a model |

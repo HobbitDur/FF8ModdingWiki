@@ -6,32 +6,46 @@ nav_order: 353
 permalink: /technical-reference/field/field-opcodes/160-wherecard/
 ---
 
--   Opcode: **0x160**
--   Short name: **WHERECARD**
--   Long name: Where Card
+# WHERECARD: find a rare card
 
-#### Argument
+Tells who has a rare card.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x160` |
+| **Category** | Items, money and cards |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: [owner number](../13a-cardgame/#deck-id-owner-location), 240 for the player |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,197 times in 21 fields |
 
-#### Stack
+## Arguments
 
-Card ID
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Card** | Card ID, 77 to 109 | `77` to `109` |
 
-**WHERECARD**
+## Description
 
-#### Description
+For a normal card the result is always 0.
 
-Stores in `I[0]` the current location (Deck ID) of rare card **Card ID**:
-`240` for the player, otherwise the Deck ID of the NPC holding it (see the
-[CARDGAME Deck ID]({{ site.baseurl }}/technical-reference/field/field-opcodes/13a-cardgame/#deck-id-owner-location)
-section). For a normal card (ID 0-76) it returns `0`.
+## Example
 
-The Queen of Cards and CC Group scripts use it to know who holds each rare card.
+From `bcsta_1`:
 
-#### Reference (addresses)
+```
+PSHN_L 97  # Card
+WHERECARD
+```
 
-| Function              | Address  | Description                 |
-|-----------------------|----------|-----------------------------|
-| `SCRIPT_WHERECARD`    | 0x522570 | Field script opcode handler |
-| `GetRareCardLocation` | 0x534A20 | Location read routine       |
+## See also
+
+[HOWMANYCARD](../15f-howmanycard/), [SETCARD](../15e-setcard/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_WHERECARD` | 0x522570 | Opcode handler |
+| `GetRareCardLocation` | 0x534A20 | Finds the card |

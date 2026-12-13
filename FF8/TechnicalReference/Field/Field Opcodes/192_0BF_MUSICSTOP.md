@@ -6,40 +6,41 @@ nav_order: 192
 permalink: /technical-reference/field/field-opcodes/0bf-musicstop/
 ---
 
--   Opcode: **0x0BF**
--   Short name: **MUSICSTOP**
--   Long name: Stop Music
+# MUSICSTOP: stop the music
 
-#### Argument
+Stops a music.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0BF` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 225 times in 134 fields |
 
-#### Stack
+## Arguments
 
-  
-*0 or 1*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Channel** | 0 for the main music, 1 for the second one ([DUALMUSIC](../0bb-dualmusic/)) | `0`, `1` |
 
-**MUSICSTOP**
+## Example
 
-#### Description
+From `bcform_1`:
 
-Stops one of the two field music channels. The handler pops one value and masks it to bit 0, giving a channel slot of 0 or 1 (FF8 keeps two music handles for effects like CROSSMUSIC / DUALMUSIC). If that slot currently holds a playing track it stops it and marks the handle unused (-1). Returns 2.
-
-This is why MUSICSTOP is sometimes called twice in a row (once for each slot):
-
-  
-PSHN\_L 1
-
+```
+PSHN_L 1   # Channel
 MUSICSTOP
+```
 
-PSHN\_L 0
+## See also
 
-MUSICSTOP
+[MUSICVOLTRANS](../0c1-musicvoltrans/), [DUALMUSIC](../0bb-dualmusic/)
 
-PC handler: `SCRIPT_MUSICSTOP`.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MUSICSTOP` | 0x51FBD0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MUSICSTOP` | 0x51FBD0 | Opcode handler |
+| `Music_StopChannelOrAll` | 0x46B800 | Stops a music |

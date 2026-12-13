@@ -6,28 +6,39 @@ nav_order: 95
 permalink: /technical-reference/field/field-opcodes/05e-mapjumpoff/
 ---
 
--   Opcode: **0x05E**
--   Short name: **MAPJUMPOFF**
--   Long name: Disable Field Exits
+# MAPJUMPOFF: disable exits
 
-#### Argument
+Prevents the player from leaving the field by walking through its exits.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x05E` |
+| **Category** | Map jumps |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 39 times in 27 fields |
 
-#### Stack
+## Description
 
-  
-**MAPJUMPOFF**
+Only the [gateways]({{ site.baseurl }}/technical-reference/field/field-file-format/field-gateways/) of the field are disabled. Map jump opcodes still work. Exits are enabled again when a field loads.
 
-#### Description
+## Example
 
-Prevents the player from leaving the field via a field exit (ie walking off the screen to get to the next area) by setting the field-exit-disable flag (= 1). Undone by [MAPJUMPON](../05d-mapjumpon/). No stack use.
+From `bg2f_1a`:
 
-PC handler: `SCRIPT_MAPJUMPOFF`.
+```
+MAPJUMPOFF
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[MAPJUMPON](../05d-mapjumpon/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MAPJUMPOFF` | 0x521CC0 | Field script opcode handler (verified IDA function) |
-| field-exit-disable flag byte | 0x1CE4902 | Global byte, not a function |
+| `SCRIPT_MAPJUMPOFF` | 0x521CC0 | Opcode handler |
+| `FIELD_EXITS_DISABLED` | 0x1CE4902 | 1 when the exits are disabled |
+| `Field_Walkmesh_MoveEntityStep` | 0x479C60 | Checks the exits when the player moves |

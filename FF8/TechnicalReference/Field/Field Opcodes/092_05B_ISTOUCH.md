@@ -6,29 +6,46 @@ nav_order: 92
 permalink: /technical-reference/field/field-opcodes/05b-istouch/
 ---
 
--   Opcode: **0x05B**
--   Short name: **ISTOUCH**
--   Long name: Is Touching
+# ISTOUCH: is another entity close
 
-#### Argument
+Tests whether another entity is close to this one.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x05B` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: 1 if close, 0 if not |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 370 times in 49 fields |
 
-#### Stack
+## Arguments
 
-  
-*Actor code* (set by [PSHAC](../013-pshac/)
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Entity** | ID of the other entity, pushed with [PSHAC](../013-pshac/) | entity IDs |
 
-**ISTOUCH**
+## Description
 
-#### Description
+The two are close when the distance between them is less than the **talk radius of this entity** plus the push radius of the other one, with less than 128 units of height difference. If the other entity is not in the field, the result is 0.
 
-Pops one value (an actor code, set with [PSHAC](../013-pshac/)) and writes into temp variable I[0] (+320) the result of a touch test between this entity and that actor: nonzero if they are in contact/touch range, 0 if the actor has no live field entity. Read the result with `PSHI_L 0`. Non-blocking.
+## Example
 
-PC handler: `SCRIPT_ISTOUCH`.
+From `cwwood1`:
 
-## Function addresses
+```
+PSHN_L 0  # Entity
+ISTOUCH
+```
 
-| Function | Address | Description |
+## See also
+
+[TALKRADIUS](../062-talkradius/), [PUSHRADIUS](../063-pushradius/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ISTOUCH` | 0x51ED80 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ISTOUCH` | 0x51ED80 | Opcode handler |
+| `Field_Collision_IsEntityInTalkRange` | 0x47B460 | Compares the distance |

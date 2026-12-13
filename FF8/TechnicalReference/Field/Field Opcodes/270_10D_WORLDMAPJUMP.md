@@ -6,35 +6,56 @@ nav_order: 270
 permalink: /technical-reference/field/field-opcodes/10d-worldmapjump/
 ---
 
--   Opcode: **0x10D**
--   Short name: **WORLDMAPJUMP**
--   Long name: Jump to world map
+# WORLDMAPJUMP: go to the world map
 
-#### Argument
+Leaves the field and goes to the world map.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x10D` |
+| **Category** | Map jumps |
+| **Inline argument** | none |
+| **Stack** | pops 3 |
+| **Script flow** | Never continues: the script stays here until the field unloads |
+| **Used by the game** | 144 times in 59 fields |
 
-#### Stack
+## Arguments
 
-  
-*Location or rail*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Vehicle*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Location or rail** | Place of arrival. On a ride, the track in [rail.obj]({{ site.baseurl }}/technical-reference/worldmap/worldmap-rail-train-movement/): the value modulo 14 is the track, and 14 or more runs it backwards | `0` to `67` |
+| Stack 2 | **Vehicle** | Vehicle of the party on the world map: 16 to 22 train, 32 to 40 car, 64 to 66 boat | `0` to `66`, mostly `0`, `2`, `49` |
+| Stack 3 (top) | **Arrival** | On a ride, the `wm2field.tbl` entrance the party enters at the end. -1 for none | `-1` to `61`, mostly `-1`, `36`, `55` |
 
-*Arrival*
+## Description
 
-**WORLDMAPJUMP**
+The places of arrival are a fixed list: it is not possible to give coordinates.
 
-#### Description
+## Example
 
+From `edview1b`:
 
-On a ride, *Location or rail* picks the track in [rail.obj](../../../worldmap/worldmap-rail-train-movement/): the value modulo 14 is the rail, and 14 or more runs it backward. *Vehicle* is the world map's vehicle code. *Arrival* is the `wm2field.tbl` entrance the party enters when the ride ends, or -1 for none.
-Jumps the player to the world map. The game has a preset list of locations to jump to - there is no way AFAIK to jump to a specific XY point. The handler requests the world-map module by setting `globalFieldNextModuleID = 7`, pops three values (the destination *Location* into `MenuState_opcode_menu_id`, plus two transition parameters written to `wm2field_FieldZ` and `wm2field_FieldTarget`), and adjusts the savemap "can save here" bit. It yields (return 1) until the module switch happens.
+```
+PSHN_L 28     # Location or rail
+PSHN_L 2      # Vehicle
+PSHN_L 1      # Arrival (made negative below)
+CAL NEG
+WORLDMAPJUMP
+```
 
-PC handler: `SCRIPT_WORLDMAPJUMP`.
+## Notes
 
-## Function addresses
+-   If exits are disabled ([MAPJUMPOFF](../05e-mapjumpoff/)), nothing happens and the script is stuck here.
 
-| Function | Address | Description |
+## See also
+
+[MAPJUMP3](../02a-mapjump3/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_WORLDMAPJUMP` | 0x521820 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_WORLDMAPJUMP` | 0x521820 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next: 7 asks for the world map |

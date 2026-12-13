@@ -6,27 +6,39 @@ nav_order: 120
 permalink: /technical-reference/field/field-opcodes/077-scrollsync/
 ---
 
--   Opcode: **0x077**
--   Short name: **SCROLLSYNC**
--   Long name: Scroll Sync
+# SCROLLSYNC: wait for the camera
 
-#### Argument
+Waits until the camera has finished moving.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x077` |
+| **Category** | Camera scrolling |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Waits until the movement ends |
+| **Used by the game** | 215 times in 87 fields |
 
-#### Stack
+## Example
 
-  
-**SCROLLSYNC**
+From `bchtl_1`:
 
-#### Description
+```
+SCROLLSYNC
+```
 
-Pauses script execution until the last timed scroll command finishes. The handler reads the shared scroll phase byte (`FIELD_SCROLL_STATE`): it returns 2 (done, advance) once the phase reaches 2, otherwise returns 1 (wait, retry next frame). Takes no arguments and pops nothing.
+## Notes
 
-PC handler: `SCRIPT_SCROLLSYNC`.
+-   Only `L` and `C` movements end. After a `D` opcode it waits forever.
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[LSCROLL](../072-lscroll/), [CSCROLL](../073-cscroll/), [SCROLLSYNC2](../0dc-scrollsync2/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SCROLLSYNC` | 0x520F50 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SCROLLSYNC` | 0x520F50 | Opcode handler |
+| `Field_Scroll_UpdateLayers` | 0x475E60 | Moves the layers every frame |
+| `FIELD_SCROLL_MODE` | 0x1CE4780 | Scroll data, one record for each layer |

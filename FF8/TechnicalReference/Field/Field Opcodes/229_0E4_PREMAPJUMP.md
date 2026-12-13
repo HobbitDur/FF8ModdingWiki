@@ -3,75 +3,83 @@ layout: default
 parent: Field Opcodes
 title: 0E4_PREMAPJUMP
 nav_order: 229
-author: HobbitDur
 permalink: /technical-reference/field/field-opcodes/0e4-premapjump/
 ---
 
--   Opcode: **0x0E4**
--   Short name: **PREMAPJUMP**
--   Long name: Declare a scripted exit
+# PREMAPJUMP: declare an exit
 
-#### Argument
+Tells the engine where an exit made by a script leads, without jumping. It has no effect on PC.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0E4` |
+| **Category** | Map jumps |
+| **Inline argument** | none |
+| **Stack** | pops 4 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 790 times in 252 fields |
 
-#### Stack
+## Arguments
 
+Push the stack values in this order: the last row is the top of the stack.
 
-*Field Map ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Field** | Destination field ID | `0` to `8341` |
+| Stack 2 | **X** | Where the exit is | `-10079` to `16886` (11% computed) |
+| Stack 3 | **Y** |  | `-32242` to `14968` |
+| Stack 4 (top) | **Z** |  | `-8032` to `14146`, mostly `0`, `-8`, `8341` |
 
-*XCoord*
+## Description
 
-*YCoord*
+It fills the first free record of the [gateway table]({{ site.baseurl }}/technical-reference/field/field-file-format/field-gateways/) in memory:
 
-*ZCoord*
+| Gateway value | Written value |
+|---|---|
+| Point 1 of the exit line | X, Y, Z |
+| Destination triangle | -1, so the gateway never fires |
+| Destination field | Field |
+| Destination field of the next record | `0x7FFF`, the new end of the table |
 
-**PREMAPJUMP**
+Every frame the engine looks for the gateway nearest to the player and stores its field ID, but nothing on PC reads that value. It was probably meant to read the next field from the disc ahead of time.
 
-#### Description
+Where the declared fields lead, in the scripts of the game:
 
-Declares where a scripted exit leads, without jumping. On PC it has no effect on the game.
+| Destination | Uses |
+|---|---|
+| Same as a map jump of the same entity | 702 |
+| Same as a map jump of another entity | 45 |
+| Below 72 (world map, as for a gateway) | 38 |
+| Neither | 5 |
 
-The handler looks for the first free record in the [gateway table](../../field-file-format/field-gateways/) of the `.inf` loaded in memory (field ID 0x7FFF) and writes:
+## Example
 
-| Gateway value          | Written value                 |
-|------------------------|-------------------------------|
-| Exit line point 1 X    | *XCoord*                      |
-| Exit line point 1 Y    | *YCoord*                      |
-| Exit line point 1 Z    | *ZCoord*                      |
-| Destination triangle   | -1                            |
-| Destination field ID   | *Field Map ID*                |
-| Next record's field ID | 0x7FFF (the new end of table) |
+From `gnroad2`:
 
-The rest of the record keeps its old content. The opcode then continues with the next instruction (returns 2).
+```
+PSHN_L 784  # Field
+PSHN_L 522  # X
+PSHN_L 699  # Y
+PSHN_L 8    # Z (made negative below)
+CAL NEG
+PREMAPJUMP
+```
 
-The record never fires: `Field_Collision_CheckGatewayCrossing` skips any gateway with triangle -1. Its only reader is `Field_Collision_FindNearestGatewayDest`, which runs every frame and stores the field ID of the gateway nearest to the player in `FIELD_NEAREST_GATEWAY_FIELD_ID`. Nothing in the PC executable reads that variable. The name and this "nearest exit" lookup suggest a hint for reading the next field ahead of time, but no such code exists on PC.
+## Notes
 
-#### Use in the scripts
+-   The table holds 12 gateways and the end is not checked. If the gateways of the field plus the executed `PREMAPJUMP` go above 12, other data is overwritten. The most the game reaches is 10 (`feart1f1` and `bghall_1`).
+-   The records last until the field unloads.
 
-The retail scripts use it 790 times, in 252 fields. 757 of those are in line entities, 289 of them after a `SETLINE` in the same script. The destination usually matches a map jump in the same entity, so the script is declaring where its own exit leads.
+## See also
 
-| Destination                            | Uses |
-|----------------------------------------|------|
-| Same as a map jump of the same entity  | 702  |
-| Same as a map jump of another entity   | 45   |
-| Below 72 (world map, as for a gateway) | 38   |
-| Neither                                | 5    |
+[MAPJUMP3](../02a-mapjump3/), [MAPJUMP0](../05c-mapjump0/)
 
-#### Modding
+## PC implementation
 
-The search for a free record has no limit. If the gateways of a field and its executed PREMAPJUMP total more than 12, the handler writes past the table into the door triggers and beyond. With 12 in total, the end marker alone lands on the Y of trigger 1's first corner. The highest retail total is 10 (`feart1f1` and `bghall_1`), counting one PREMAPJUMP per entity.
-
-Records last until the next field load, because the `.inf` is reloaded.
-
-PC handler: `SCRIPT_PREMAPJUMP`.
-
-## Function addresses
-
-| Function                                 | Address   | Description                                   |
-|------------------------------------------|-----------|-----------------------------------------------|
-| `SCRIPT_PREMAPJUMP`                      | 0x521960  | Field script opcode handler                   |
-| `Field_Collision_FindNearestGatewayDest` | 0x47BD20  | Finds the nearest gateway each frame          |
-| `Field_Collision_CheckGatewayCrossing`   | 0x477980  | Fires gateways, skips triangle -1             |
-| `FIELD_NEAREST_GATEWAY_FIELD_ID`         | 0x1CDC6E8 | Global variable, written and never read       |
-| `FIELD_INF_DATA_PTR`                     | 0x1CDC744 | Global variable, pointer to the loaded `.inf` |
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_PREMAPJUMP` | 0x521960 | Opcode handler |
+| `Field_Collision_FindNearestGatewayDest` | 0x47BD20 | Looks for the nearest gateway |
+| `Field_Collision_CheckGatewayCrossing` | 0x477980 | Fires gateways, skips triangle -1 |
+| `FIELD_NEAREST_GATEWAY_FIELD_ID` | 0x1CDC6E8 | Written and never read |
+| `FIELD_INF_DATA_PTR` | 0x1CDC744 | Pointer to the loaded `.inf` |

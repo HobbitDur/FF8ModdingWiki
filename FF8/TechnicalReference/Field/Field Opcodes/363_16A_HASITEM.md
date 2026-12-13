@@ -6,27 +6,42 @@ nav_order: 363
 permalink: /technical-reference/field/field-opcodes/16a-hasitem/
 ---
 
--   Opcode: **0x16A**
--   Short name: **HASITEM**
--   Long name: Has item
+# HASITEM: has an item
 
-#### Argument
+Tests whether the player has an item.
 
-#### Stack
+| | |
+|---|---|
+| **Opcode** | `0x16A` |
+| **Category** | Items, money and cards |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: 1 or 0 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 4 times in 3 fields |
 
-  
-*Item ID*
+## Arguments
 
-**HASITEM**
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Item** | [Item ID]({{ site.baseurl }}/technical-reference/list/item/) | `163`, `164` |
 
-#### Description
+## Example
 
-If the party has the item with the given ID, pushes 1 to temporary variable 0. Otherwise, pushes 0.
+From `ehback2`:
 
-PC handler: `SCRIPT_HAS_ITEM`.
+```
+PSHN_L 164  # Item
+HASITEM
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[ADDITEM](../125-additem/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_HAS_ITEM` | 0x522350 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_HAS_ITEM` | 0x522350 | Opcode handler |
+| `hasItem` | 0x56DAF0 | Looks in the inventory |

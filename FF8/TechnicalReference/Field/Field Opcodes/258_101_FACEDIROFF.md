@@ -6,29 +6,53 @@ nav_order: 258
 permalink: /technical-reference/field/field-opcodes/101-facediroff/
 ---
 
--   Opcode: **0x101**
--   Short name: **FACEDIROFF**
--   Long name: Stop head facing
+# FACEDIROFF: head back to normal
 
-#### Argument
+Turns the head back to the position given by the animation.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x101` |
+| **Category** | Head movement |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Waits until the head has turned |
+| **Used by the game** | 149 times in 50 fields |
 
-#### Stack
+## Arguments
 
-  
-*Frame count*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Duration** | Number of frames | `5` to `60`, mostly `10`, `20`, `15` |
 
-**FACEDIROFF**
+## Description
 
-#### Description
-
-End the current FACEDIR over the course of *frame count*, easing the head back to its neutral/model orientation. The handler pops one frame count, reads the head's current orientation from the model, and interpolates back over that many frames, clearing the head-lock flag. It yields until the interpolation completes.
-
-PC handler: `SCRIPT_FACEDIROFF`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | Waits | Does not wait |
 |---|---|---|
-| `SCRIPT_FACEDIROFF` | 0x527E40 | Field script opcode handler (verified IDA function) |
+| Look at a point | [FACEDIR](../0fd-facedir/) | [RFACEDIR](../10f-rfacedir/) |
+| Look at an entity | [FACEDIRA](../0fe-facedira/) | [RFACEDIRA](../110-rfacedira/) |
+| Look at a party member | [FACEDIRP](../0ff-facedirp/) | [RFACEDIRP](../111-rfacedirp/) |
+| Turn the head by angles | [FACEDIRI](../108-facediri/) | [RFACEDIRI](../10e-rfacediri/) |
+| Back to normal | [FACEDIROFF](../101-facediroff/) | [RFACEDIROFF](../112-rfacediroff/) |
+
+Call [FACEDIRINIT](../107-facedirinit/) first. [FACEDIRLIMIT](../100-facedirlimit/) sets how far the head can turn.
+
+## Example
+
+From `bg2f_4`:
+
+```
+PSHN_L 10   # Duration
+FACEDIROFF
+```
+
+## See also
+
+[FACEDIR](../0fd-facedir/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_FACEDIROFF` | 0x527E40 | Opcode handler |
+| `Field_Chara_SetModelPoseAndHeadLook` | 0x472B30 | Turns the head every frame |

@@ -6,28 +6,38 @@ nav_order: 109
 permalink: /technical-reference/field/field-opcodes/06c-battleoff/
 ---
 
--   Opcode: **0x06C**
--   Short name: **BATTLEOFF**
--   Long name: Battles off
+# BATTLEOFF: random battles off
 
-#### Argument
+Disables random battles. [BATTLE](../069-battle/) still works.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x06C` |
+| **Category** | Battle |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 385 times in 330 fields |
 
-#### Stack
+## Description
 
-none
+Random battles are enabled again when a field loads.
 
-#### Description
+## Example
 
-Disables random battles.
+From `bcgate_1`:
 
-Runtime note: this sets the temporary field encounter disable flag checked by the field encounter tick. It prevents field random encounters without changing scripted battles started by [BATTLE](../069-battle/). Concretely it sets the savemap `battleOff` flag and clears the pending re-enable bit. No stack use. See [Encounter Trigger Runtime](../../../battle/encounter-trigger-runtime/).
+```
+BATTLEOFF
+```
 
-PC handler: `SCRIPT_BATTLEOFF`.
+## See also
 
-## Function addresses
+[BATTLEON](../06b-battleon/)
 
-| Function | Address | Description |
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_BATTLEOFF` | 0x523330 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_BATTLEOFF` | 0x523330 | Opcode handler |
+| `Field_RandomEncounterStep` | 0x47CA90 | Starts the random battles |

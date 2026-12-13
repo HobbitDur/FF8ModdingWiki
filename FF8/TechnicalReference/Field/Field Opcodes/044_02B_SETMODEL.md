@@ -6,26 +6,43 @@ nav_order: 44
 permalink: /technical-reference/field/field-opcodes/02b-setmodel/
 ---
 
--   Opcode: **0x02B**
--   Short name: **SETMODEL**
--   Long name: Set model
+# SETMODEL: set model
 
-#### Argument
+Chooses the 3D model of the entity.
 
-Model ID to load.
+| | |
+|---|---|
+| **Opcode** | `0x02B` |
+| **Category** | Model |
+| **Inline argument** | Model |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 7,633 times in 881 fields |
 
-#### Stack
+## Arguments
 
-none
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Model** | Index of the model in the `chara.one` of the field, from 0. -1 means no model | `0` to `24` |
 
-#### Description
+## Description
 
-Set this entity's display model. The inline 16-bit argument is written to `model_id` (entity+536); the model itself is loaded/bound later by the field setup. Returns 2 (done + continue).
+Use it in the first script of the entity: models are loaded once, when the field starts.
 
-PC handler: `SCRIPT_SETMODEL`.
+## Example
 
-## Function addresses
+From `bccent12`:
 
-| Function | Address | Description |
+```
+SETMODEL 0  # Model
+```
+
+## See also
+
+[BASEANIME](../02c-baseanime/), [SETPC](../051-setpc/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETMODEL` | 0x51D8F0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SETMODEL` | 0x51D8F0 | Opcode handler |

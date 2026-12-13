@@ -6,29 +6,45 @@ nav_order: 140
 permalink: /technical-reference/field/field-opcodes/08b-isparty/
 ---
 
--   Opcode: **0x08B**
--   Short name: **ISPARTY**
--   Long name: Get position in party
+# ISPARTY: is in the party
 
-#### Argument
+Tests whether a character is in the party.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x08B` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: place in the party (0, 1 or 2), or -1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,864 times in 220 fields |
 
-#### Stack
+## Arguments
 
-  
-*Character ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Character** | Character ID: 0 Squall, 1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea, 8 Laguna, 9 Kiros, 10 Ward | `0` to `10`, mostly `1`, `3`, `4` |
 
-**ISPARTY**
+## Example
 
-#### Description
+From `bccent_1`:
 
-Pops one word (the character id) and writes that character's slot index in the active party (0, 1 or 2) into I register 0 (`entity+320`, script temporary variable 0). If the character is not in the active party it writes -1. Returns 2.
+```
+PSHN_L 1  # Character
+ISPARTY
+```
 
-PC handler: `SCRIPT_ISPARTY`.
+## Notes
 
-## Function addresses
+-   The place of the leader is 0. To test presence, check that the result is 0 or more, not that it is different from 0.
 
-| Function | Address | Description |
+## See also
+
+[ISMEMBER](../08e-ismember/), [GETPARTY](../11d-getparty/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ISPARTY` | 0x51E5E0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ISPARTY` | 0x51E5E0 | Opcode handler |

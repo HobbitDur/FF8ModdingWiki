@@ -6,81 +6,65 @@ nav_order: 315
 permalink: /technical-reference/field/field-opcodes/13a-cardgame/
 ---
 
-- Opcode: **0x13A**
-- Short name: **CARDGAME**
-- Long name: Card Game
+# CARDGAME: play Triple Triad
 
-#### Argument
+Starts a game of Triple Triad.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x13A` |
+| **Category** | Items, money and cards |
+| **Inline argument** | none |
+| **Stack** | pops 7 |
+| **Result** | registers 0 and 1, see below |
+| **Script flow** | Waits until the game ends |
+| **Used by the game** | 289 times in 170 fields |
 
-#### Stack
+## Arguments
 
-The opcode pops **7 values** off the script stack (last pushed is popped first)
-into engine globals, then starts the match. Six of them keep only their low byte;
-the **Game rules** value keeps the whole 32-bit stack entry (see
-[Game rules](#game-rules)).
+Push the stack values in this order: the last row is the top of the stack.
 
-| Order popped | Name                       | Description             |
-|--------------|----------------------------|-------------------------|
-| 1            | `ALLOWED_CARD_LEVEL_MASK`  | Allowed card level mask |
-| 2            | `AI_POWER_WEIGHT_PROFILE`  | AI Strategy Profile     |
-| 3            | `AI_BEHAVIOR_PROFILE`      | AI Search Profile       |
-| 4            | `RARE_CARD_CHANCE`         | Rare card chance        |
-| 5            | `CARD_TRADES_RULES_SCRIPT` | Trade rules             |
-| 6            | `CARD_GAME_RULES_SCRIPT`   | Game rules              |
-| 7            | `CARD_DECK_ID`             | Deck ID                 |
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Deck ID** | Owner number of the opponent, see [Deck ID](#deck-id-owner-location) | `0` to `232` |
+| Stack 2 | **Game rules** | See [Game rules](#game-rules). Usually the rules of the region, from variable 292 | `7`, `222` (99% computed) |
+| Stack 3 | **Trade rules** | See [Trade rules](#trade-rules). Usually the rule of the region, from variable 293 | `1`, `4` (99% computed) |
+| Stack 4 | **Rare card chance** | 0 to 100, see [Rare card chance](#rare-card-chance) | `0` to `100`, mostly `50`, `30`, `10` |
+| Stack 5 | **AI search profile** | How far the opponent thinks ahead, see [below](#ai-search-profile-ai_behavior_profile) | `0` to `23` |
+| Stack 6 | **AI strategy profile** | What the opponent looks for, see [below](#ai-strategy-profile-ai_power_weight_profile) | `0`, `1`, `2`, `3`, `4`, `5` |
+| Stack 7 (top) | **Card levels** | See [Allowed card level mask](#allowed-card-level-mask) | `1` to `247` |
 
-Push order in the script (first pushed = Deck ID):
+## Description
+
+| Register | Content |
+|---|---|
+| 0 | Number of cards the player has. **Below 5, no game is played** |
+| 1 | Result: 0 the player won, 1 lost, 2 draw, -1 the player refused the rules |
+
+When no game is played, register 1 holds the result of the previous one, so test register 0 first.
+
+A field with card players needs a copy of the `cardgamemaster` entity. Scripts call its `[region]_maeshori0` method before the game, to load the rules of the region, and `[region]_shori0` after it, to deal with the result. The talk script knows that the player used the card button from register 0, see [LBL](../005-lbl/).
+
+## Example
+
+From `eapod1`:
 
 ```
-push  Deck ID
-push  Game rules             (typically the region's stored rules — see below)
-push  Trade rules            (typically the region's stored trade rule)
-push  Rare card chance
-push  AI Search Profile
-push  AI Strategy Profile
-push  Allowed card level mask
+PSHN_L 1    # Deck ID
+PSHN_L 222  # Game rules
+PSHN_L 1    # Trade rules
+PSHN_L 100  # Rare card chance
+PSHN_L 23   # AI search profile
+PSHN_L 4    # AI strategy profile
+PSHN_L 127  # Card levels
 CARDGAME
 ```
 
-**CARDGAME**
+## Notes
 
-#### Description
+-   Only the low 8 bits of each value are kept, except for the game rules.
 
-Starts a game of Triple Triad against the specified deck.
-
-There should be a copy of the **"cardgamemaster"** entity on the scene to handle
-all this — call `[region]_maeshori0` before the game (it prepares the opponent and
-loads the region's rules from the save-map), then run **CARDGAME**, and finally
-call `[region]_shori0` afterwards to deal with the result.
-
-Internally, `SCRIPT_CARDGAME` copies the 7 bytes into engine globals.
-When the card module actually boots (in `FFBattleDirector_battleLoop`) it copies
-`CARD_GAME_RULES_SCRIPT` → `CARD_GAME_RULES` and `CARD_TRADES_RULES_SCRIPT` →
-`CARD_TRADE_RULES_ENGINE`, decides who controls each side, and builds the decks.
-
-{: .important }
-The opcode only starts the game if you own **5 or more** cards.
-
-#### Return values
-
-The opcode writes two temporary variables that the calling script reads right
-after it:
-
-| Variable | Value                                                                       |
-|----------|-----------------------------------------------------------------------------|
-| `I[0]`   | Number of cards the player owns. Below 5, no match is played.               |
-| `I[1]`   | Match result: `0` player won, `1` player lost, `2` draw, `-1` rules refused |
-
-The vanilla scripts test `I[0] < 5` first (the "not enough cards" line), then
-`I[1]` (for example to count the wins against an NPC). When no match is played,
-`I[1]` still receives the result of the previous match, so it is only meaningful
-once `I[0]` is 5 or more.
-
----
-
-#### Game rules
+## Game rules
 
 [*Game rules*]({{ site.baseurl }}/technical-reference/list/card-list#game-rules)
 (`CARD_GAME_RULES_SCRIPT`, enum `CardGameRulesFlag`) is a bitfield. The opcode
@@ -107,7 +91,7 @@ variable push (`PSHM_L`). No vanilla script uses the control bits.
 
 With no control bits set, the game is player vs AI (`0x0203`).
 
-#### Trade rules
+## Trade rules
 
 [*Trade rules*]({{ site.baseurl }}/technical-reference/list/card-list#trade-rules)
 (`CARD_TRADES_RULES_SCRIPT`, enum `CardTradeRule`) decides how cards change hands
@@ -133,7 +117,7 @@ whatever the Queen of Cards has spread or abolished. Every vanilla CARDGAME call
 but one (the Queen's challenge in `eapod1`) does this. A mod can instead push a
 literal rules/trade value to force a fixed ruleset.
 
-#### Rare card chance
+## Rare card chance
 
 The rare cards (IDs 77-109) whose current location equals the challenge's
 **Deck ID** are tested one by one in card-ID order. The first one is added to the
@@ -147,7 +131,7 @@ is added, every following rare card is tested at **half** the original chance
 - `RARE_CARD_CHANCE = 0` → never; `100` → the first rare card is guaranteed,
   every further one has 50 %.
 
-#### Deck ID (owner location)
+## Deck ID (owner location)
 
 The **Deck ID** is a location/owner code: the NPC's "pocket" for rare cards. It
 has **no effect on the NPC's normal cards**, which come only from the
@@ -183,7 +167,7 @@ start, for example Deck ID `213` (Joker) holds card 90 (Leviathan) and `232`
 Several NPCs can share one Deck ID (for example the Trepies use `38`): they share
 the same pocket, so a rare card lost to one of them can come back from another.
 
-#### Allowed card level mask
+## Allowed card level mask
 
 A 7-bit mask (`ALLOWED_CARD_LEVEL_MASK`, bits 0–6) that selects which card levels
 the generated deck may pick from. For example `0x0A` allows level 2 and level 4.
@@ -206,7 +190,7 @@ Deck-building details:
 - Duplicates within the same hand are re-rolled.
 - If the mask is `0`, it defaults to level 1 only.
 
-#### Deck-source logic (per participant)
+## Deck-source logic (per participant)
 
 Which hand each participant receives:
 
@@ -456,7 +440,7 @@ The strongest opponents are **high Search + a coherent Strategy**.
 Two fixed numbers cap how much the AI is allowed to think, no matter which profiles
 it was given. They are the same for every opponent in the game, and both can be
 changed by patching — the exact code addresses and byte patterns are in the
-[Reference](#reference-addresses) section at the bottom.
+[Reference](#pc-implementation) section at the bottom.
 
 To understand them you need one fact: **the AI thinks across several game frames, a
 little at a time.** A deep search done all in one go would freeze the screen, so
@@ -491,52 +475,40 @@ but each frame costs more time). Raising **10** gives the AI more frames per mov
 (stronger, but it pauses a little longer before playing). Both apply to every card
 match at once.
 
----
+## See also
 
-#### Reference (addresses)
+[GETCARD](../136-getcard/), [SETCARD](../15e-setcard/), [LBL](../005-lbl/)
 
-Script-input globals (the 7 bytes the opcode writes):
+## PC implementation
 
-| Symbol                                          | Address   |
-|-------------------------------------------------|-----------|
-| `ALLOWED_CARD_LEVEL_MASK`                       | 0x1DCD7B0 |
-| `AI_POWER_WEIGHT_PROFILE` (AI Strategy Profile) | 0x1DCD7AE |
-| `AI_BEHAVIOR_PROFILE` (AI Search Profile)       | 0x1DCD7AF |
-| `RARE_CARD_CHANCE`                              | 0x1DCD7B1 |
-| `CARD_TRADES_RULES_SCRIPT`                      | 0x1DCD7AC |
-| `CARD_GAME_RULES_SCRIPT`                        | 0x1DCD7A8 |
-| `CARD_DECK_ID` (Deck ID)                        | 0x1DCD7AD |
-
-Functions and engine internals:
-
-| Symbol                                                                 | Address   |
-|------------------------------------------------------------------------|-----------|
-| `SCRIPT_CARDGAME`                                                      | 0x5225A0  |
-| `CARD_GAME_SCRIPT_RESULT` (result copied to `I[1]`)                    | 0x1DCD7B4 |
-| `BuildParticipantDecksTask` (deck-source logic)                        | 0x537110  |
-| `PlayerChooseHandTask` (moves picked cards to the Deck ID)             | 0x537380  |
-| `CardMatchTurnAndResultTask` (match result, win/lose/draw counters)    | 0x535D00  |
-| `CardRuleConfirmTask` (rules shown, player can refuse)                 | 0x536CB0  |
-| `MoveCardToLocation`                                                   | 0x5347F0  |
-| `Savemap_InitTripleTriadNewGame` (rare card N starts at N+123)         | 0x8DFF20  |
-| `BuildOpponentDeck`                                                    | 0x537640  |
-| `PrepareAIMoveDecisionTask`                                            | 0x53ADF0  |
-| `ExecuteAIMoveSelectionTask`                                           | 0x53AFA0  |
-| `SearchBestMoveMinimax`                                                | 0x53B170  |
-| `EvaluateBoardScore`                                                   | 0x53B430  |
-| `RunCardMatchTurnLoop` (trade resolution)                              | 0x534BC0  |
-| `AI_POWER_WEIGHT_PROFILE_ARRAY`                                        | 0xC75BF8  |
-| `CARD_AI_SEARCH_DEPTH_TABLE` (search-depth table)                      | 0xC75BAF  |
-| `CARD_AI_SEARCH_POSITION_BUDGET` (positions per frame = 100)           | 0x1DFF3F4 |
-| `CARD_AI_MOVE_FRAME_BUDGET` (frames per move = 10)                     | 0x1DFF394 |
-| `CARD_AI_SEARCH_NODE_STACK` (minimax per-ply node stack; root at base) | 0x1DFF2B8 |
-| `CARD_AI_BOARD_STATE` (live board the AI search reads/copies)          | 0x1DFF010 |
-| `CARD_GAME_RULES` (live)                                               | 0x1DCD794 |
-| `CARD_TRADE_RULES_ENGINE` (live)                                       | 0x1DCD766 |
-
-Patch points for the two hard-coded search limits (image base `0x400000`):
-
-| Constant                         | Value | Set by instruction                                        | Immediate to patch       |
-|----------------------------------|-------|-----------------------------------------------------------|--------------------------|
-| `CARD_AI_SEARCH_POSITION_BUDGET` | 100   | `mov …, 100` @ 0x53B055 (`C7 05 F4 F3 DF 01 64 00 00 00`) | `64 00 00 00` @ 0x53B05B |
-| `CARD_AI_MOVE_FRAME_BUDGET`      | 10    | `mov …, 10` @ 0x53B0A9 (`C7 05 94 F3 DF 01 0A 00 00 00`)  | `0A 00 00 00` @ 0x53B0AF |
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_CARDGAME` | 0x5225A0 | Opcode handler |
+| `ALLOWED_CARD_LEVEL_MASK` | 0x1DCD7B0 |  |
+| `AI_POWER_WEIGHT_PROFILE` | 0x1DCD7AE | AI Strategy Profile |
+| `AI_BEHAVIOR_PROFILE` | 0x1DCD7AF | AI Search Profile |
+| `RARE_CARD_CHANCE` | 0x1DCD7B1 |  |
+| `CARD_TRADES_RULES_SCRIPT` | 0x1DCD7AC |  |
+| `CARD_GAME_RULES_SCRIPT` | 0x1DCD7A8 |  |
+| `CARD_DECK_ID` | 0x1DCD7AD | Deck ID |
+| `CARD_GAME_SCRIPT_RESULT` | 0x1DCD7B4 | result copied to I[1] |
+| `BuildParticipantDecksTask` | 0x537110 | deck-source logic |
+| `PlayerChooseHandTask` | 0x537380 | moves picked cards to the Deck ID |
+| `CardMatchTurnAndResultTask` | 0x535D00 | match result, win/lose/draw counters |
+| `CardRuleConfirmTask` | 0x536CB0 | rules shown, player can refuse |
+| `MoveCardToLocation` | 0x5347F0 |  |
+| `Savemap_InitTripleTriadNewGame` | 0x8DFF20 | rare card N starts at N+123 |
+| `BuildOpponentDeck` | 0x537640 |  |
+| `PrepareAIMoveDecisionTask` | 0x53ADF0 |  |
+| `ExecuteAIMoveSelectionTask` | 0x53AFA0 |  |
+| `SearchBestMoveMinimax` | 0x53B170 |  |
+| `EvaluateBoardScore` | 0x53B430 |  |
+| `RunCardMatchTurnLoop` | 0x534BC0 | trade resolution |
+| `AI_POWER_WEIGHT_PROFILE_ARRAY` | 0xC75BF8 |  |
+| `CARD_AI_SEARCH_DEPTH_TABLE` | 0xC75BAF | search-depth table |
+| `CARD_AI_SEARCH_POSITION_BUDGET` | 0x1DFF3F4 | positions per frame = 100 |
+| `CARD_AI_MOVE_FRAME_BUDGET` | 0x1DFF394 | frames per move = 10 |
+| `CARD_AI_SEARCH_NODE_STACK` | 0x1DFF2B8 | minimax per-ply node stack; root at base |
+| `CARD_AI_BOARD_STATE` | 0x1DFF010 | live board the AI search reads/copies |
+| `CARD_GAME_RULES` | 0x1DCD794 | live |
+| `CARD_TRADE_RULES_ENGINE` | 0x1DCD766 | live |

@@ -6,34 +6,42 @@ nav_order: 359
 permalink: /technical-reference/field/field-opcodes/166-disableangelo/
 ---
 
--   Opcode: **0x166**
--   Short name: **DISABLEANGELO**
--   Long name: Disable angelo
+# DISABLEANGELO: Angelo on or off
 
-#### Argument
+Prevents Angelo from taking part in battles, or allows it again.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x166` |
+| **Category** | GF and story unlocks |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 3 times in 3 fields |
 
-#### Stack
+## Arguments
 
-  
-*0 or 1*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Disabled** | 1 disables Angelo, 0 enables it | `0`, `1` |
 
-**DISABLEANGELO**
+## Description
 
-#### Description
+Used when Rinoa goes to space without her dog.
 
-It uses 1 at the Esthar concourse and the Ragnarok airlock. Uses 0 in the ragnarok cockpit.
+## Example
 
-The handler pops one value: non-zero calls `disableAngelo()`, zero calls `enableAngelo()` (so push 1 to disable, 0 to enable).
+From `escouse1`:
 
-Runtime note: controls bit `0x10` in `SG_ODIN_ANGEL_GILGA_FLAG`. Angelo auto-actions require Rinoa in the party and this bit clear. See [GF Summon Runtime](../../../battle/gf-summon-runtime/).
+```
+PSHN_L 1       # Disabled
+DISABLEANGELO
+```
 
-PC handler: `SCRIPT_DISABLE_ANGELO`.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_DISABLE_ANGELO` | 0x529EB0 | Field script opcode handler (verified IDA function) |
-| `SG_ODIN_ANGEL_GILGA_FLAG` | 0x1CFE97A | Global byte, not a function |
+| `SCRIPT_DISABLE_ANGELO` | 0x529EB0 | Opcode handler |
+| `disableAngelo` | 0x56DAC0 | Disables Angelo |
+| `enableAngelo` | 0x56DAD0 | Enables Angelo |

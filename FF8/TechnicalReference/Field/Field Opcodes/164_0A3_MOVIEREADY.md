@@ -6,28 +6,31 @@ nav_order: 164
 permalink: /technical-reference/field/field-opcodes/0a3-movieready/
 ---
 
--   Opcode: **0x0A3**
--   Short name: **MOVIEREADY**
--   Long name: Prepare Movie
+# MOVIEREADY: prepare a movie
 
-#### Argument
+Prepares a movie, to be started by [MOVIE](../04f-movie/).
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0A3` |
+| **Category** | Movies |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 156 times in 90 fields |
 
-#### Stack
+## Arguments
 
-  
-*Movie ID*
+Push the stack values in this order: the last row is the top of the stack.
 
-*(?)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Movie** | Movie number on the current disc, see the table below | `0` to `33` (12% computed) |
+| Stack 2 (top) | **Mode** | 0 or 1. No effect on PC | `0`, `1` |
 
-**MOVIEREADY**
+## Description
 
-#### Description
-
-Prepares a FMV movie to be played with [MOVIE](../04f-movie/). The handler pops two stack values but only uses the first (the *Movie ID*); the second value (0 or 1) is popped and discarded by this handler. It looks up the movie file for the current disc (from savemap `unk11`) and the given Movie ID and preloads it (`prepare_movie`), then returns 3 (yield) so playback can be started. If a movie is already prepared (`miscFlag & 0x100`) it returns 2 without re-preparing.
-
-The movie that plays depends on which disc is currently active.
+The same number gives another movie on each disc. The disc is the one set by [DISC](../11f-disc/).
 
 | Movie ID | Disc 1 Description       | Disc 2 Description                | Disc 3 Description            | Disc 4 Description         |
 |----------|--------------------------|-----------------------------------|-------------------------------|----------------------------|
@@ -66,10 +69,27 @@ The movie that plays depends on which disc is currently active.
 | 32       |                          | Escape Hatch                      |                               |                            |
 | 33       |                          | Paratrooper fight                 |                               |                            |
 
-PC handler: `SCRIPT_MOVIEREADY`.
+## Example
 
-## Function addresses
+From `dotown_3`:
 
-| Function | Address | Description |
+```
+PSHN_L 6    # Movie
+PSHN_L 1    # Mode
+MOVIEREADY
+```
+
+## Notes
+
+-   Does nothing when movies are turned off ([MOVIECUT](../132-moviecut/)).
+
+## See also
+
+[MOVIE](../04f-movie/), [MOVIESYNC](../050-moviesync/), [DISC](../11f-disc/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MOVIEREADY` | 0x51F2C0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MOVIEREADY` | 0x51F2C0 | Opcode handler |
+| `prepare_movie` | 0x55A140 | Opens the movie |

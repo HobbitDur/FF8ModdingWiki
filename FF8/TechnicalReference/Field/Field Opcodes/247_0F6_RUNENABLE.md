@@ -6,27 +6,34 @@ nav_order: 247
 permalink: /technical-reference/field/field-opcodes/0f6-runenable/
 ---
 
--   Opcode: **0x0F6**
--   Short name: **RUNENABLE**
--   Long name: Enable Running
+# RUNENABLE: running on
 
-#### Argument
+Lets the player run again.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0F6` |
+| **Category** | Player control |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 18 times in 16 fields |
 
-#### Stack
+## Example
 
-  
-**RUNENABLE**
+From `bcform1a`:
 
-#### Description
+```
+RUNENABLE
+```
 
-Enables running. Clears the global `RUN_DISABLE` flag (sets it to 0). Takes no stack arguments.
+## See also
 
-PC handler: `SCRIPT_RUNENABLE`.
+[RUNDISABLE](../0f7-rundisable/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_RUNENABLE` | 0x526180 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_RUNENABLE` | 0x526180 | Opcode handler |
+| `RUN_DISABLE` | 0x1CE4904 | 1 when the player can only walk |

@@ -6,29 +6,45 @@ nav_order: 157
 permalink: /technical-reference/field/field-opcodes/09c-settimer/
 ---
 
--   Opcode: **0x09C**
--   Short name: **SETTIMER**
--   Long name: Set countdown timer time
+# SETTIMER: set the countdown
 
-#### Argument
+Sets the time left on the countdown timer.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x09C` |
+| **Category** | Countdown timer |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 60 times in 16 fields |
 
-#### Stack
+## Arguments
 
-  
-*Amount of seconds*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Seconds** | Time left | `0` to `5940`, mostly `5940`, `600`, `1200` (8% computed) |
 
-**SETTIMER**
+## Description
 
-#### Description
+The timer is not shown yet: use [DISPTIMER](../09d-disptimer/).
 
-Sets the countdown timer's remaining time. The handler pops one word and stores it into the global countdown value (`SG_COUNTDOWN`). This only sets the time; use [DISPTIMER](../09d-disptimer/) to show it and start counting down. Returns 2.
+## Example
 
-PC handler: `SCRIPT_SETTIMER`.
+From `test2`:
 
-## Function addresses
+```
+PSHN_L 5940  # Seconds
+SETTIMER
+```
 
-| Function | Address | Description |
+## See also
+
+[DISPTIMER](../09d-disptimer/), [GETTIMER](../0a4-gettimer/), [KILLTIMER](../0b9-killtimer/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETTIMER` | 0x5216E0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SETTIMER` | 0x5216E0 | Opcode handler |
+| `SG_COUNTDOWN` | 0x1CFE92C | Time left |

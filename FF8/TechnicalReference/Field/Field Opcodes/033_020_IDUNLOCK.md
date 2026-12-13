@@ -6,26 +6,40 @@ nav_order: 33
 permalink: /technical-reference/field/field-opcodes/020-idunlock/
 ---
 
--   Opcode: **0x020**
--   Short name: **IDUNLOCK**
--   Long name: Unlock walkmesh ID
+# IDUNLOCK: unlock a triangle
 
-#### Argument
+Opens a walkmesh triangle closed by [IDLOCK](../01f-idlock/).
 
-Walkmesh triangle ID
+| | |
+|---|---|
+| **Opcode** | `0x020` |
+| **Category** | Walkmesh |
+| **Inline argument** | Triangle |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 481 times in 88 fields |
 
-#### Stack
+## Arguments
 
-none
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Triangle** | Walkmesh triangle ID, 0 to 511 | `0` to `487` |
 
-#### Description
+## Example
 
-Unlocks a walkmesh triangle so things can walk over it. The handler clears the corresponding bit in the walkmesh blocked-triangle bitmap (`FIELD_WALKMESH_BLOCKED_BITS[id/8] &= ~(1 << (id%8))`). Takes no stack values. Returns 2.
+From `bcform1a`:
 
-PC handler: `SCRIPT_IDUNLOCK`.
+```
+IDUNLOCK 20  # Triangle
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[IDLOCK](../01f-idlock/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_IDUNLOCK` | 0x51D830 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_IDUNLOCK` | 0x51D830 | Opcode handler |
+| `FIELD_WALKMESH_BLOCKED_BITS` | 0x1CE4918 | One bit for each triangle |

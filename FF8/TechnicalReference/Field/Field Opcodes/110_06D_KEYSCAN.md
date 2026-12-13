@@ -6,41 +6,62 @@ nav_order: 110
 permalink: /technical-reference/field/field-opcodes/06d-keyscan/
 ---
 
--   Opcode: **0x06D**
--   Short name: **KEYSCAN**
--   Long name: Scan for pressed key
+# KEYSCAN: is a button held
 
-#### Argument
+Tests whether a button is held down.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x06D` |
+| **Category** | Player control |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | register 0: 1 or 0 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 462 times in 128 fields |
 
-#### Stack
+## Arguments
 
-  
-*Key flags*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Buttons** | Sum of the buttons to test | `0` to `65535`, mostly `192`, `128`, `16` |
 
-**KEYSCAN**
+## Description
 
-#### Key Flags
-
-  
-16: Cancel
-
-32: Menu
-
-64: OK/Accept
-
-128: Card game button (I think it's called "switch")
-
-#### Description
-
-Pops one value (a key mask) and writes 1 to temporary variable I[0] (access with `PSHI_L 0`) if any of those keys are currently **held** in the field's live button state, 0 otherwise. The script does not pause while doing this, so you have to run it in a touch or push script, or inside a looping subroutine.
-
-PC handler: `SCRIPT_KEYSCAN`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Value | PlayStation button | Use |
 |---|---|---|
-| `SCRIPT_KEYSCAN` | 0x51DA50 | Field script opcode handler (verified IDA function) |
-| field button-state (held) register | 0x1CE48B0 | Global dword, not a function |
+| 1 | L2 | |
+| 2 | R2 | |
+| 4 | L1 | |
+| 8 | R1 | |
+| 16 | Triangle | Cancel, walk |
+| 32 | Circle | Menu |
+| 64 | Cross | Confirm, talk |
+| 128 | Square | Card game |
+| 2048 | Start | Pause |
+| 4096 | Up | |
+| 8192 | Right | |
+| 16384 | Down | |
+| 32768 | Left | |
+
+Add the values to test several buttons: the result is 1 if any of them matches. For example 192 is confirm or card game.
+
+## Example
+
+From `bg2f_31`:
+
+```
+PSHN_L 192  # Buttons
+KEYSCAN
+```
+
+## See also
+
+[KEYON](../06e-keyon/), [KEYSCAN2](../14c-keyscan2/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_KEYSCAN` | 0x51DA50 | Opcode handler |
+| `FIELD_PAD_HELD_MASK` | 0x1CE48B0 | Buttons held this frame |

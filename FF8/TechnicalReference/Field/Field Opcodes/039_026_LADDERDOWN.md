@@ -6,37 +6,56 @@ nav_order: 39
 permalink: /technical-reference/field/field-opcodes/026-ladderdown/
 ---
 
--   Opcode: **0x026**
--   Short name: **LADDERDOWN**
--   Long name: Climb ladder (down)
+# LADDERDOWN: climb a ladder down
 
-#### Argument
+Moves the entity down a ladder in a straight line, with an animation.
 
-Destination walkmesh triangle ID (16-bit).
+| | |
+|---|---|
+| **Opcode** | `0x026` |
+| **Category** | Movement |
+| **Inline argument** | Triangle |
+| **Stack** | pops 4 |
+| **Script flow** | Waits until the climb ends |
+| **Used by the game** | 22 times in 2 fields |
 
-#### Stack
+## Arguments
 
-  
-*XCoord*
+Push the stack values in this order: the last row is the top of the stack.
 
-*YCoord*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Triangle** | Walkmesh triangle at the end of the ladder | `0` to `101` |
+| Stack 1 (first pushed) | **X** | World X coordinate | `-342`, `-292`, `-242`, `224`, `274`, `324`, `661` |
+| Stack 2 | **Y** | World Y coordinate | `-622`, `658`, `677`, `688`, `707`, `718`, `737` |
+| Stack 3 | **Z** | World Z coordinate (height) | `0`, `763`, `19296` |
+| Stack 4 (top) | **Animation** | Animation played while climbing | `0`, `5` |
 
-*ZCoord*
+## Description
 
-*Climb animation ID*
+If the entity is the player, the climb is controlled with the D-pad: down moves on, and up goes back. Going all the way back ends the opcode too, at the starting point. During a scene ([UCOFF](../04e-ucoff/)) the climb is automatic. The speed is set by [UNKNOWN15](../174-unknown15/).
 
-**LADDERDOWN**
+## Example
 
-#### Description
+From `crroof1`:
 
-Moves this entity onto a ladder and climbs "down". The top stack value is an animation ID that is started immediately (looping); the next three values are the destination X, Y, Z stored as fixed-point world coordinates (`move_pos_x/y/z`, entity+436/+440/+444, shifted left by 12). The inline 16-bit argument is the destination walkmesh triangle ID (entity+508). The handler sets `motion_state` (entity+572) to 3 (ladder mode) and seeds the climb direction field `move_angle_current` (entity+538) with 0 (down). It returns 1 (wait) while climbing and 2/3 on completion, pausing the script until the climb finishes.
+```
+PSHN_L 661    # X
+PSHN_L 622    # Y (made negative below)
+CAL NEG
+PSHN_L 19296  # Z
+PSHN_L 5      # Animation
+LADDERDOWN 0  # Triangle
+```
 
-Identical to [LADDERUP](../025-ladderup/) except for the direction seed (1 for up, 0 for down).
+## See also
 
-PC handler: `SCRIPT_LADDERDOWN`.
+[LADDERUP2](../027-ladderup2/), [LADDERDOWN2](../028-ladderdown2/), [UNKNOWN15](../174-unknown15/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_LADDERDOWN` | 0x525A30 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_LADDERDOWN` | 0x525A30 | Opcode handler |
+| `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Runs the climb (motion state 3) |
+| `FIELD_LADDER_CLIMB_SPEED` | 0x1CE490E | Climbing speed |

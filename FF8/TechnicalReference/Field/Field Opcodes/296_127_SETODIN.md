@@ -6,30 +6,30 @@ nav_order: 296
 permalink: /technical-reference/field/field-opcodes/127-setodin/
 ---
 
--   Opcode: **0x127**
--   Short name: **SETODIN**
--   Long name: Unlock Odin
+# SETODIN: unlock Odin
 
-#### Argument
+Unlocks Odin, as if the player had beaten him.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x127` |
+| **Category** | GF and story unlocks |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | once, in `testbl6` |
 
-#### Stack
+## Example
 
-none
+From `testbl6`:
 
-#### Description
+```
+SETODIN
+```
 
-Unlocks Odin (as if you beat him).
+## PC implementation
 
-Runtime note: the handler takes no stack arguments and calls the "Odin possessed" setter, which sets bit `0x02` in `SG_ODIN_ANGEL_GILGA_FLAG`. During battle init, `rollOdinAutoSummon` (current IDA name; previously mis-labeled `ZANTETSUKEN_sub_482DF0` on this page) checks this bit and can queue Odin with a `32/255` RNG check if enemies do not block death. See [GF Summon Runtime](../../../battle/gf-summon-runtime/).
-
-PC handler: `SCRIPT_SETODIN`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETODIN` | 0x5231C0 | Field script opcode handler (verified IDA function) |
-| `SG_ODIN_ANGEL_GILGA_FLAG` | 0x1CFE97A | Global byte, not a function |
-| `rollOdinAutoSummon` | 0x482E00 | Battle-init Odin auto-summon roll (verified IDA function) |
+| `SCRIPT_SETODIN` | 0x5231C0 | Opcode handler |
+| `seetOdinPossessed` | 0x56DAE0 | Sets the flag |

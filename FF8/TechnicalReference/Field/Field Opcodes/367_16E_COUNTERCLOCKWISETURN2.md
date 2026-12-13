@@ -6,33 +6,54 @@ nav_order: 367
 permalink: /technical-reference/field/field-opcodes/16e-counterclockwiseturn2/
 ---
 
--   Opcode: **0x16E**
--   Short name: **COUNTERCLOCKWISETURN2**
--   Long name: Counterclockwise Turn
+# COUNTERCLOCKWISETURN2: turn counterclockwise to an angle
 
-#### Argument
+Turns the entity counterclockwise to an angle, starting and ending slowly.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x16E` |
+| **Category** | Facing |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Waits until the turn ends |
+| **Used by the game** | 17 times in 11 fields |
 
-#### Stack
+## Arguments
 
-  
-*Angle*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Duration of turn (frames)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Angle** | 256 is a full turn. 0 faces -Y, 64 +X, 128 +Y and 192 -X | `0` to `227` |
+| Stack 2 (top) | **Duration** | Length of the turn in frames | `15`, `20`, `28`, `30`, `35`, `70` |
 
-**COUNTERCLOCKWISETURN2**
+## Description
 
-#### Description
+Unlike [LTURNR](../082-lturnr/) and [CTURNR](../084-cturnr/), which take the short way, it always turns on the same side, even for more than half a turn.
 
-Turns this entity to face a target direction, always sweeping in the counter-clockwise sense. Pops the turn **duration** (entity+578) and the **target angle** (entity+478), records the current facing as the start angle (entity+476), and forces the counter-clockwise sweep by adding 256 to the target when the start angle is above it (256 = one full FF8 field turn).
-
-The difference from [COUNTERCLOCKWISETURN](../16c-counterclockwiseturn/) is a **single byte**: this opcode writes turn-mode **2** into entity+580, whereas COUNTERCLOCKWISETURN writes **1** (selecting a different rotation-update path in the per-frame movement tick). Everything else is byte-for-byte identical. Yields until the turn finishes (tick sets entity+580 to 3).
-
-PC handler: `SCRIPT_COUNTERCLOCKWISETURN2`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | Constant speed | Starts and ends slowly |
 |---|---|---|
-| `SCRIPT_COUNTERCLOCKWISETURN2` | 0x5271B0 | Field script opcode handler (verified IDA function) |
+| Clockwise, angle going down | [CLOCKWISETURN](../16b-clockwiseturn/) | [CLOCKWISETURN2](../16d-clockwiseturn2/) |
+| Counterclockwise, angle going up | [COUNTERCLOCKWISETURN](../16c-counterclockwiseturn/) | [COUNTERCLOCKWISETURN2](../16e-counterclockwiseturn2/) |
+
+## Example
+
+From `rghang2`:
+
+```
+PSHN_L 128             # Angle
+PSHN_L 30              # Duration
+COUNTERCLOCKWISETURN2
+```
+
+## See also
+
+[CTURNR](../084-cturnr/), [LTURNR](../082-lturnr/)
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_COUNTERCLOCKWISETURN2` | 0x5271B0 | Opcode handler |
+| `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Turns the entities every frame |

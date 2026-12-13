@@ -6,31 +6,48 @@ nav_order: 200
 permalink: /technical-reference/field/field-opcodes/0c7-sevol/
 ---
 
--   Opcode: **0x0C7;**
--   Short name: **SEVOL**
--   Long name: Set Sound Effect Volume
+# SEVOL: set the volume of a sound
 
-#### Argument
+Sets the volume of a sound effect.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0C7` |
+| **Category** | Sound effects |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 16 times in 13 fields |
 
-#### Stack
+## Arguments
 
-  
-*Sound channel*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Volume (0-127)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Channel** | Channel mask, one bit for each channel. [SESTOP](../0cd-sestop/) and the volume opcodes use the same value | `1`, `2`, `4`, `16384` |
+| Stack 2 (top) | **Volume** | 0 to 127 | `0`, `30`, `80`, `127` |
 
-**SEVOL**
+## Description
 
-#### Description
-
-Sets the volume of a single sound-effect channel. The handler pops the volume first (top of stack) and the channel second, then applies the volume to that channel immediately (`Sfx_SetVolume_Mask`, no transition). Returns 2.
-
-PC handler: `SCRIPT_SEVOL`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | One channel | All channels |
 |---|---|---|
-| `SCRIPT_SEVOL` | 0x520080 | Field script opcode handler (verified IDA function) |
+| Volume | [SEVOL](../0c7-sevol/), [SEVOLTRANS](../0c8-sevoltrans/) | [ALLSEVOL](../0c3-allsevol/), [ALLSEVOLTRANS](../0c4-allsevoltrans/) |
+| Pan | [SEPOS](../0c9-sepos/), [SEPOSTRANS](../0ca-sepostrans/) | [ALLSEPOS](../0c5-allsepos/), [ALLSEPOSTRANS](../0c6-allsepostrans/) |
+
+## Example
+
+From `bgmast_5`:
+
+```
+PSHN_L 1    # Channel
+PSHN_L 127  # Volume
+SEVOL
+```
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_SEVOL` | 0x520080 | Opcode handler |
+| `Sfx_SetVolume_Mask` | 0x46BD70 | Sets the volume |

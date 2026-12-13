@@ -6,29 +6,42 @@ nav_order: 174
 permalink: /technical-reference/field/field-opcodes/0ad-gameover/
 ---
 
--   Opcode: **0x0AD**
--   Short name: **GAMEOVER**
--   Long name: Game Over
+# GAMEOVER: end the game
 
-#### Argument
+Ends the game and goes back to the title screen.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0AD` |
+| **Category** | Script control |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Never continues |
+| **Used by the game** | 6 times in 5 fields |
 
-#### Stack
+## Description
 
-  
-*1* (seems optional)
+It does not show the Game Over picture by itself: the field `gover` does, and its script ends with this opcode.
 
-**GAMEOVER**
+## Example
 
-#### Description
+From `gover`:
 
-Ends the game in failure. The handler sets the engine's next module to the game-over screen (`globalFieldNextModuleID = GLOBAL_STATE_SCREEN_SQUARESOFT`) and returns 1. It does **not** read or pop the stack, so any value pushed before it (the historical "1") is ignored and simply left on the stack.
+```
+GAMEOVER
+```
 
-PC handler: `SCRIPT_GAMEOVER`.
+## Notes
 
-## Function addresses
+-   Some scripts push a 1 before it. The opcode does not read it.
 
-| Function | Address | Description |
+## See also
+
+[ENDING](../0ae-ending/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_GAMEOVER` | 0x523370 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_GAMEOVER` | 0x523370 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next |

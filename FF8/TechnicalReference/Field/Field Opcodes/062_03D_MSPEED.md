@@ -6,29 +6,44 @@ nav_order: 62
 permalink: /technical-reference/field/field-opcodes/03d-mspeed/
 ---
 
--   Opcode: **0x03D**
--   Short name: **MSPEED**
--   Long name: Set Move Speed
+# MSPEED: set movement speed
 
-#### Argument
+Sets how fast the entity moves.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x03D` |
+| **Category** | Movement |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 4,126 times in 474 fields |
 
-#### Stack
+## Arguments
 
-  
-*Speed (units per second?)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Speed** | 256 is 1 world unit per frame | `0` to `341632` |
 
-**MSPEED**
+## Description
 
-#### Description
+The speed also chooses the animation: below 2,696 the entity walks, from 2,696 it runs (see [BASEANIME](../02c-baseanime/)). The player walks at 2,696 and runs at 7,929.
 
-Sets this entity's movement speed. Pops one 16-bit value and stores it into both the active move-speed field (`move_speed`, entity+510) and its companion slot (entity+512, the value the [MOVE](../03e-move/) family copies back into `move_speed` and compares against a threshold to choose the walk vs. run animation). Returns 2 (done + continue).
+## Example
 
-PC handler: `SCRIPT_MSPEED`.
+From `bdenter1`:
 
-## Function addresses
+```
+PSHN_L 2669  # Speed
+MSPEED
+```
 
-| Function | Address | Description |
+## See also
+
+[MOVE](../03e-move/), [MACCEL](../123-maccel/), [MLIMIT](../124-mlimit/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MSPEED` | 0x5233E0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MSPEED` | 0x5233E0 | Opcode handler |

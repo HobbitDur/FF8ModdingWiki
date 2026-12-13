@@ -6,26 +6,32 @@ nav_order: 13
 permalink: /technical-reference/field/field-opcodes/00c-pshm-w/
 ---
 
--   Opcode: **0x00C**
--   Short name: **PSHM\_W**
--   Long name: Push from memory (word)
+# PSHM\_W: push unsigned 16-bit variable
 
-#### Argument
+Reads an unsigned 16-bit savemap variable and pushes it on the stack.
 
-Byte offset into the savemap field-variable block (`VARMAP_START`), i.e. a savemap variable number — not a raw pointer.
+| | |
+|---|---|
+| **Opcode** | `0x00C` |
+| **Category** | Stack and variables |
+| **Inline argument** | Variable |
+| **Stack** | pops nothing, pushes 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 7,930 times in 565 fields |
 
-#### Stack
+## Arguments
 
-... =&gt; ..., *value*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Variable** | Variable number, which is the byte offset in the 1,280-byte variable block of the savemap. See [Variables]({{ site.baseurl }}/technical-reference/miscellaneous/variables/) | `26` to `1046`, mostly `256`, `84`, `528` |
+| Pushed back | **Value** | 0 to 65,535 | |
 
-#### Description
+## Notes
 
-Push the unsigned word stored at variable offset **Argument** onto the stack. Returns 2.
+-   Variables 1024 to 1279 are temporary: they are cleared every time a field loads.
 
-PC handler: `SCRIPT_PSHM_W`.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_PSHM_W` | 0x51CB30 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_PSHM_W` | 0x51CB30 | Opcode handler |

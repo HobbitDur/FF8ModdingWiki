@@ -6,26 +6,33 @@ nav_order: 262
 permalink: /technical-reference/field/field-opcodes/105-salarydispon/
 ---
 
--   Opcode: **0x105**
--   Short name: **SALARYDISPON** (exe symbol; historically misspelled SARALYDISPON)
--   Long name: Salary display on
+# SALARYDISPON: pay message on
 
-#### Argument
+Shows the message when the SeeD pay arrives.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x105` |
+| **Category** | SeeD rank |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 4 times in 1 field |
 
-#### Stack
+## Example
 
-none
+From `gmmoni1`:
 
-#### Description
+```
+SALARYDISPON
+```
 
-Turns on the display of salary alerts.
+## See also
 
-PC handler: `SCRIPT_SALARYDISPON`.
+[SALARYDISPOFF](../104-salarydispoff/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SALARYDISPON` | 0x51DC10 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SALARYDISPON` | 0x51DC10 | Opcode handler |

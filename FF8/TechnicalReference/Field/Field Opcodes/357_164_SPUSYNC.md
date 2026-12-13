@@ -6,31 +6,45 @@ nav_order: 357
 permalink: /technical-reference/field/field-opcodes/164-spusync/
 ---
 
--   Opcode: **0x164**
--   Short name: **SPUSYNC**
--   Long name: SPU Sync
+# SPUSYNC: wait for a moment of the sound stream
 
-#### Argument
+Waits until a number of frames has passed since [SPUREADY](../056-spuready/).
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x164` |
+| **Category** | Movies |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Waits until that frame |
+| **Used by the game** | 89 times in 2 fields |
 
-#### Stack
+## Arguments
 
-  
-*Frame count*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Frame** | Frame to wait for, counted from [SPUREADY](../056-spuready/). 0 or -1 waits until the end of the sound | `-1` to `9467` |
 
-**SPUSYNC**
+## Description
 
-#### Description
+Scripts use a series of them to follow the music exactly, instead of adding up [WAIT](../03c-wait/).
 
-Pauses this script until *frame count* frames have passed since [SPUREADY](../056-spuready/) was called.
+## Example
 
-The handler compares the popped *frame count* against the elapsed-frame counter (`unk_1D9CDCC`): while fewer frames have elapsed it returns 1 (retry next frame) without advancing the IP. A frame count of 0 (or negative) instead waits on the SPU-ready poll `sub_5305C0`.
+From `rgcock3`:
 
-PC handler: `SCRIPT_SPUSYNC`.
+```
+PSHN_L 1  # Frame (made negative below)
+CAL NEG
+SPUSYNC
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[SPUREADY](../056-spuready/), [WAIT](../03c-wait/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SPUSYNC` | 0x51F5B0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SPUSYNC` | 0x51F5B0 | Opcode handler |

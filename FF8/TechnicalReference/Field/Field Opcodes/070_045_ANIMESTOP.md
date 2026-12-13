@@ -6,27 +6,37 @@ nav_order: 70
 permalink: /technical-reference/field/field-opcodes/045-animestop/
 ---
 
--   Opcode: **0x045**
--   Short name: **ANIMESTOP**
--   Long name: Stop animation, return to base
+# ANIMESTOP: stop the animation
 
-#### Argument
+Stops the current animation and goes back to the idle one.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x045` |
+| **Category** | Animation |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 37 times in 12 fields |
 
-#### Stack
+## Description
 
-  
-**ANIMESTOP**
+The idle animation is the one set by [BASEANIME](../02c-baseanime/).
 
-#### Description
+## Example
 
-Returns this entity to its [base animation](../02c-baseanime/). The handler reloads the idle animation `baseanim1` (entity+591) as the current animation, resets the animation frame counters, and switches the animation mode to looping (`execution_flags` bits set to 0x20, entity+352). Takes no arguments; returns 3 (done + yield).
+From `cwwood1`:
 
-PC handler: `SCRIPT_ANIMESTOP`.
+```
+ANIMESTOP
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[BASEANIME](../02c-baseanime/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ANIMESTOP` | 0x5264F0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ANIMESTOP` | 0x5264F0 | Opcode handler |

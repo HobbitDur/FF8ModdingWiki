@@ -6,29 +6,35 @@ nav_order: 198
 permalink: /technical-reference/field/field-opcodes/0c5-allsepos/
 ---
 
--   Opcode: **0x0C5**
--   Short name: **ALLSEPOS**
--   Long name: Set Pan for all Sound Effects
+# ALLSEPOS: set the pan of all sounds
 
-#### Argument
+Sets the left and right balance of every sound effect.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0C5` |
+| **Category** | Sound effects |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | never |
 
-#### Stack
+## Arguments
 
-  
-*Pan*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Pan** | 0 left, 128 centre, 255 right | – |
 
-**ALLSEPOS**
+## Description
 
-#### Description
-
-Sets the stereo pan of all sound-effect channels at once. The handler pops one value (the pan position) and applies it to every SE channel immediately (no transition). Returns 2. Never used in the retail game.
-
-PC handler: `SCRIPT_ALLSEPOS`.
-
-## Function addresses
-
-| Function | Address | Description |
+| | One channel | All channels |
 |---|---|---|
-| `SCRIPT_ALLSEPOS` | 0x520010 | Field script opcode handler (verified IDA function) |
+| Volume | [SEVOL](../0c7-sevol/), [SEVOLTRANS](../0c8-sevoltrans/) | [ALLSEVOL](../0c3-allsevol/), [ALLSEVOLTRANS](../0c4-allsevoltrans/) |
+| Pan | [SEPOS](../0c9-sepos/), [SEPOSTRANS](../0ca-sepostrans/) | [ALLSEPOS](../0c5-allsepos/), [ALLSEPOSTRANS](../0c6-allsepostrans/) |
+
+## PC implementation
+
+| Function | Address | Role |
+|---|---|---|
+| `SCRIPT_ALLSEPOS` | 0x520010 | Opcode handler |
+| `Sfx_SetAllChannelsPan` | 0x46BF00 | Sets the pan |

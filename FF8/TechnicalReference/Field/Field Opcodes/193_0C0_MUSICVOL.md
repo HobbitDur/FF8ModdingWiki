@@ -6,31 +6,49 @@ nav_order: 193
 permalink: /technical-reference/field/field-opcodes/0c0-musicvol/
 ---
 
--   Opcode: **0x0C0**
--   Short name: **MUSICVOL**
--   Long name: Set Music Volume
+# MUSICVOL: set music volume
 
-#### Argument
+Sets the volume of a music.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0C0` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | pops 2 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 405 times in 196 fields |
 
-#### Stack
+## Arguments
 
-  
-*Channel slot (0 or 1)*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Volume (0-127)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Channel** | 0 for the main music, 1 for the second one ([DUALMUSIC](../0bb-dualmusic/)) | `0`, `1` |
+| Stack 2 (top) | **Volume** | 0 to 127 | `0` to `127`, mostly `127`, `0`, `20` |
 
-**MUSICVOL**
+## Description
 
-#### Description
+The volume is saved and used again after a battle or the menu.
 
-Sets the volume of a field music channel. The handler pops the volume first and the channel slot second (masked to 0 or 1 — the two music handles FF8 keeps). It applies the new volume with a short fixed 16-step transition (`Music_SetVolumeTrans`) and stores it in the savemap so it survives a field reset. The 0/1 parameter shared by the music opcodes selects which of the two music channels to act on. Returns 2.
+## Example
 
-PC handler: `SCRIPT_MUSICVOL`.
+From `bcsaka1a`:
 
-## Function addresses
+```
+PSHN_L 1    # Channel
+PSHN_L 127  # Volume
+MUSICVOL
+```
 
-| Function | Address | Description |
+## See also
+
+[MUSICVOLTRANS](../0c1-musicvoltrans/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MUSICVOL` | 0x51FC70 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MUSICVOL` | 0x51FC70 | Opcode handler |
+| `Music_SetVolumeTrans` | 0x46BBC0 | Changes the volume |

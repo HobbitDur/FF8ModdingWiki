@@ -6,29 +6,44 @@ nav_order: 87
 permalink: /technical-reference/field/field-opcodes/056-spuready/
 ---
 
--   Opcode: **0x056**
--   Short name: **SPUREADY**
--   Long name: SPU Start
+# SPUREADY: start a movie sound stream
 
-#### Argument
+Starts a long sound that a scene follows, and resets its frame counter.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x056` |
+| **Category** | Movies |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 3 times in 3 fields |
 
-#### Stack
+## Arguments
 
-  
-*0*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Stream** | Number of the sound stream | always `0` |
 
-**SPUREADY**
+## Description
 
-#### Description
+[SPUSYNC](../164-spusync/) then waits for given moments of the sound. The game uses it for the scene of Squall and Rinoa in the Ragnarok (`rgcock3`).
 
-Pops one value (a sound-effect index) and kicks off an asynchronous load/prepare of that sound resource, resetting the async progress trackers to 0. Execution yields (returns 3) so the load runs in the background; [SPUSYNC](../164-spusync/) later waits for it to finish. On the original PSX this streamed the sound from disc (hence the drive noise).
+## Example
 
-PC handler: `SCRIPT_SPUREADY`.
+From `rgcock3`:
 
-## Function addresses
+```
+PSHN_L 0  # Stream
+SPUREADY
+```
 
-| Function | Address | Description |
+## See also
+
+[SPUSYNC](../164-spusync/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SPUREADY` | 0x51F520 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SPUREADY` | 0x51F520 | Opcode handler |

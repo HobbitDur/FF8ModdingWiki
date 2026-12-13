@@ -6,31 +6,54 @@ nav_order: 135
 permalink: /technical-reference/field/field-opcodes/086-addparty/
 ---
 
--   Opcode: **0x086**
--   Short name: **ADDPARTY**
--   Long name: Add party member to active party
+# ADDPARTY: add to the party
 
-#### Argument
+Puts a character in the first free place of the party.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x086` |
+| **Category** | Party |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 136 times in 24 fields |
 
-#### Stack
+## Arguments
 
-  
-*Player-Character ID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Character** | Character ID: 0 Squall, 1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa, 5 Selphie, 6 Seifer, 7 Edea, 8 Laguna, 9 Kiros, 10 Ward | `0` to `10` |
 
-**ADDPARTY**
+## Description
 
-#### Description
+The character also becomes a member of the group, as with [ADDMEMBER](../08c-addmember/). If they are already in the party or the party is full, the party does not change.
 
-Adds a PC to the active party. The handler pops one word (the character id). If the character is not already in the active party it fills the first free active-party slot with them, points the corresponding battle-party entry at that character's data, and sets their availability flags: for main-cast ids (< 8) it flags `SG_ARRAY_CHARA_DATA[id].Exists` (with extra bits for Squall = id 0) and refreshes game status; for Laguna-party ids (8-10) it sets the matching bit in the savemap `miscFlag`. Returns 2.
+The game keeps several things separate:
 
-See [SETPARTY](../08a-setparty/) for the character id list.
+| | Opcodes |
+|---|---|
+| Who the player can choose (the members shown in the PHS) | [ADDMEMBER](../08c-addmember/), [SUBMEMBER](../08d-submember/), [ISMEMBER](../08e-ismember/) |
+| Who is in the party of three | [SETPARTY](../08a-setparty/), [ADDPARTY](../086-addparty/), [SUBPARTY](../087-subparty/), [CHANGEPARTY](../088-changeparty/), [ISPARTY](../08b-isparty/) |
+| Which entities of the field follow the player | [REFRESHPARTY](../089-refreshparty/), [JOIN](../093-join/), [SPLIT](../0e6-split/), [FOLLOWON](../0ac-followon/), [FOLLOWOFF](../0ab-followoff/) |
 
-PC handler: `SCRIPT_ADDPARTY`.
+## Example
 
-## Function addresses
+From `bchtl_1`:
 
-| Function | Address | Description |
+```
+PSHN_L 1  # Character
+ADDPARTY
+```
+
+## See also
+
+[SUBPARTY](../087-subparty/), [SETPARTY](../08a-setparty/), [REFRESHPARTY](../089-refreshparty/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_ADDPARTY` | 0x51E160 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_ADDPARTY` | 0x51E160 | Opcode handler |
+| `SG_PARTY_FIELD1` | 0x1CFE990 | Party in the field |
+| `Stat_RefreshPartyAndGFData` | 0x495EF0 | Updates the stats |

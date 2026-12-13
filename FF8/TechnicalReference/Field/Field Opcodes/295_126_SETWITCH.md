@@ -6,32 +6,41 @@ nav_order: 295
 permalink: /technical-reference/field/field-opcodes/126-setwitch/
 ---
 
--   Opcode: **0x0126**
--   Short name: **SETWITCH**
--   Long name: Set Rinoa as Sorceress
+# SETWITCH: Rinoa becomes a sorceress
 
-#### Argument
+Unlocks the Angel Wing limit break of Rinoa, or removes it.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x126` |
+| **Category** | GF and story unlocks |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | once, in `rgair3` |
 
-#### Stack
+## Arguments
 
-  
-*1*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Unlocked** | 1 unlocks it, 0 removes it | always `1` |
 
-**SETWITCH**
+## Description
 
-#### Description
+The game uses it once, in the Ragnarok in space.
 
-This is only called once in the whole game - the first time you enter the Ragnarok in space. It unlocks Rinoa's alternate limit break after she becomes a sorceress.
+## Example
 
-Runtime note: the handler pops one value; if it is non-zero it calls the sorceress-unlock setter (which sets bit `0x20` in `SG_ODIN_ANGEL_GILGA_FLAG`), otherwise it calls the clear routine. The same byte also stores Odin, Phoenix, Gilgamesh and Angelo-related battle flags. See [GF Summon Runtime](../../../battle/gf-summon-runtime/).
+From `rgair3`:
 
-PC handler: `SCRIPT_SETWITCH`.
+```
+PSHN_L 1  # Unlocked
+SETWITCH
+```
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETWITCH` | 0x523180 | Field script opcode handler (verified IDA function) |
-| `SG_ODIN_ANGEL_GILGA_FLAG` | 0x1CFE97A | Global byte, not a function |
+| `SCRIPT_SETWITCH` | 0x523180 | Opcode handler |
+| `SETWITCH` | 0x56DAA0 | Sets the flag |

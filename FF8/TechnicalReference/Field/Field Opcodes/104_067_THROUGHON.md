@@ -6,26 +6,33 @@ nav_order: 104
 permalink: /technical-reference/field/field-opcodes/067-throughon/
 ---
 
--   Opcode: **0x067**
--   Short name: **THROUGHON**
--   Long name: Through mode on
+# THROUGHON: walk-through on
 
-#### Argument
+Lets the player and other entities walk through this one.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x067` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 3,362 times in 464 fields |
 
-#### Stack
+## Example
 
-none
+From `bccent1a`:
 
-#### Description
+```
+THROUGHON
+```
 
-Disables collision with this entity by setting its through flag (+588 = 1), so the player can walk through it. No stack use.
+## See also
 
-PC handler: `SCRIPT_THROUGHON`.
+[THROUGHOFF](../068-throughoff/), [PUSHRADIUS](../063-pushradius/)
 
-## Function addresses
+## PC implementation
 
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_THROUGHON` | 0x51ED40 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_THROUGHON` | 0x51ED40 | Opcode handler |

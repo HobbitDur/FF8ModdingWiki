@@ -6,29 +6,44 @@ nav_order: 73
 permalink: /technical-reference/field/field-opcodes/048-messync/
 ---
 
--   Opcode: **0x048**
--   Short name: **MESSYNC**
--   Long name: Message Window Sync
+# MESSYNC: wait for a message
 
-#### Argument
+Lets the player close a message shown by [MES](../047-mes/) or [AMES](../065-ames/), and waits for it.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x048` |
+| **Category** | Messages |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Waits until the window is closed |
+| **Used by the game** | 786 times in 191 fields |
 
-#### Stack
+## Arguments
 
-  
-*Message Channel*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Window** | Message window, 0 to 7 | `0`, `1`, `2`, `3`, `4`, `5` |
 
-**MESSYNC**
+## Description
 
-#### Description
+Without it, the player cannot close those messages. Use [WINCLOSE](../04c-winclose/) to close them without the player.
 
-Waits for a non-blocking message window to finish. A window opened by [MES](../047-mes/) or [AMES](../065-ames/) stays up while the script continues; MESSYNC pauses the script until that window's channel is closed/dismissed. It pops one value, the message channel number, and each frame checks the channel's window state: it returns 1 (wait) while the message is still active and 2 (done + continue) once the channel has been cleared.
+## Example
 
-PC handler: `SCRIPT_MESSYNC`.
+From `bchtl1a`:
 
-## Function addresses
+```
+PSHN_L 1  # Window
+MESSYNC
+```
 
-| Function | Address | Description |
+## See also
+
+[MES](../047-mes/), [AMES](../065-ames/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MESSYNC` | 0x529900 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MESSYNC` | 0x529900 | Opcode handler |

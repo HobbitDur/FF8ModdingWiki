@@ -6,26 +6,37 @@ nav_order: 105
 permalink: /technical-reference/field/field-opcodes/068-throughoff/
 ---
 
--   Opcode: **0x068**
--   Short name: **THROUGHOFF**
--   Long name: Through mode off
+# THROUGHOFF: walk-through off
 
-#### Argument
+Makes this entity block the way again.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x068` |
+| **Category** | Interaction |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,074 times in 266 fields |
 
-#### Stack
+## Description
 
-none
+Entities block the way by default.
 
-#### Description
+## Example
 
-Enables collision with this entity by clearing its through flag (+588 = 0), so the player is blocked by it. No stack use.
+From `bccent1a`:
 
-PC handler: `SCRIPT_THROUGHOFF`.
+```
+THROUGHOFF
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[THROUGHON](../067-throughon/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_THROUGHOFF` | 0x51ED60 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_THROUGHOFF` | 0x51ED60 | Opcode handler |

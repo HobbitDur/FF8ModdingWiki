@@ -6,41 +6,49 @@ nav_order: 189
 permalink: /technical-reference/field/field-opcodes/0bc-effectplay/
 ---
 
--   Opcode: **0x0BC**
--   Short name: **EFFECTPLAY**
--   Long name: Play sound effect
+# EFFECTPLAY: play a sound
 
-#### Argument
+Plays a sound effect of the game, even if it is not in the sound list of the field.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0BC` |
+| **Category** | Sound effects |
+| **Inline argument** | none |
+| **Stack** | pops 4 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 861 times in 295 fields |
 
-#### Stack
+## Arguments
 
-  
-*FF8Audio Field ID -7850*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Sound channel (must be power of 2)*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Sound** | Sound number | `1` to `146` |
+| Stack 2 | **Channel** | Channel mask, one bit for each channel. [SESTOP](../0cd-sestop/) and the volume opcodes use the same value | `1` to `524288`, mostly `1`, `2`, `512` |
+| Stack 3 | **Pan** | 0 left, 128 centre, 255 right | `0` to `196`, mostly `128`, `127`, `64` |
+| Stack 4 (top) | **Volume** | 0 to 127 | `0` to `127`, mostly `127`, `80`, `64` |
 
-*Pan (0=left, 255=right)*
+## Example
 
-*Volume (0-127)*
+From `crtower3`:
 
-**EFFECTPLAY**
+```
+PSHN_L 16   # Sound
+PSHN_L 1    # Channel
+PSHN_L 128  # Pan
+PSHN_L 127  # Volume
+EFFECTPLAY
+```
 
-#### Description
+## See also
 
-Plays a sound effect through the given sound channel. The channel is important because it's the parameter used in [SESTOP](../0cd-sestop/).
+[EFFECTPLAY2](../021-effectplay2/), [SESTOP](../0cd-sestop/)
 
-Unlike [EFFECTPLAY2](../021-effectplay2/). For example, when you touch a save point, it calls EFFECTPLAY on sound 30, which turns out to be sound 7880 in field IDs.
+## PC implementation
 
-Sound channel 0 appears to be able to play sounds while it's already playing sounds. Each other channels can only play one sound at a time.
-
-The handler pops all four values (volume first, then pan, then channel, then the sound id) and calls `PlayWorldSound(soundId, channel, pan, volume)`. Returns 2.
-
-PC handler: `SCRIPT_EFFECTPLAY`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_EFFECTPLAY` | 0x51FEA0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_EFFECTPLAY` | 0x51FEA0 | Opcode handler |
+| `PlayWorldSound` | 0x46B2A0 | Plays the sound |

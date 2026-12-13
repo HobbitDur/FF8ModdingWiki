@@ -6,26 +6,38 @@ nav_order: 260
 permalink: /technical-reference/field/field-opcodes/103-salaryon/
 ---
 
--   Opcode: **0x103**
--   Short name: **SALARYON** (exe symbol; historically misspelled SARALYON)
--   Long name: Salary on
+# SALARYON: pay on
 
-#### Argument
+Starts the SeeD pay, and its messages.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x103` |
+| **Category** | SeeD rank |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | once, in `bgrank1` |
 
-#### Stack
+## Description
 
-none
+SeeDs are paid after a number of steps, depending on their rank. The pay also stops during the Laguna dreams.
 
-#### Description
+## Example
 
-Enables the payment of salaries.
+From `bgrank1`:
 
-PC handler: `SCRIPT_SALARYON`.
+```
+SALARYON
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[SALARYOFF](../102-salaryoff/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SALARYON` | 0x51DBC0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SALARYON` | 0x51DBC0 | Opcode handler |
+| `Field_PaySeedSalary` | 0x52B140 | Pays the SeeD |

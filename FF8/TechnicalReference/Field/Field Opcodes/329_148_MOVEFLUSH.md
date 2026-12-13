@@ -6,27 +6,41 @@ nav_order: 329
 permalink: /technical-reference/field/field-opcodes/148-moveflush/
 ---
 
--   Opcode: **0x148**
--   Short name: **MOVEFLUSH**
--   Long name: Flush Movement
+# MOVEFLUSH: cancel the interrupted movement
 
-#### Argument
+Forgets the movement this script has interrupted, then stops the script like [HALT](../01c-halt/).
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x148` |
+| **Category** | Movement |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Never continues: the script stays on this instruction |
+| **Used by the game** | 6 times in 1 field |
 
-#### Stack
+## Description
 
-  
-**MOVEFLUSH**
+When a talk or push script interrupts a walking entity, [RET](../006-ret/) normally makes it walk again. With this opcode it does not.
 
-#### Description
+## Example
 
-Halts the current entity's scripted movement: when the entity holds the active priority it clears the "moving" bit `0x10000` of its motion-flags dword (entity+352), which stops an in-progress MOVE/MOVEA. Returns 1 (does not advance the IP that frame).
+From `fhpanel1`:
 
-PC handler: `SCRIPT_MOVEFLUSH`.
+```
+MOVEFLUSH
+```
 
-## Function addresses
+## Notes
 
-| Function | Address | Description |
+-   Only used in `fhpanel1`.
+
+## See also
+
+[HALT](../01c-halt/), [RET](../006-ret/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MOVEFLUSH` | 0x5247E0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MOVEFLUSH` | 0x5247E0 | Opcode handler |

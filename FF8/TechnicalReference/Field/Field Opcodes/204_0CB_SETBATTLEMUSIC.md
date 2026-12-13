@@ -6,43 +6,57 @@ nav_order: 204
 permalink: /technical-reference/field/field-opcodes/0cb-setbattlemusic/
 ---
 
--   Opcode: **0x0CB**
--   Short name: **SETBATTLEMUSIC**
--   Long name: Set Battle Music
+# SETBATTLEMUSIC: set the battle music
 
-#### Argument
+Chooses the music of the next battles.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x0CB` |
+| **Category** | Music |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 110 times in 63 fields |
 
-#### Stack
+## Arguments
 
-  
-*Music track*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Music** | Music number | `1`, `5`, `13`, `59`, `62`, `93` |
 
-**SETBATTLEMUSIC**
+## Description
 
-#### Description
+Any music of the game works. The most common ones:
 
-Sets which battle music starts playing when a battle starts. Here are some common ones, but you can use any music in the game for a battle:
+| Music | Title |
+|---|---|
+| 5 | Don't be Afraid (normal battle) |
+| 12 | Don't be Afraid, with the X-ATM092 introduction |
+| 13 | Force Your Way (boss) |
+| 59 | Only a Plank Between One and Perdition |
+| 62 | The Man with the Machine Gun (Laguna) |
+| 73 | Premonition (sorceress) |
+| 76 | Maybe I'm a Lion (Griever) |
+| 90 | The Legendary Beast |
+| 93 | The Extreme (last battle) |
 
-| Music Track | Description                                             |
-|-------------|---------------------------------------------------------|
-| 5           | Don't be Afraid (Regular Battle)                        |
-| 12          | Don't be Afraid (with X-ATM Intro)                      |
-| 13          | Force Your Way (boss battle)                            |
-| 59          | Only a Plank between One and Perdition (Bahamut battle) |
-| 62          | Man with the Machine Gun (Laguna's battle theme)        |
-| 73          | Premonition (Sorceress battles)                         |
-| 76          | Maybe I'm a Lion (vs Griever)                           |
-| 90          | The Legendary Beast (Junctioned Griever))               |
-| 93          | The Extreme (Ultimecia final battle)                    |
+## Example
 
-The handler pops one byte and stores it into a savemap field; the next battle started from this field reads that stored track.
+From `bchtl1a`:
 
-PC handler: `SCRIPT_SETBATTLEMUSIC`.
+```
+PSHN_L 5        # Music
+SETBATTLEMUSIC
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[BATTLE](../069-battle/), [BATTLEMODE](../0cc-battlemode/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETBATTLEMUSIC` | 0x51F700 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SETBATTLEMUSIC` | 0x51F700 | Opcode handler |
+| `SmBattleSound` | 0x52CE30 | Starts the battle music |

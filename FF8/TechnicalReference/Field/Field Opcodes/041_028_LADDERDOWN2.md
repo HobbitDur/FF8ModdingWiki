@@ -6,43 +6,71 @@ nav_order: 41
 permalink: /technical-reference/field/field-opcodes/028-ladderdown2/
 ---
 
--   Opcode: **0x028**
--   Short name: **LADDERDOWN2**
--   Long name: Climb ladder along 3-point path (down)
+# LADDERDOWN2: climb a ladder down, with getting on and off
 
-#### Stack
+Moves the entity down a ladder in three parts: getting on, climbing, getting off.
 
-  
-*X1?*
+| | |
+|---|---|
+| **Opcode** | `0x028` |
+| **Category** | Movement |
+| **Inline argument** | Triangle |
+| **Stack** | pops 9 |
+| **Script flow** | Waits until the entity is off the ladder |
+| **Used by the game** | 123 times in 33 fields |
 
-*Y1?*
+## Arguments
 
-*Z1?*
+Push the stack values in this order: the last row is the top of the stack.
 
-*X2?*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Inline | **Triangle** | Walkmesh triangle where the entity gets off | `0` to `209` |
+| Stack 1 (first pushed) | **X1** | Where the entity steps onto the ladder | `-2134` to `3928` |
+| Stack 2 | **Y1** |  | `-29182` to `4113` |
+| Stack 3 | **Z1** |  | `-6369` to `16332` |
+| Stack 4 | **X2** | Other end of the ladder | `-2134` to `3928` |
+| Stack 5 | **Y2** |  | `-29182` to `4113` |
+| Stack 6 | **Z2** |  | `-6556` to `16248` |
+| Stack 7 | **X3** | Where the entity steps off | `-2134` to `3928` |
+| Stack 8 | **Y3** |  | `-29182` to `4113` |
+| Stack 9 (top) | **Z3** |  | `-6556` to `16248` |
 
-*Y2?*
+## Description
 
-*Z2?*
+The animations are the three set by [LADDERANIME](../037-ladderanime/): the first at the bottom of the ladder, the second while climbing and the third at the top. The climbing speed is set by [UNKNOWN15](../174-unknown15/). The player controls the climb with the D-pad and can go back to where they started.
 
-*X3?*
+## Example
 
-*Y3?*
+From `ebroad7`:
 
-*Z3?*
+```
+PSHN_L 228      # X1 (made negative below)
+CAL NEG
+PSHN_L 806      # Y1 (made negative below)
+CAL NEG
+PSHN_L 1617     # Z1
+PSHN_L 10       # X2 (made negative below)
+CAL NEG
+PSHN_L 253      # Y2 (made negative below)
+CAL NEG
+PSHN_L 246      # Z2
+PSHN_L 22       # X3 (made negative below)
+CAL NEG
+PSHN_L 345      # Y3 (made negative below)
+CAL NEG
+PSHN_L 70       # Z3
+LADDERDOWN2 44  # Triangle
+```
 
-**LADDERDOWN2**
+## See also
 
-#### Description
+[LADDERANIME](../037-ladderanime/), [LADDERUP](../025-ladderup/), [LADDERDOWN](../026-ladderdown/), [UNKNOWN15](../174-unknown15/)
 
-Extended ladder-climb ("down" direction) that follows a three-waypoint path. Nine coordinates are popped and stored as fixed-point world coordinates (shifted left by 12): the first point into `move_pos_x/y/z` (entity+436/+440/+444), the second into `move_target_x/y/z` (entity+448/+452/+456), and the third into a further coordinate triple (entity+424/+428/+432). The inline 16-bit argument is the destination walkmesh triangle ID (entity+508). The handler sets `motion_state` (entity+572) to 4 (three-point ladder mode) and seeds the direction field `move_angle_current` (entity+538) with 0 (down). It pauses the script until the motion completes.
+## PC implementation
 
-Identical to [LADDERUP2](../027-ladderup2/) except for the direction seed (1 for up, 0 for down).
-
-PC handler: `SCRIPT_LADDERDOWN2`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_LADDERDOWN2` | 0x525CA0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_LADDERDOWN2` | 0x525CA0 | Opcode handler |
+| `Field_Chara_LadderThreePartStep` | 0x47C290 | Runs the three parts of the climb (motion state 4) |
+| `FIELD_LADDER_CLIMB_SPEED` | 0x1CE490E | Climbing speed |

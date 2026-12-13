@@ -6,44 +6,51 @@ nav_order: 263
 permalink: /technical-reference/field/field-opcodes/106-mesmode/
 ---
 
--   Opcode: **0x106**
--   Short name: **MESMODE**
--   Long name: Message Mode
+# MESMODE: set the window style
 
-#### Argument
+Sets how the next messages of a window look.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x106` |
+| **Category** | Messages |
+| **Inline argument** | none |
+| **Stack** | pops 3 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 1,343 times in 357 fields |
 
-#### Stack
+## Arguments
 
-  
-*Message Channel*
+Push the stack values in this order: the last row is the top of the stack.
 
-*Message Window Behavior*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack 1 (first pushed) | **Window** | Message window, 0 to 7. Several can be open at the same time | `0`, `1`, `2`, `3`, `4`, `5`, `6` |
+| Stack 2 | **Style** | 0 normal window, 1 transparent window, 2 text without window | `0`, `1`, `2` |
+| Stack 3 (top) | **Text brightness** | 4096 is the normal one, 0 is black | `1500`, `2000`, `2048`, `3000`, `3072`, `4096` |
 
-*(color?)*
+## Description
 
-**MESMODE**
+The style stays until it is changed again.
 
-#### Description
+## Example
 
-Sets all future messages sent to this channel to behave differently. Behaviors:
+From `bdenter1`:
 
-  
-0: Regular message with opaque background window
+```
+PSHN_L 4     # Window
+PSHN_L 1     # Style
+PSHN_L 4096  # Text brightness
+MESMODE
+```
 
-1: Translucent window background
+## See also
 
-2: No window background
+[AMESW](../064-amesw/), [SETMESSPEED](../05f-setmesspeed/)
 
-The last parameter controls the color of text displayed in messages. 0=black, 4096=white. Haven't played around with it much.
+## PC implementation
 
-The handler pops three values (channel, window behavior, color). The color is applied to the message layer, and the window-behavior value is internally remapped (0→opaque, 1→translucent, 2→no window) before being applied and cached per channel for subsequent messages.
-
-PC handler: `SCRIPT_MESMODE`.
-
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MESMODE` | 0x528D80 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_MESMODE` | 0x528D80 | Opcode handler |
+| `Text_SetWindowFlags` | 0x4A0700 | Sets the style |

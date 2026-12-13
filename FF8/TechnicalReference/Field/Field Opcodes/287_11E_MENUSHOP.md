@@ -6,42 +6,50 @@ nav_order: 287
 permalink: /technical-reference/field/field-opcodes/11e-menushop/
 ---
 
--   Opcode: **0x11E**
--   Short name: **MENUSHOP**
--   Long name: Open menu shop
+# MENUSHOP: open a shop
 
-#### Argument
+Opens a shop.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x11E` |
+| **Category** | Menu |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues on the next frame |
+| **Used by the game** | 37 times in 18 fields |
 
-#### Stack
+## Arguments
 
-  
-*ShopID*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Shop** | See the table below | `0` to `39` |
 
-**MENUSHOP**
+## Description
 
-#### Description
+| Shop | Result |
+|---|---|
+| 0 to 20 | Item shop: the record with this number in [shop.bin]({{ site.baseurl }}/technical-reference/menu/shop-shopbin/) |
+| 32 to 42 | Junk Shop, where weapons are upgraded. They all open the same menu |
+| 21 to 31, 43 to 51 | Not used: they open item shop 0 |
 
-Opens a shop. The handler (`SCRIPT_MENUSHOP`) pops one byte — the **shop ID** — off the script stack, stores it as the menu sub-parameter, and requests hosted menu **23** (Shop) by setting the next module to the menu module.
+The menu converts the number with the table `SHOP_ID_REMAP_TABLE`, which holds 52 values. The script goes on when the player leaves the menu.
 
-The shop program (`Menu_Prog11_ShopMenu_Init`) does **not** use the popped ID directly. It first passes it through a remap table, `SHOP_ID_REMAP_TABLE` (52 bytes):
+## Example
 
-| Shop ID | Remaps to | Result |
-|---------|-----------|--------|
-| 0 – 20 | 0 – 20 (identity) | Item shop — [shop.bin]({{ site.baseurl }}/technical-reference/menu/shop-shopbin/) record N |
-| 21 – 31 | 0 | Falls back to item shop 0 (unused) |
-| **32 – 42** | **21** | **Junk Shop** (weapon remodel, `Menu_Prog12_JunkShop_Init`) |
-| 43 – 51 | 0 | Falls back to item shop 0 (unused) |
+From `bgmon_4`:
 
-The remapped value **21 is a reserved sentinel** for the Junk Shop, never a real item-shop record: when `SHOP_ID_REMAP_TABLE[id] == 21` the program opens the weapon-upgrade menu (built from `mwepon.bin`) instead of a shop.bin shop. So a shop ID of **32** is the first of the eleven Junk-Shop IDs (32–42), all of which open the same weapon-remodel menu — the junk-shop code ignores which ID was used. Item shops therefore only occupy IDs 0–20.
+```
+PSHN_L 16  # Shop
+MENUSHOP
+```
 
-See [Shop (shop.bin)]({{ site.baseurl }}/technical-reference/menu/shop-shopbin/) for the shop-data format and the full remap table.
+## PC implementation
 
-## Function addresses
-
-| Function | Address | Description |
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_MENUSHOP` | 0x521D60 | Field script opcode handler (verified IDA function) |
-| `Menu_Prog11_ShopMenu_Init` | 0x4EDA40 | Shop menu program init (verified IDA function) |
-| `SHOP_ID_REMAP_TABLE` | 0xB88918 | Data table, not a function |
+| `SCRIPT_MENUSHOP` | 0x521D60 | Opcode handler |
+| `globalFieldNextModuleID` | 0x1CE4760 | Where to go next: 5 asks for the menu |
+| `SHOP_ID_REMAP_TABLE` | 0xB88918 | Converts the shop number |
+| `Menu_Prog11_ShopMenu_Init` | 0x4EDA40 | Opens an item shop |
+| `Menu_Prog12_JunkShop_Init` | 0x4EA4D0 | Opens the Junk Shop |

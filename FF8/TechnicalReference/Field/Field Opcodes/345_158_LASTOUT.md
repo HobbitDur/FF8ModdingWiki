@@ -6,26 +6,38 @@ nav_order: 345
 permalink: /technical-reference/field/field-opcodes/158-lastout/
 ---
 
--   Opcode: **0x158**
--   Short name: **LASTOUT**
--   Long name: Last dungeon out
+# LASTOUT: leave Ultimecia's Castle
 
-#### Argument
+Ends the rules of Ultimecia's Castle: all functions are available again.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x158` |
+| **Category** | GF and story unlocks |
+| **Inline argument** | none |
+| **Stack** | unchanged |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 2 times in 1 field |
 
-#### Stack
+## Description
 
-none
+The unsealed functions are remembered, for the next [LASTIN](../157-lastin/) with 0.
 
-#### Description
+## Example
 
-Ends the effects of [LASTIN](../157-lastin/). Takes no arguments: clears bit `0x0800` of the field `miscFlag`, zeroes the map seal (`MAP_SEAL = 0`, `SG_SETTING.mapSeal = 0`) so all features are unlocked again, and calls `engine_restore_game_status`.
+From `fehall1`:
 
-PC handler: `SCRIPT_LASTOUT`.
+```
+LASTOUT
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[LASTIN](../157-lastin/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_LASTOUT` | 0x51E990 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_LASTOUT` | 0x51E990 | Opcode handler |
+| `MAP_SEAL` | 0x1CFF6E8 | Sealed functions |

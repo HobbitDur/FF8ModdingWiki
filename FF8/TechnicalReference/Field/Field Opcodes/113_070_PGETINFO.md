@@ -6,38 +6,55 @@ nav_order: 113
 permalink: /technical-reference/field/field-opcodes/070-pgetinfo/
 ---
 
--   Opcode: **0x070**
--   Short name: **PGETINFO**
--   Long name: Get Party Member Worldspace Coordinates?
+# PGETINFO: get the position of a party member
 
-#### Argument
+Reads the position, direction and speed of a party member.
 
-none
+| | |
+|---|---|
+| **Opcode** | `0x070` |
+| **Category** | Movement |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Result** | registers, see below |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 232 times in 73 fields |
 
-#### Stack
+## Arguments
 
-  
-*Party slot*
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Party slot** | 0, 1 or 2 | `0`, `1`, `2`, `8` |
 
-**PGETINFO**
+## Description
 
-#### Description
+| Register | Content |
+|---|---|
+| 0 | X |
+| 1 | Y |
+| 2 | Z |
+| 3 | not written |
+| 4 | Facing, 0 to 255 |
+| 5 | Walkmesh triangle |
+| 6 | Movement speed |
 
-Pops one value (a party slot 0-2), resolves it to that slot's field entity (via the savemap party-entity map), and reads its position and orientation into this script's temp variables (I registers), the same layout as [GETINFO](../066-getinfo/) but for the chosen party member:
+Read them with [PSHI_L](../008-pshi-l/).
 
-- I[0] = X position (walkmesh units; internal fixed-point >> 12)
-- I[1] = Y position
-- I[2] = Z position
-- I[4] = facing direction (0-255)
-- I[5] = orientation value (entity +114)
-- I[6] = orientation value (entity +118)
+## Example
 
-(I[3] is left untouched.) Temp variables can be accessed with `PSHI_L`.
+From `bccent_1`:
 
-PC handler: `SCRIPT_PGETINFO`.
+```
+PSHN_L 1  # Party slot
+PGETINFO
+```
 
-## Function addresses
+## See also
 
-| Function | Address | Description |
+[GETINFO](../066-getinfo/), [PCOPYINFO](../115-pcopyinfo/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_PGETINFO` | 0x51EEB0 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_PGETINFO` | 0x51EEB0 | Opcode handler |

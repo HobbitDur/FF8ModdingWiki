@@ -236,7 +236,7 @@ table lists the implemented opcodes; the names are those of the IDA database.
 | `0x029` | VramUpload | `4 if (op & 0x8000) else (8 if (op & 0x4000) else (10 if (op & 0x2000) else 4))` | rectIndex / textureId / inline RECT x, (bit14) file index / (bit13) RECT y, (bit14) 4KB page / (bit13) RECT w, (bit13) RECT h | Queues Battle_QueueVramUpload_Type0_RectData. Waits+retries while a file load is busy. Modifier: bit15: rect=ctx+0x98 table[param0] (8-byte RECTs), data=ctx+0xB4 (last loaded file) len 4; else bit14: rect=table[param0], data=Magic_b_00[param1&0x7F]+(param2<<12) len 8; else bit13: inline RECT {x,y,w,h}=param0..3, data=ctx+0xB4 len 10; else: alt-texture upload of param0 (as op 0x27 first half) len 4. |
 | `0x02A` | StopChannels | `2` | - | bone->chanStreamPtr[ch]=0 (kills parallel channel scripts on the current bone). Modifier: op>>14 = channel (1..3); 0 = channels 1 and 2 |
 | `0x02B` | PlaySE | `4` | attr | BdPlaySE(ctx+0xC4 table[op>>9], attr=param0, pos=0x80 centre). Modifier: op>>9 = sound index in the table at ctx+0xC4 |
-| `0x02C` | StopSoundChannels | `2` | - | sub_46B450(0, mask): stops the masked sound channels. Modifier: (op>>9)&0xF = channel mask (bit n -> sound channel n+1) |
+| `0x02C` | StopSoundChannels | `2` | - | Sfx_Stop_Mask(0, mask): stops the masked sound channels. Modifier: (op>>9)&0xF = channel mask (bit n -> sound channel n+1) |
 | `0x02D` | SetCameraFlag | `2` | - | BYTE1(CAMERA_FLAG_RELATED) \|= 0x80. |
 | `0x02E` | SetBoneIdShort | `2` | - | bone id (+0x12) = the NEXT stream word (param0), but the cursor only advances 2, so that word is then executed as an opcode. |
 | `0x02F` | StopMotion | `2` | - | Zero velRot/velPos/accelRot/accelPos (+0x68..+0x8B), recompute integrator flags (B2D460). |

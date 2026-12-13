@@ -31,7 +31,7 @@ Before danger processing, field random encounters are blocked when:
 | Condition | Meaning |
 |-----------|---------|
 | `globalFieldNextModuleID == 1` or `7` | Already transitioning |
-| `Field_IsCutsceneActive()` returns non-zero | Event/cutscene active |
+| `Field_IsMoviePlaying()` returns non-zero | Event/cutscene active |
 | `VAR_MAP_ADDRESS->unused8[3] != 0` | Field disables encounters |
 | `FIELD_STATE_MODE` is `2`, `3` or `4` | Menu / transition states |
 | `FIELD_ENC_DISABLED == 1` | Temporary encounter disable flag |
@@ -184,6 +184,6 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 | `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode; `0x523294` previously cited on this page is an interior offset of this same function (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
 | `computeBattleSurpriseAttack` (formerly documented as `Battle_InitPreemptiveBackAttackStatus`) | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
 | `doesMonsterPartyReduceSurpriseRng` (formerly documented as `Battle_CheckPartyAbilityForPreemptive`) | 0x48B260 | Party ability modifier to the surprise RNG (verified IDA function) |
-| `Field_IsCutsceneActive` | 0x52B3A0 | Cutscene/event gate (verified IDA function; not yet named in IDA, shown as `sub_52B3A0`) |
+| `Field_IsMoviePlaying` | 0x52B3A0 | Cutscene gate: 1 while a movie is playing |
 | `FFWorldInit` (formerly documented as `FFWorldDirector`) | 0x53F310 | World-map state machine; `0x53F4B0` previously cited on this page is an interior offset of this function (verified IDA function) |
 | `FFModuleHandler_main_loop` | 0x4706B0 | Module dispatcher and battle handoff (verified IDA function) |

@@ -6,33 +6,50 @@ nav_order: 342
 permalink: /technical-reference/field/field-opcodes/155-setdrawpoint/
 ---
 
--   Opcode: **0x155**
--   Short name: **SETDRAWPOINT**
--   Long name: Set Draw Point hidden
+# SETDRAWPOINT: place the draw point
 
-#### Argument
+Shows the swirl of the draw point of the field, at the position of this entity.
 
-isHidden
+| | |
+|---|---|
+| **Opcode** | `0x155` |
+| **Category** | Draw points and magic |
+| **Inline argument** | none |
+| **Stack** | pops 1 |
+| **Script flow** | Continues with the next instruction in the same frame |
+| **Used by the game** | 130 times in 128 fields |
 
-#### Stack
+## Arguments
 
-  
-Bool (PSHN\_L)
+| Where | Name | Description | Values in the game scripts |
+|---|---|---|---|
+| Stack | **Visible** | 1 always visible, 0 only visible with the Move-Find ability | `0`, `1` |
 
-**SETDRAWPOINT**
+## Description
 
-#### Description
+Call it after [SET3](../01e-set3/). A field can only have one.
 
-If isHidden is bigger or equal to 1, then hides the draw point. If not, the draw point is visible.
+## Example
 
-The handler pops one value into the field var-map (`hidden` flag), registers this entity's position (from entity+400/404/408) as a draw-point location via `sub_474750`, and calls `Script_SetDrawPoint` to spawn/refresh the draw-point marker with that hidden state.
+From `bccent1a`:
 
--- By MaKiPL
+```
+PSHN_L 1      # Visible
+SETDRAWPOINT
+```
 
-PC handler: `SCRIPT_SETDRAWPOINT`.
+## Notes
 
-## Function addresses
+-   This value was documented the other way round, as a "hidden" flag. The swirl is drawn when this value or the Move-Find flag is 1.
 
-| Function | Address | Description |
+## See also
+
+[SETDRAWPOINTID](../175-setdrawpointid/), [DRAWPOINT](../137-drawpoint/)
+
+## PC implementation
+
+| Function | Address | Role |
 |---|---|---|
-| `SCRIPT_SETDRAWPOINT` | 0x523030 | Field script opcode handler (verified IDA function) |
+| `SCRIPT_SETDRAWPOINT` | 0x523030 | Opcode handler |
+| `Script_SetDrawPoint` | 0x4747A0 | Turns the swirl on or off |
+| `Field_FX_UpdateSaveDrawPointPulses` | 0x475170 | Draws the swirl |
