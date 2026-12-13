@@ -8,7 +8,7 @@ permalink: /technical-reference/field/field-opcodes/0ce-bganimeflag/
 
 # BGANIMEFLAG: set the background flags
 
-Stores a value in the background entity. No code that reads it was found.
+Does nothing on PC.
 
 | | |
 |---|---|
@@ -23,7 +23,15 @@ Stores a value in the background entity. No code that reads it was found.
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Flags** | Unknown | – |
+| Stack | **Flags** | Stored in the background entity, never read | – |
+
+## Description
+
+Only five functions of the PC version use background entities, and none of them reads this value.
+
+## See also
+
+[BGANIMESPEED](../09b-bganimespeed/)
 
 ## PC implementation
 

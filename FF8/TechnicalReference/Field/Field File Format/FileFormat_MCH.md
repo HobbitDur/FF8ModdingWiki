@@ -66,7 +66,7 @@ The model data starts with a 64-byte header. All offsets in it are relative to t
 | 0x30   | 4 bytes | Offset of unknown data (section 5)     |
 | 0x34   | 4 bytes | Offset of skin objects (section 6)     |
 | 0x38   | 4 bytes | Offset of animation data (section 7)   |
-| 0x3C   | 4 bytes | Special bone ids (e.g. 0x01180104, 0x01FF0104): byte 0 and byte 1 = the two look-at bones (neck/head, used by the FACEDIR field script opcodes), byte 2 = extra bone (0x18 = bone 24 on the Squall variants, 0xFF = none). Copied to the model instance at load (sub_531310 command 17) |
+| 0x3C   | 4 bytes | Special bone ids (e.g. 0x01180104, 0x01FF0104): byte 0 and byte 1 = the two look-at bones (neck/head, used by the FACEDIR field script opcodes), byte 2 = bone of the hideable part, the gunblade on `d006`, `d007` (Squall, bone 24), `d034`, `d035` and `d037` (Seifer, bone 41), 0xFF = none. The [ACTORMODE]({{ site.baseurl }}/technical-reference/field/field-opcodes/12d-actormode/) script opcode hides it with mode 3 and shows it with mode 2. Copied to the model instance at load (sub_531310 command 17) |
 
 ## Section 1: Skeleton
 

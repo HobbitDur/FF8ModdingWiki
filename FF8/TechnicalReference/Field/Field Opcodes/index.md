@@ -194,7 +194,7 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x0A0` | [SETROOTTRANS](0a0-setroottrans/) | Shifts the root of the model along its vertical axis, under its animations. |
 | `0x0B7` | [POLYCOLOR](0b7-polycolor/) | Colours the model of this entity. |
 | `0x0B8` | [POLYCOLORALL](0b8-polycolorall/) | Colours the models of every entity of the field, to match its light. |
-| `0x12D` | [ACTORMODE](12d-actormode/) | Changes how the model of this entity is drawn. |
+| `0x12D` | [ACTORMODE](12d-actormode/) | Makes the model of this entity semi-transparent, or hides the gunblade it holds. |
 | `0x15B` | [OPENEYES](15b-openeyes/) | Keeps the eyes of the model open. They no longer blink. |
 | `0x15C` | [CLOSEEYES](15c-closeeyes/) | Closes the eyes of the model. |
 | `0x15D` | [BLINKEYES](15d-blinkeyes/) | Makes the eyes of the model blink again, after OPENEYES or CLOSEEYES. |
@@ -425,7 +425,7 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x099` | [BGDRAW](099-bgdraw/) | Shows one state of a part of the background. |
 | `0x09A` | [BGOFF](09a-bgoff/) | Stops drawing this part of the background. |
 | `0x09B` | [BGANIMESPEED](09b-bganimespeed/) | Sets how long each state of a background animation stays on the screen. |
-| `0x0CE` | [BGANIMEFLAG](0ce-bganimeflag/) | Stores a value in the background entity. No code that reads it was found. |
+| `0x0CE` | [BGANIMEFLAG](0ce-bganimeflag/) | Does nothing on PC. |
 | `0x0D0` | [BGSHADE](0d0-bgshade/) | Changes the colour of a part of the background from one to another, and waits. |
 | `0x0D1` | [BGSHADESTOP](0d1-bgshadestop/) | Stops the colour change of this background entity. |
 | `0x0D2` | [RBGSHADELOOP](0d2-rbgshadeloop/) | Makes a part of the background go back and forth between two colours. Used for lights. |
