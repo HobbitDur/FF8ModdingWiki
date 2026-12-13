@@ -55,6 +55,7 @@ DISCJUMP 33  # Triangle
 ## Notes
 
 -   The game uses it three times in `testbl6` and once in the debug field `test`.
+-   The demo scripts left in the field archive do not have this opcode: see [older formats](../../field-file-format/field-scripts/#older-formats). Their opcodes after `0x036` have numbers 2 lower.
 
 ## See also
 

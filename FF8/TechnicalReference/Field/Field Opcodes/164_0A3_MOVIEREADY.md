@@ -82,6 +82,7 @@ MOVIEREADY
 ## Notes
 
 -   Does nothing when movies are turned off ([MOVIECUT](../132-moviecut/)).
+-   In the demo scripts left in the field archive (see [older formats](../../field-file-format/field-scripts/#older-formats)), MOVIEREADY only takes the movie number: `glsta3`, `glsta4`, `glstage2` and `glyagu2` push one value before it, 13 times.
 
 ## See also
 

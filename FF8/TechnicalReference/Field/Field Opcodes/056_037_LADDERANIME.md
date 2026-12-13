@@ -43,6 +43,10 @@ PSHN_L 4       # Climb
 LADDERANIME 3  # Bottom
 ```
 
+## Notes
+
+-   The demo scripts left in the field archive do not have this opcode: see [older formats](../../field-file-format/field-scripts/#older-formats). Their opcodes after `0x036` have numbers 2 lower.
+
 ## See also
 
 [LADDERUP2](../027-ladderup2/), [LADDERDOWN2](../028-ladderdown2/)

@@ -15,7 +15,7 @@ Sets the speed of the text of a window.
 | **Opcode** | `0x05F` |
 | **Category** | Messages |
 | **Inline argument** | none |
-| **Stack** | pops 2 |
+| **Stack** | reads 2, pops nothing (bug, see Notes) |
 | **Script flow** | Continues with the next instruction in the same frame |
 | **Used by the game** | 2 times in 1 field |
 
@@ -44,7 +44,8 @@ SETMESSPEED
 
 ## Notes
 
--   **Bug:** the handler reads its two values but leaves them on the stack. They stay there until the script ends.
+-   **Bug:** the handler reads its two values but leaves them on the stack. They stay there until the script ends. Tools such as Deling count it as popping nothing, so the two values still show as its arguments.
+-   The early demo script `logo` uses it too, as `PSHN_L 0`, `PSHN_L 4096`, SETMESSPEED.
 -   The game only uses it in the Ragnarok scene where the dialogue goes on by itself.
 
 ## See also
