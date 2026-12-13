@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 171_UNKNOWN12
+title: 171_TURNSYNC
 nav_order: 370
-permalink: /technical-reference/field/field-opcodes/171-unknown12/
+permalink: /technical-reference/field/field-opcodes/171-turnsync/
 ---
 
-# UNKNOWN12: wait for the turn
+# TURNSYNC: wait for the turn
 
 Waits until the entity has finished turning.
 
@@ -21,23 +21,23 @@ Waits until the entity has finished turning.
 
 ## Description
 
-Used after [UNKNOWN11](../170-unknown11/). Its original name is not in the executable.
+Used after [RPCTURN](../170-rpcturn/). Its original name is not in the executable: TURNSYNC follows the names of the other opcodes. Older documentation and tools call it UNKNOWN12.
 
 ## Example
 
 From `bgmd3_1`:
 
 ```
-UNKNOWN12
+TURNSYNC
 ```
 
 ## See also
 
-[UNKNOWN11](../170-unknown11/)
+[RPCTURN](../170-rpcturn/)
 
 ## PC implementation
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN12_wait_turn` | 0x527AB0 | Opcode handler |
+| `SCRIPT_TURNSYNC` | 0x527AB0 | Opcode handler |
 | `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Turns the entities every frame |

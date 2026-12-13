@@ -38,6 +38,10 @@ PSHN_L 1       # Disabled
 DISABLEANGELO
 ```
 
+## Notes
+
+-   Its original name is not in the executable: see [where the names come from](../#how-to-read-a-page). Deling calls it ANGELODISABLE and accepts both names.
+
 ## PC implementation
 
 | Function | Address | Role |

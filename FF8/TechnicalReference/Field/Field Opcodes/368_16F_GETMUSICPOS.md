@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 16F_UNKNOWN10
+title: 16F_GETMUSICPOS
 nav_order: 368
-permalink: /technical-reference/field/field-opcodes/16f-unknown10/
+permalink: /technical-reference/field/field-opcodes/16f-getmusicpos/
 ---
 
-# UNKNOWN10: get the position of the music
+# GETMUSICPOS: get the position of the music
 
 Gives the current place in the music. On PC the result is always 0.
 
@@ -22,14 +22,14 @@ Gives the current place in the music. On PC the result is always 0.
 
 ## Description
 
-Scripts call it just before a map jump and give the result to [MUSICSKIP](../144-musicskip/) in the next field. Its original name is not in the executable.
+Scripts call it just before a map jump and give the result to [MUSICSKIP](../144-musicskip/) in the next field. Its original name is not in the executable: GETMUSICPOS follows the names of the other opcodes. Older documentation and tools call it UNKNOWN10.
 
 ## Example
 
 From `bg2f_3`:
 
 ```
-UNKNOWN10
+GETMUSICPOS
 ```
 
 ## See also
@@ -40,5 +40,5 @@ UNKNOWN10
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN10_music_position_stub` | 0x51FC40 | Opcode handler |
+| `SCRIPT_GETMUSICPOS` | 0x51FC40 | Opcode handler |
 | `return_0` | 0x46C040 | Empty function on PC |

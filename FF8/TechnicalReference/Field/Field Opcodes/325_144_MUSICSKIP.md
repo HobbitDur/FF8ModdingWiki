@@ -23,7 +23,7 @@ Plays the music loaded by [MUSICLOAD](../0b5-musicload/) from a given place, to 
 
 | Where | Name | Description | Values in the game scripts |
 |---|---|---|---|
-| Stack | **Position** | Place in the music, as given by [UNKNOWN10](../16f-unknown10/) | `6`, `13`, `15`, `21`, `56` (45% computed) |
+| Stack | **Position** | Place in the music, as given by [GETMUSICPOS](../16f-getmusicpos/) | `6`, `13`, `15`, `21`, `56` (45% computed) |
 
 ## Description
 
@@ -47,12 +47,12 @@ MUSICSKIP
 
 ## Notes
 
--   On PC [UNKNOWN10](../16f-unknown10/) always gives 0, so the music starts again from the beginning.
+-   On PC [GETMUSICPOS](../16f-getmusicpos/) always gives 0, so the music starts again from the beginning.
 -   Does nothing if no music is loaded.
 
 ## See also
 
-[UNKNOWN10](../16f-unknown10/), [MUSICLOAD](../0b5-musicload/)
+[GETMUSICPOS](../16f-getmusicpos/), [MUSICLOAD](../0b5-musicload/)
 
 ## PC implementation
 

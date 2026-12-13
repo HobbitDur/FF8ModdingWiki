@@ -89,7 +89,7 @@ Every page has the same sections:
 
 "Values in the game scripts" comes from the 866 field scripts the PC version can load (1.4 million instructions). Sixteen more files, such as `bg2f_1a` and `logo`, are left out: they use an [older format](../field-file-format/field-scripts/#older-formats) with other opcode numbers, and their fields are not in `maplist`. "Computed" means that the script gives a variable or the result of a calculation instead of a number.
 
-Nine opcodes have no known name: their pages are called UNKNOWN, with the number used by older documentation and by tools, but what they do is known.
+The names come from a list in the executable (`g_field_opcode_names`, 0xB8E5D8 in `FF8_EN.exe`). Nothing reads it, and it stops at [BROKEN](165-broken/) `0x165`: the 18 opcodes after it were added later, so their original names are unknown. The names used here follow the names of the other opcodes. Older documentation calls nine of them UNKNOWN2 to UNKNOWN17, and Deling still accepts those names. Deling also calls [DISABLEANGELO](166-disableangelo/) ANGELODISABLE and [SHOWTUTORIAL](177-showtutorial/) TUTO.
 
 ## Opcodes by category
 
@@ -276,8 +276,8 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x12B` | [MOVECANCEL](12b-movecancel/) | Stops the movement of another entity, or of this one. |
 | `0x12C` | [PMOVECANCEL](12c-pmovecancel/) | Stops the movement of a party member. |
 | `0x148` | [MOVEFLUSH](148-moveflush/) | Forgets the movement this script has interrupted, then stops the script like HALT. |
-| `0x169` | [UNKNOWN4](169-unknown4/) | Chooses whether the entity turns towards where it goes. |
-| `0x174` | [UNKNOWN15](174-unknown15/) | Sets how fast entities climb ladders. |
+| `0x169` | [DIRLOCK](169-dirlock/) | Chooses whether the entity turns towards where it goes. |
+| `0x174` | [LADDERSPEED](174-ladderspeed/) | Sets how fast entities climb ladders. |
 
 ### Facing
 
@@ -299,8 +299,8 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x16C` | [COUNTERCLOCKWISETURN](16c-counterclockwiseturn/) | Turns the entity counterclockwise to an angle, at constant speed. |
 | `0x16D` | [CLOCKWISETURN2](16d-clockwiseturn2/) | Turns the entity clockwise to an angle, starting and ending slowly. |
 | `0x16E` | [COUNTERCLOCKWISETURN2](16e-counterclockwiseturn2/) | Turns the entity counterclockwise to an angle, starting and ending slowly. |
-| `0x170` | [UNKNOWN11](170-unknown11/) | Turns the entity towards a party member, starting and ending slowly. The script does not wait. |
-| `0x171` | [UNKNOWN12](171-unknown12/) | Waits until the entity has finished turning. |
+| `0x170` | [RPCTURN](170-rpcturn/) | Turns the entity towards a party member, starting and ending slowly. The script does not wait. |
+| `0x171` | [TURNSYNC](171-turnsync/) | Waits until the entity has finished turning. |
 
 ### Head movement
 
@@ -319,8 +319,8 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x111` | [RFACEDIRP](111-rfacedirp/) | Turns the head towards the head of a party member. The script does not wait. |
 | `0x112` | [RFACEDIROFF](112-rfacediroff/) | Turns the head back to the position given by the animation. The script does not wait. |
 | `0x113` | [RFACEDIRSYNC](113-rfacedirsync/) | Waits until the head has finished turning. |
-| `0x167` | [UNKNOWN2](167-unknown2/) | Makes the entity look down, in 30 frames. |
-| `0x168` | [UNKNOWN3](168-unknown3/) | Makes the entity look up, in 30 frames. |
+| `0x167` | [LOOKDOWN](167-lookdown/) | Makes the entity look down, in 30 frames. |
+| `0x168` | [LOOKUP](168-lookup/) | Makes the entity look up, in 30 frames. |
 
 ### Walkmesh
 
@@ -480,7 +480,7 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x144` | [MUSICSKIP](144-musicskip/) | Plays the music loaded by MUSICLOAD from a given place, to continue a music in the next field. |
 | `0x149` | [MUSICVOLSYNC](149-musicvolsync/) | Does not wait on PC. It was meant to wait for the end of MUSICVOLTRANS. |
 | `0x150` | [KEYSIGNCHANGE](150-keysignchange/) | Does nothing on PC. |
-| `0x16F` | [UNKNOWN10](16f-unknown10/) | Gives the current place in the music. On PC the result is always 0. |
+| `0x16F` | [GETMUSICPOS](16f-getmusicpos/) | Gives the current place in the music. On PC the result is always 0. |
 
 ### Sound effects
 
@@ -506,7 +506,7 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x0E2` | [FOOTSTEPOFFALL](0e2-footstepoffall/) | Turns off the footstep sounds of every entity. |
 | `0x0E3` | [FOOTSTEPCUT](0e3-footstepcut/) | Goes back to the default footstep sounds, after FOOTSTEP. |
 | `0x10C` | [FOOTSTEPCOPY](10c-footstepcopy/) | Gives the footstep sounds of this entity (FOOTSTEP) to every entity. |
-| `0x172` | [UNKNOWN13](172-unknown13/) | Was meant to test whether a sound effect is playing. On PC the result is always 0. |
+| `0x172` | [SESTATUS](172-sestatus/) | Was meant to test whether a sound effect is playing. On PC the result is always 0. |
 | `0x173` | [PRESERVESOUNDCHANNEL](173-preservesoundchannel/) | Keeps a sound effect playing when the next field loads. |
 
 ### Movies
@@ -662,6 +662,6 @@ Nine opcodes have no known name: their pages are called UNKNOWN, with the number
 | `0x0F9` | [MAPFADEON](0f9-mapfadeon/) | The screen fades to black when the player leaves the field. This is the normal behaviour. |
 | `0x10D` | [WORLDMAPJUMP](10d-worldmapjump/) | Leaves the field and goes to the world map. |
 | `0x11F` | [DISC](11f-disc/) | Sets the disc the game asks for at the next DISCJUMP. |
-| `0x176` | [UNKNOWN17](176-unknown17/) | Does nothing on PC. |
+| `0x176` | [PREMAPJUMP2](176-premapjump2/) | Does nothing on PC. |
 
 See also the [opcode handler table](handler-table/), in numerical order.

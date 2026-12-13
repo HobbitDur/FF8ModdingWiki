@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 176_UNKNOWN17
+title: 176_PREMAPJUMP2
 nav_order: 375
-permalink: /technical-reference/field/field-opcodes/176-unknown17/
+permalink: /technical-reference/field/field-opcodes/176-premapjump2/
 ---
 
-# UNKNOWN17: announce the next field
+# PREMAPJUMP2: announce the next field
 
 Does nothing on PC.
 
@@ -27,7 +27,7 @@ Does nothing on PC.
 
 ## Description
 
-Scripts give it the field they are about to jump to. It was probably used to read that field from the disc ahead of time. Its original name is not in the executable.
+Scripts give it the field they are about to jump to. It was probably used to read that field from the disc ahead of time. Its original name is not in the executable: PREMAPJUMP2 is the name Deling gives it, after [PREMAPJUMP](../0e4-premapjump/). Older documentation calls it UNKNOWN17.
 
 ## Example
 
@@ -35,7 +35,7 @@ From `crtower1`:
 
 ```
 PSHN_L 284  # Field
-UNKNOWN17
+PREMAPJUMP2
 ```
 
 ## See also
@@ -46,4 +46,4 @@ UNKNOWN17
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN17_nop_stub` | 0x5219F0 | Opcode handler |
+| `SCRIPT_PREMAPJUMP2` | 0x5219F0 | Opcode handler |

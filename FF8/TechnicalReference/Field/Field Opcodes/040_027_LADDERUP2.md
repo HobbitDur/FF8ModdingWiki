@@ -38,7 +38,7 @@ Push the stack values in this order: the last row is the top of the stack.
 
 ## Description
 
-The animations are the three set by [LADDERANIME](../037-ladderanime/): the first at the bottom of the ladder, the second while climbing and the third at the top. The climbing speed is set by [UNKNOWN15](../174-unknown15/). The player controls the climb with the D-pad and can go back to where they started.
+The animations are the three set by [LADDERANIME](../037-ladderanime/): the first at the bottom of the ladder, the second while climbing and the third at the top. The climbing speed is set by [LADDERSPEED](../174-ladderspeed/). The player controls the climb with the D-pad and can go back to where they started.
 
 ## Example
 
@@ -62,7 +62,7 @@ LADDERUP2 55  # Triangle
 
 ## See also
 
-[LADDERANIME](../037-ladderanime/), [LADDERUP](../025-ladderup/), [LADDERDOWN](../026-ladderdown/), [UNKNOWN15](../174-unknown15/)
+[LADDERANIME](../037-ladderanime/), [LADDERUP](../025-ladderup/), [LADDERDOWN](../026-ladderdown/), [LADDERSPEED](../174-ladderspeed/)
 
 ## PC implementation
 

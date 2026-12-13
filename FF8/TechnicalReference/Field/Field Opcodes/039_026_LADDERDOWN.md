@@ -33,7 +33,7 @@ Push the stack values in this order: the last row is the top of the stack.
 
 ## Description
 
-If the entity is the player, the climb is controlled with the D-pad: down moves on, and up goes back. Going all the way back ends the opcode too, at the starting point. During a scene ([UCOFF](../04e-ucoff/)) the climb is automatic. The speed is set by [UNKNOWN15](../174-unknown15/).
+If the entity is the player, the climb is controlled with the D-pad: down moves on, and up goes back. Going all the way back ends the opcode too, at the starting point. During a scene ([UCOFF](../04e-ucoff/)) the climb is automatic. The speed is set by [LADDERSPEED](../174-ladderspeed/).
 
 ## Example
 
@@ -50,7 +50,7 @@ LADDERDOWN 0  # Triangle
 
 ## See also
 
-[LADDERUP2](../027-ladderup2/), [LADDERDOWN2](../028-ladderdown2/), [UNKNOWN15](../174-unknown15/)
+[LADDERUP2](../027-ladderup2/), [LADDERDOWN2](../028-ladderdown2/), [LADDERSPEED](../174-ladderspeed/)
 
 ## PC implementation
 

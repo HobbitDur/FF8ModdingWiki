@@ -38,6 +38,10 @@ PSHN_L 8      # Tutorial
 SHOWTUTORIAL
 ```
 
+## Notes
+
+-   Its original name is not in the executable: see [where the names come from](../#how-to-read-a-page). Deling calls it TUTO and accepts both names.
+
 ## See also
 
 [MENUTUTO](../15a-menututo/), [MENUTIPS](../156-menutips/)

@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 174_UNKNOWN15
+title: 174_LADDERSPEED
 nav_order: 373
-permalink: /technical-reference/field/field-opcodes/174-unknown15/
+permalink: /technical-reference/field/field-opcodes/174-ladderspeed/
 ---
 
-# UNKNOWN15: set the climbing speed
+# LADDERSPEED: set the climbing speed
 
 Sets how fast entities climb ladders.
 
@@ -27,7 +27,7 @@ Sets how fast entities climb ladders.
 
 ## Description
 
-For [LADDERUP](../025-ladderup/), [LADDERDOWN](../026-ladderdown/), [LADDERUP2](../027-ladderup2/) and [LADDERDOWN2](../028-ladderdown2/). It goes back to 28 when a field starts. Its original name is not in the executable.
+For [LADDERUP](../025-ladderup/), [LADDERDOWN](../026-ladderdown/), [LADDERUP2](../027-ladderup2/) and [LADDERDOWN2](../028-ladderdown2/). It goes back to 28 when a field starts. Its original name is not in the executable: LADDERSPEED follows the names of the other opcodes. Older documentation and tools call it UNKNOWN15.
 
 ## Example
 
@@ -35,7 +35,7 @@ From `bgmd2_4`:
 
 ```
 PSHN_L 30  # Speed
-UNKNOWN15
+LADDERSPEED
 ```
 
 ## Notes
@@ -50,6 +50,6 @@ UNKNOWN15
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN15_set_climb_speed` | 0x5258D0 | Opcode handler |
+| `SCRIPT_LADDERSPEED` | 0x5258D0 | Opcode handler |
 | `FIELD_LADDER_CLIMB_SPEED` | 0x1CE490E | Climbing speed |
 | `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Uses it for the climbs |

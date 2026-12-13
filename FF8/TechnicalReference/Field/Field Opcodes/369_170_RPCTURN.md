@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 170_UNKNOWN11
+title: 170_RPCTURN
 nav_order: 369
-permalink: /technical-reference/field/field-opcodes/170-unknown11/
+permalink: /technical-reference/field/field-opcodes/170-rpcturn/
 ---
 
-# UNKNOWN11: start turning to a party member
+# RPCTURN: start turning to a party member
 
 Turns the entity towards a party member, starting and ending slowly. The script does not wait.
 
@@ -30,7 +30,7 @@ Push the stack values in this order: the last row is the top of the stack.
 
 ## Description
 
-This is [PCTURN](../092-pcturn/) without the wait. Use [UNKNOWN12](../171-unknown12/) to wait. Its original name is not in the executable.
+This is [PCTURN](../092-pcturn/) without the wait. Use [TURNSYNC](../171-turnsync/) to wait. Its original name is not in the executable: RPCTURN follows the names of the other opcodes. Older documentation and tools call it UNKNOWN11.
 
 ## Example
 
@@ -39,16 +39,16 @@ From `bgmdele4`:
 ```
 PSHN_L 1   # Party slot
 PSHN_L 30  # Duration
-UNKNOWN11
+RPCTURN
 ```
 
 ## See also
 
-[PCTURN](../092-pcturn/), [UNKNOWN12](../171-unknown12/)
+[PCTURN](../092-pcturn/), [TURNSYNC](../171-turnsync/)
 
 ## PC implementation
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN11_start_turn_to_party_member` | 0x5279B0 | Opcode handler |
+| `SCRIPT_RPCTURN` | 0x5279B0 | Opcode handler |
 | `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Turns the entities every frame |

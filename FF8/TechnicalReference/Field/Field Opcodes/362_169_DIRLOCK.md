@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 169_UNKNOWN4
+title: 169_DIRLOCK
 nav_order: 362
-permalink: /technical-reference/field/field-opcodes/169-unknown4/
+permalink: /technical-reference/field/field-opcodes/169-dirlock/
 ---
 
-# UNKNOWN4: keep the same facing while moving
+# DIRLOCK: keep the same facing while moving
 
 Chooses whether the entity turns towards where it goes.
 
@@ -27,7 +27,7 @@ Chooses whether the entity turns towards where it goes.
 
 ## Description
 
-This is the setting [CMOVE](../041-cmove/) uses. Every move opcode that waits sets it back to 0 at its end. Its original name is not in the executable.
+This is the setting [CMOVE](../041-cmove/) uses. Every move opcode that waits sets it back to 0 at its end. Its original name is not in the executable: DIRLOCK follows the names of the other opcodes. Older documentation and tools call it UNKNOWN4.
 
 ## Example
 
@@ -35,7 +35,7 @@ From `rghatch1`:
 
 ```
 PSHN_L 1  # Keep
-UNKNOWN4
+DIRLOCK
 ```
 
 ## Notes
@@ -50,5 +50,5 @@ UNKNOWN4
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN4_keep_facing` | 0x526210 | Opcode handler |
+| `SCRIPT_DIRLOCK` | 0x526210 | Opcode handler |
 | `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Reads the setting |

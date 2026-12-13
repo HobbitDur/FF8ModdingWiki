@@ -1,12 +1,12 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 172_UNKNOWN13
+title: 172_SESTATUS
 nav_order: 371
-permalink: /technical-reference/field/field-opcodes/172-unknown13/
+permalink: /technical-reference/field/field-opcodes/172-sestatus/
 ---
 
-# UNKNOWN13: is a sound playing
+# SESTATUS: is a sound playing
 
 Was meant to test whether a sound effect is playing. On PC the result is always 0.
 
@@ -28,7 +28,7 @@ Was meant to test whether a sound effect is playing. On PC the result is always 
 
 ## Description
 
-Used in the Missile Base, where the player pushes the launcher. Its original name is not in the executable.
+Used in the Missile Base, where the player pushes the launcher. Its original name is not in the executable: SESTATUS follows the names of the other opcodes. Older documentation and tools call it UNKNOWN13.
 
 ## Example
 
@@ -36,7 +36,7 @@ From `gmshoot1`:
 
 ```
 PSHN_L 1   # Channel
-UNKNOWN13
+SESTATUS
 ```
 
 ## See also
@@ -47,5 +47,5 @@ UNKNOWN13
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN13_sound_playing_stub` | 0x520200 | Opcode handler |
+| `SCRIPT_SESTATUS` | 0x520200 | Opcode handler |
 | `SdEffectAttrCheck` | 0x46BFC0 | Empty function on PC |

@@ -1,23 +1,23 @@
 ---
 layout: default
 parent: Field Opcodes
-title: 168_UNKNOWN3
-nav_order: 361
-permalink: /technical-reference/field/field-opcodes/168-unknown3/
+title: 167_LOOKDOWN
+nav_order: 360
+permalink: /technical-reference/field/field-opcodes/167-lookdown/
 ---
 
-# UNKNOWN3: look up
+# LOOKDOWN: look down
 
-Makes the entity look up, in 30 frames.
+Makes the entity look down, in 30 frames.
 
 | | |
 |---|---|
-| **Opcode** | `0x168` |
+| **Opcode** | `0x167` |
 | **Category** | Head movement |
 | **Inline argument** | none |
 | **Stack** | pops 1 |
 | **Script flow** | Continues with the next instruction in the same frame |
-| **Used by the game** | 8 times in 4 fields |
+| **Used by the game** | 9 times in 4 fields |
 
 ## Arguments
 
@@ -27,7 +27,7 @@ Makes the entity look up, in 30 frames.
 
 ## Description
 
-The script does not wait. It turns a single joint of the model and is not linked to the other head opcodes. Its original name is not in the executable.
+The script does not wait. It turns a single joint of the model and is not linked to the other head opcodes. Its original name is not in the executable: LOOKDOWN follows the names of the other opcodes. Older documentation and tools call it UNKNOWN2.
 
 ## Example
 
@@ -35,7 +35,7 @@ From `titown3`:
 
 ```
 PSHN_L 1  # Side
-UNKNOWN3
+LOOKDOWN
 ```
 
 ## Notes
@@ -44,11 +44,11 @@ UNKNOWN3
 
 ## See also
 
-[UNKNOWN2](../167-unknown2/), [FACEDIRI](../108-facediri/)
+[LOOKUP](../168-lookup/), [FACEDIRI](../108-facediri/)
 
 ## PC implementation
 
 | Function | Address | Role |
 |---|---|---|
-| `SCRIPT_UNKNOWN3_look_up` | 0x529F70 | Opcode handler |
+| `SCRIPT_LOOKDOWN` | 0x529EF0 | Opcode handler |
 | `Field_CharaStartJointPose` | 0x532180 | Turns a joint of the model |
