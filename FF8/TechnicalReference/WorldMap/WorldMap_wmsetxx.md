@@ -101,14 +101,15 @@ Same shape as Section 3 (16-byte groups of 8 × `uint16`), but for Lunar Cry enc
 
 ---
 
-## Section 6: Polygon texture lookup
+## Section 6: Road texture lookup
 
-Maps a polygon's CLUT slot to a real `(tex_page, clut_id)` pair. Used while drawing land polygons from `wmx.obj`.
+Gives the texture page and palette of the road, railway and bridge polygons of `wmx.obj` (the ones with bits `0x60` set in byte 14). Their byte 12 is the entry number. Land and sea polygons do not use this table.
 
-| Offset         | Length  | Description                              |
-|----------------|---------|------------------------------------------|
-| 0              | 4 bytes | `entries_size` (total bytes of entries; entry count = `(entries_size − 4) / 4`) |
-| 4 + entryID × 4 | 4 bytes | `TextureLookup`                         |
+| Offset      | Length  | Description     |
+|-------------|---------|-----------------|
+| entryID × 4 | 4 bytes | `TextureLookup` |
+
+There is no header. `wmsetus.obj` has 13 entries, then 4 zero bytes. Entry N points to the palette of TIM N of Section 38.
 
 **TextureLookup** (4 bytes):
 
@@ -117,7 +118,9 @@ Maps a polygon's CLUT slot to a real `(tex_page, clut_id)` pair. Used while draw
 | 0      | 2 bytes | uint16 | `tpage` |
 | 2      | 2 bytes | uint16 | `clut`  |
 
-(Earlier notes labeled this section as roads/train track/bridge. That is the texture archive in Section 38 — this section is the polygon texture lookup.)
+Both are in PSX format: `tpage` is `0x1D` (x = 832, y = 256) for every entry, and `clut` is `y << 6 | x >> 4`.
+
+`FFWorldInit` stores the address of this section in `wm_animTexClutTpageTable`, and the block drawing functions read it as `table + 4 × byte 12`.
 
 ---
 
@@ -563,7 +566,7 @@ See the **TIM texture format** appendix below for the per-TIM layout.
 
 ## Section 38: Road / train track / bridge textures (TIM archive)
 
-Same layout as Section 37 (offset list ending in `0x00000000`, then TIM data). Holds road tiles, train track tiles, and the bridge segment near Fisherman's Horizon (~52 entries in the original release).
+Same layout as Section 37 (offset list ending in `0x00000000`, then TIM data). Holds road tiles, train track tiles, and the bridge segment near Fisherman's Horizon (13 entries in `wmsetus.obj`).
 
 ---
 
@@ -615,7 +618,7 @@ Each frame occupies `20 + 512` bytes at `record_offset + 12 + frame_rel_offset`:
 
 ## Section 41: Vehicle and object textures (TIM archive)
 
-Same layout as Section 37. Holds textures for world-map objects — Balamb Garden, Galbadia Garden ("Galbadia mobile"), Balamb halo ring, cactuar statue, Lunatic Pandora, etc. ~132 entries in the original release.
+Same layout as Section 37. Holds textures for world-map objects — Balamb Garden, Galbadia Garden ("Galbadia mobile"), Balamb halo ring, cactuar statue, Lunatic Pandora, etc. 33 entries in `wmsetus.obj`.
 
 ---
 
@@ -685,7 +688,7 @@ All return `1` (pass) or `−1` (fail). On fail the interpreter skips to the mat
 | −253 | `0xFF03` | `GREATER_THAN`                | `param > word_2036BDE`. |
 | −250 | `0xFF06` | `CHECK_REGION_NUMBER`         | `param == wm_GetRegionNumber(WORLD_MAP_COORD_X, Y)` (or tile-grid region in tile mode). |
 | −249 | `0xFF07` | `CHECK_TILE_POSITION`         | `param == tile_x + 128 × tile_y` (wrapping). |
-| −247 | `0xFF09` | `CHECK_VEHICLE_TYPE`          | Current vehicle equals `param`. Known values: 33 = bike, **48 = the mobile Balamb Garden**, 49 = the two big ships, **50 = the Ragnarok**, 128 = on foot, 129 = the walking party, 130 = Galbadia aircraft, 131 = trains, 132/133 = cars. Fails if `dword_2040A2C` (override) is set. |
+| −247 | `0xFF09` | `CHECK_VEHICLE_TYPE`          | Current vehicle equals `param`. Known values: 33 = bike, **48 = the mobile Balamb Garden**, **49 = the chocobo**, **50 = the Ragnarok**, 128 = on foot, 129 = the walking party, 130 = Galbadia aircraft, 131 = trains, 132/133 = cars. Fails if `dword_2040A2C` (override) is set. |
 
 > **48 vs 50, settled.** The two have long been reported both ways round, and the IDB's model tables disagreed with these notes. The scripts decide it once `wm2field.tbl` is read alongside them: in `wmsetus.obj`, section 36 script 7 checks vehicle **48** and warps to entrance 64, whose `wm2field` record names field `bgsido_4` — inside Balamb Garden; script 11 checks vehicle **50** and warps to entrance 66 = `rgcock4`, the Ragnarok cockpit; script 10 boards on `FF18 50` and warps to `rgcock2`. So `Wm_ModelIdToVehicleCode` maps world model 1 to the **Ragnarok's** code and models 64/65 to **Balamb Garden's** — the opposite of how the `world_objslot_*` globals were named (now corrected in the community IDB). It follows that `world_docking_state` 5/6 are the Ragnarok active/approaching and 8/9 are the Garden's, as documented for `CHECK_WORLD_MAP_STATE`.
 | −241 | `0xFF0F` | `X_GREATER_THAN`              | `param > (WORLD_MAP_COORD_X & 0x1FFF)`; tile mode uses `(dword_2040A24 % 4) << 11`. |
@@ -723,7 +726,7 @@ All return `1` (pass) or `−1` (fail). On fail the interpreter skips to the mat
 
 | ID   | Hex     | Name                       | Notes |
 |------|---------|----------------------------|-------|
-| −237 | `0xFF13` | `ADD_ENTITY`               | Register entity. `param1` = **world model class**, `param2` = **index into the Section 10 position records** (`World_BuildObjectInstanceList` at 0x544860 reads `spawn_positions + 16 × param2`); `0xFF` means the object places itself. Model classes are their own numbering, *not* the vehicle codes `CHECK_VEHICLE_TYPE` uses — `Wm_ModelIdToVehicleCode` (0x546F90) converts between them. Known: 0 = Squall, **1 = the Ragnarok**, 2/3 = the two big ships, **64/65 = the mobile Balamb Garden**, 70 = a train, 73–87 = cars and chocobos, 94 = the Jumbo Cactuar (spawned only while GF 13, Cactuar, is not owned). Classes 1 and 64/65 ignore `param2` and read their saved position instead. Note the cross-over with the `CHECK_VEHICLE_TYPE` codes: vehicle 50 (Ragnarok) is model 1, vehicle 48 (Garden) is model 64. Used only in Section 9. |
+| −237 | `0xFF13` | `ADD_ENTITY`               | Register entity. `param1` = **world model class**, `param2` = **index into the Section 10 position records** (`World_BuildObjectInstanceList` at 0x544860 reads `spawn_positions + 16 × param2`); `0xFF` means the object places itself. Model classes are their own numbering, *not* the vehicle codes `CHECK_VEHICLE_TYPE` uses — `Wm_ModelIdToVehicleCode` (0x546F90) converts between them. Known: 0 = Squall, **1 = the Ragnarok**, 2 = the chocobo, 3 = the chicobo that runs behind it (spawned or not from the Chocobo World flags of the save), **64/65 = the mobile Balamb Garden**, 70 = a train, 73–87 = cars and chocobos, 94 = the Jumbo Cactuar (spawned only while GF 13, Cactuar, is not owned). Classes 1 and 64/65 ignore `param2` and read their saved position instead. Note the cross-over with the `CHECK_VEHICLE_TYPE` codes: vehicle 50 (Ragnarok) is model 1, vehicle 48 (Garden) is model 64. Used only in Section 9. |
 | −236 | `0xFF14` | `ADD_ENTITY_ALT`           | Same layout as `ADD_ENTITY`; identical handling in `sub_544860`. |
 | −225 | `0xFF1F` | `SHOW_TEXT_BOX`            | Open text dialog (no choices) in slot `param1`. `param2` = string ID in Section 13. |
 | −221 | `0xFF23` | `SHOW_CHOICE_BOX`          | Open choice dialog. `param1` = slot, `param2` = string ID. Choice-option IDs are hard-coded per call site. |

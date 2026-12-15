@@ -24,7 +24,7 @@ Contains 20 [.TIM](../../psx/tim-file-format/). Part between next 0x12800 and pr
 | 13     | 0xDE000  | Timber. Also train (probably) tunnel entrance.                                       |
 | 14     | 0xF0800  | Deling City.                                                                         |
 | 15     | 0x103000 | Desert-like environment.                                                             |
-| 16     | 0x15800  | Galbadia Garden.                                                                     |
+| 16     | 0x115800 | Galbadia Garden.                                                                     |
 | 17     | 0x128000 | Unknown. Ground textures. Rock. Similiar to 0x81800 (8)                              |
 | 18     | 0x13A800 | Completely black                                                                     |
 | 19     | 0x14D000 | SAME AS 0x6F000 (7)                                                                  |

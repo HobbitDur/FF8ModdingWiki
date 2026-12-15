@@ -115,10 +115,45 @@ General structure of a block
 | 9      | Byte        | V2                        |
 | 10     | Byte        | U3                        |
 | 11     | Byte        | V3                        |
-| 12     | 4 BIT/4 BIT | Texture Page/CLUT id      |
+| 12     | Byte        | Texture (see below)       |
 | 13     | Byte        | Ground type               |
-| 14     | Byte        | Unknown                   |
-| 15     | Byte        | Unknown                   |
+| 14     | Byte        | Display flags (see below) |
+| 15     | Byte        | Vehicle mask (see below)  |
+
+Byte 14, display flags:
+
+| Bits | Description                                                                     |
+|------|---------------------------------------------------------------------------------|
+| 0x03 | Shade, the grey the light is multiplied by: 0 = 128, 1 = 100, 2 = 90, 3 = 80    |
+| 0x08 | Read by the script condition `0xFF32` ([wmsetxx]({{ site.baseurl }}/technical-reference/worldmap/worldmap-wmsetxx-file-format/)) |
+| 0x10 | Semi-transparent                                                                |
+| 0x60 | Texture source: 0x00 = land, 0x40 = sea, 0x60 = road, railway or bridge         |
+| 0x80 | The Ragnarok can land here                                                      |
+
+The engine tests 0x20 first, then 0x40. In the original file 0x20 is never set without 0x40, and 0x04 is never set.
+
+Byte 12, texture. Its meaning depends on the texture source:
+
+| Source | Byte 12                                                                                                        | UVs                                                                     |
+|--------|----------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| Land   | High nibble: page of [texl.obj]({{ site.baseurl }}/technical-reference/worldmap/worldmap-texl-file-format/), counted from 0. Low nibble: palette of that page                | In the 256x256 page. Halved for the low resolution pages of wmset section 37 |
+| Sea    | Palette row, 0 to 7: the palette is at x = 768, y = 192 + row in VRAM (TIMs 16 to 23 of wmset section 37)       | In the 256x128 image made of these 8 TIMs                               |
+| Road   | Entry of wmset section 6, which gives the palette and page. Entry N is TIM N of wmset section 38 (0 to 12)      | In the 192x64 image made of the TIMs of section 38                      |
+
+Section numbers count from 0, like in the [wmsetxx]({{ site.baseurl }}/technical-reference/worldmap/worldmap-wmsetxx-file-format/) page.
+
+Byte 15, vehicle mask. The high bits tell who can cross the face (`World_IsTriangleWalkable`), the low bits which vehicle can be left on it (`World_FindDismountPosition`):
+
+| Cross | Leave | Vehicle                           |
+|-------|-------|-----------------------------------|
+| 0x80  |       | On foot                           |
+| 0x40  | 0x04  | Cars (32 to 40, 132)              |
+| 0x20  | 0x02  | Mobile Balamb Garden (48)         |
+| 0x10  | 0x01  | Chocobo (49)                      |
+
+To get off, the face under the vehicle and the faces where the party steps down all need the "Leave" bit, and the latter need 0x80 too. The Ragnarok (50), trains and boats ignore the high bits. Bit 0x08 is never set in the original file.
+
+In the original file, the open sea (ground type 34) has no bit but 0x20, Balamb Garden. Nearly all of the shallow water along the coasts (33, name inferred from its textures and place) has the chocobo bit and none has the foot bit. All the forests (0 to 5) have both.
 
 **Vertex and Normal** (8 bytes):
 
@@ -128,6 +163,21 @@ General structure of a block
 | 2      | short  | -Z          |
 | 4      | short  | Y           |
 | 6      | short  | (Padding)   |
+
+Normals are stored with 4096 = 1.0. They are used to light the face.
+
+The order of F1, F2, F3 decides which side of the face exists. Seen from above, the ground is wound clockwise. A face seen from its back is not drawn, and `World_PointInTriangleGetHeight` does not find the ground on a face wound the other way.
+
+### Limits
+
+| Limit                | Maximum                     | Original maximum |
+|----------------------|-----------------------------|------------------|
+| Polygons per block   | 255 (one byte)              | 173              |
+| Vertices per block   | 255 (one byte), see below   | 90               |
+| Normals per block    | 255 (one byte)              | 106              |
+| Bytes per segment    | 36864                       | 36076            |
+
+The engine transforms the vertices of a block in one go, in a buffer of 90 entries. A block with more than 90 vertices is drawn by another routine, `World_DrawFarTerrainBlock`, which transforms the vertices again for every polygon and does not draw the fog. No block of the original file is over 90, so the original game never uses this routine.
 
 ## Block explained
 
