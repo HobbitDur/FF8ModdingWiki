@@ -54,7 +54,7 @@ All four record types share the same building blocks:
 - **Vertex index** (`u16`): the low 12 bits index the object's vertex pool. On the **first** index of each record, the top 4 bits are a **depth bias** (see below); on the other indexes they must be 0 (the renderer uses them unmasked).
 - **UV** (2 × `u8`): texture coordinate of one corner, in texture-page pixels.
 - **CLUT** (`u16`): PSX colour look-up table selector — which palette from the [textures](../textures/) TIMs the face is drawn with.
-- **TPage** (`u16`): PSX texture-page selector — which VRAM page the texture is sampled from. If any of bits `0xFE00` are set, the face is **skipped** by the renderer (disabled face).
+- **TPage** (`u16`): PSX texture-page selector — which VRAM page the texture is sampled from. If any of bits `0xFE00` are set, the face is drawn **see-through** (see [Semi-transparency](#semi-transparency)).
 - **Color command** (`u32`, colored records only): the raw GPU command dword `{red, green, blue, code}` used for that face. When the object's lighting flag is on, the RGB is re-modulated by the current light before drawing.
 
 Textured triangle (16 bytes):
@@ -104,9 +104,26 @@ This is used to fix depth-sorting artifacts on a per-face basis (e.g. forcing de
 
 ### Semi-transparency
 
-Monster models have **no per-face semi-transparency flag**. The renderer builds each GPU primitive with its command byte taken from a **per-object render state**: the entity's model palette word supplies the command RGB, and its bit 25 is the GPU ABE (semi-transparency enable) bit — so a whole object is drawn either opaque (codes `0x24`/`0x2C`) or semi-transparent (`0x26`/`0x2E`). That bit is set at runtime by transparency effects (e.g. the *Vanish*/hidden state, ghost enemies), **not** stored in the geometry or textures.
+A textured face is drawn see-through when either of these is set:
 
-Consequently the [textures](../textures/) CLUTs set the PSX STP bit (`0x8000`) on essentially every colour as a convention: when an object's ABE is enabled every pixel blends, and by default (ABE off) everything is opaque. A static model viewer should therefore render monsters **opaque** and ignore the ubiquitous texel STP bit.
+- **Per face:** any of the bits `0xFE00` of its TPage word (the files only use `0x200`). The renderer then adds the GPU ABE (semi-transparency enable) bit to the command byte: `0x24`/`0x2C` becomes `0x26`/`0x2E`.
+- **Per object:** bit 25 of the entity's model colour word, which is the same ABE bit for the whole object. It is set at runtime by transparency effects (e.g. the *Vanish*/hidden state, ghost enemies).
+
+Colored records carry their own command dword, so their ABE bit is bit 25 of that dword; the TPage bits are not tested for them.
+
+The blend mode is bits 5-6 of the TPage word. It is 1 (**additive**: back + front) on every face of the models below, so black shows nothing and bright colours glow:
+
+| Model                                               | See-through faces |
+|-----------------------------------------------------|-------------------|
+| `c0m028` Bite Bug, `c0m095` Granaldo                | wings             |
+| `c0m056` Tonberry, `c0m083` Tonberry King           | lantern           |
+| `c0m090` Ultima Weapon, `c0m114` Omega Weapon       | sword             |
+| `c0m068`, `c0m088`, `c0m100`, `c0m105`, `c0m115`    | NORG Pod, Edea (twice), Mobile Type 8, Sorceress |
+| `c0m089`, `c0m097`, `c0m098`, `c0m111` Propagator   | 108 faces each    |
+| `c0m118`, `c0m138` - `c0m141` UFO?                  | 88 to 208 faces   |
+| `d0w006` Lion Heart                                 | 65 of its 165 faces |
+
+A pixel only blends if its palette colour has the PSX STP bit (`0x8000`). The [textures](../textures/) set it on essentially every colour, so a see-through face blends everywhere, and a face without ABE is fully opaque whatever the STP bit says.
 
 ### How an entity is rendered (pipeline summary)
 
@@ -116,7 +133,7 @@ Every frame, the per-entity renderer:
 2. Composes the camera × entity-scale matrix, then multiplies it through every bone of the [skeleton](../skeleton/) skeleton (the per-bone results live in the bones' runtime matrix area).
 3. For each geometry object whose bit is set in the entity's **visibility bitmask** (`some_flag_data`; bits are cleared by [animation sequences](../animation-sequences/) `E5 0x20` hide-part and the `A6` detach opcode):
    - transforms each Vertice Data batch with its bone matrix into a screen-space pool (x, y, depth + clip flags per vertex);
-   - walks the four primitive lists; each face is dropped if any vertex is off-screen/clipped, if all its vertices are outside the same frustum plane, if it is back-facing (screen-space cross product), or if its TPage has the disabled-face bits;
+   - walks the four primitive lists; each face is dropped if any vertex is off-screen/clipped, if all its vertices are outside the same frustum plane, or if it is back-facing (screen-space cross product);
    - emits the GPU packet into the ordering table at `min(vertex depths) + depth bias`.
 4. Repeats with the weapon model (`dXwYYY.dat`), if any.
 
@@ -132,5 +149,5 @@ FF8_EN.exe:
 | `BS_ComputeBonesWorldMatrices` | `0x5095B0` | Multiplies the camera matrix through every bone of a skeleton             |
 | `RenderGeometry`               | `0x5099D0` | Walks the object table, applies the visibility bitmask            |
 | `ParseVertices`                | `0x50F900` | Transforms one bone's vertex batch to screen space (x, y, depth, clip)    |
-| `ParsePolygons`                | `0x50FDF0` | Builds GPU packets from the four primitive lists (bias, cull, hide, ABE)  |
+| `ParsePolygons`                | `0x50FDF0` | Builds GPU packets from the four primitive lists (bias, cull, ABE)  |
 | `IsPolygonFrontFacing_Cross2D` | `0x510680` | Screen-space cross product for backface culling                           |
