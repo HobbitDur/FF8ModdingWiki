@@ -481,7 +481,15 @@ The section is `0x2C` (44) bytes of header followed by exactly **128** four-byte
 | 0      | 4 bytes | uint32 | `start_off`  |
 | 4      | 4 bytes | uint32 | `end_off`    |
 
-`start_off` / `end_off` are byte offsets (relative to the section start) delimiting that block's slice of the record array. In `wmsetus.obj` the five blocks are `[0x2C,0x200)`, `[0x200,0x204)`, `[0x204,0x208)`, `[0x208,0x210)`, `[0x210,0x228)` — i.e. record ranges `0..116`, `117`, `118`, `119..120`, `121..126`. The runtime picks a block per world region through a small EXE region-to-block lookup table (indexed by `region & 0x1F`), so only the draw points in the player's current region are scanned. Because records never move, the block table stays valid when records are edited in place.
+`start_off` / `end_off` are byte offsets (relative to the section start) delimiting that block's slice of the record array. In `wmsetus.obj` the five blocks are `[0x2C,0x200)`, `[0x200,0x204)`, `[0x204,0x208)`, `[0x208,0x210)`, `[0x210,0x228)` — i.e. record ranges `0..116`, `117`, `118`, `119..120`, `121..126`. The runtime picks the blocks to scan from the story phase (field variable 266, `& 0x1F`), through a small EXE table of 5 rows of 4 signed bytes at 0xC76770. They are scanned in order, the first matching record wins, and `0xFF` ends the row. Because records never move, the block table stays valid when records are edited in place.
+
+| Phase | Blocks scanned |
+|-------|----------------|
+| 0     | 0, 1           |
+| 1     | 0, 2           |
+| 2     | 0, 2, 3        |
+| 3     | 0, 2, 3, 4     |
+| 4     | 0, 2, 3, 4     |
 
 **DrawPoint** (4 bytes):
 
@@ -726,7 +734,7 @@ All return `1` (pass) or `−1` (fail). On fail the interpreter skips to the mat
 
 | ID   | Hex     | Name                       | Notes |
 |------|---------|----------------------------|-------|
-| −237 | `0xFF13` | `ADD_ENTITY`               | Register entity. `param1` = **world model class**, `param2` = **index into the Section 10 position records** (`World_BuildObjectInstanceList` at 0x544860 reads `spawn_positions + 16 × param2`); `0xFF` means the object places itself. Model classes are their own numbering, *not* the vehicle codes `CHECK_VEHICLE_TYPE` uses — `Wm_ModelIdToVehicleCode` (0x546F90) converts between them. Known: 0 = Squall, **1 = the Ragnarok**, 2 = the chocobo, 3 = the chicobo that runs behind it (spawned or not from the Chocobo World flags of the save), **64/65 = the mobile Balamb Garden**, 70 = a train, 73–87 = cars and chocobos, 94 = the Jumbo Cactuar (spawned only while GF 13, Cactuar, is not owned). Classes 1 and 64/65 ignore `param2` and read their saved position instead. Note the cross-over with the `CHECK_VEHICLE_TYPE` codes: vehicle 50 (Ragnarok) is model 1, vehicle 48 (Garden) is model 64. Used only in Section 9. |
+| −237 | `0xFF13` | `ADD_ENTITY`               | Register entity. `param1` = **world model class**, `param2` = **index into the Section 10 position records** (`World_BuildObjectInstanceList` at 0x544860 reads `spawn_positions + 16 × param2`); `0xFF` means the object places itself. Model classes are their own numbering, *not* the vehicle codes `CHECK_VEHICLE_TYPE` uses — `Wm_ModelIdToVehicleCode` (0x546F90) converts between them. Known: 0 = Squall, **1 = the Ragnarok**, 2 = the chocobo, 3 = the chicobo that runs behind it (spawned or not from the Chocobo World flags of the save), **64/65 = the mobile Balamb Garden**, 70 = a train, 73–75 and 81–87 = cars, 76 = a propeller, 77/78 = the two ships, 79/80 = Galbadia Garden and its ring, 94 = the Jumbo Cactuar (spawned only while GF 13, Cactuar, is not owned). Classes 1 and 64/65 ignore `param2` and read their saved position instead. Note the cross-over with the `CHECK_VEHICLE_TYPE` codes: vehicle 50 (Ragnarok) is model 1, vehicle 48 (Garden) is model 64. Used only in Section 9. |
 | −236 | `0xFF14` | `ADD_ENTITY_ALT`           | Same layout as `ADD_ENTITY`; identical handling in `sub_544860`. |
 | −225 | `0xFF1F` | `SHOW_TEXT_BOX`            | Open text dialog (no choices) in slot `param1`. `param2` = string ID in Section 13. |
 | −221 | `0xFF23` | `SHOW_CHOICE_BOX`          | Open choice dialog. `param1` = slot, `param2` = string ID. Choice-option IDs are hard-coded per call site. |
@@ -829,4 +837,4 @@ Reverse-engineering addresses for the runtime functions/globals referenced above
 | `GetDrawMagic` | 0x52D1E0 | Verified IDA function |
 | `DrawPointData` | 0xB92328 | Global variable/data, not a function |
 | `Wmset_ParseSections` | 0x542DA0 | Verified IDA function |
-| Region-to-block lookup table | 0xC76E70 | Global variable/data, not a function |
+| Story phase to block lookup table | 0xC76770 | Global variable/data, not a function |

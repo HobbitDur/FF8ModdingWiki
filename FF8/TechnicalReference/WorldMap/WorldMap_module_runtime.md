@@ -27,7 +27,7 @@ The main loop is a render shell: clear/present, an optional overlay-menu sub-mod
 5. Music starts (`PlayMusic_SdMusicPlay` when a field handed over a track, otherwise the vehicle/area default via the music changer).
 6. `Field_To_World_section9` computes the spawn position (wmset section 9 entries when coming from a field, saved world coordinates when loading a save), then the camera is initialized.
 7. World character models load through the world chara.one loader, and the map-segment streaming loop runs until the blocks around the player are resident (`Wmx_UpdateSegmentStreaming`, renamed from `World_CountPendingMapSegments` in the community IDB — per-segment tick).
-8. The player animation is selected: vehicle 49 (Ragnarok) uses animation 5, everything else animation 0.
+8. The player animation is selected: vehicle 49 (chocobo) uses animation 5, everything else animation 0.
 
 ## Per-frame director (FFWorldDirector)
 

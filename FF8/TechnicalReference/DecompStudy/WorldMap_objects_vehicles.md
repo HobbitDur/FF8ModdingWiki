@@ -30,13 +30,13 @@ Every visible world object is an entry in `world_object_instances` (up to 64 ent
 | 0x1C | s16×3 | camera-relative render position |
 | 0x24 | u8 | visible (on-screen this frame; tested by script FF17) |
 
-A secondary 4-entry table (`world_extra_object_instances`) uses the same layout. Reserved slot indexes (0xC76640–0xC7665C) track the player, two ships, Balamb Garden, the rental car, both Ragnarok instances, and a **Jumbo Cactuar object that only spawns while GF Cactuar is not owned**.
+A secondary 4-entry table (`world_extra_object_instances`) uses the same layout. Reserved slot indexes (0xC76640–0xC7665C) track the player, the chocobo, the chicobo, the Ragnarok, the car, both Balamb Garden instances, and a **Jumbo Cactuar object that only spawns while GF Cactuar is not owned**.
 
 Per frame, `World_UpdateAndPlaceEntityModels` recomputes in-range flags and relative positions (with map wrap-around), applies anim-mode rotations, projects objects on the walkmesh, and draws (`World_DrawObjectShadow` adds the 2-quad projected shadow). `World_FindTouchedObject` scans for collision and facing (`world_touched_object_idx` / `world_facing_object_idx` — consumed by script conditions FF1A–FF1D).
 
 ## Vehicles
 
-Verified vehicle id mapping (see the module-runtime page table): 0–9/128 on foot, 16–22 trains, 32–40/132 cars, 48 Balamb Garden, 49 chocobo, 50 Ragnarok, 64–66 boats. `Wm_ModelIdToVehicleCode`/`Wm_VehicleCodeToModelId` convert between wmset model ids and vehicle codes (chocobo = models 77/78, train = 70, cars = 73–75/81–87, Garden = 1, Ragnarok = 64/65).
+Verified vehicle id mapping (see the module-runtime page table): 0–9/128 on foot, 16–22 trains, 32–40/132 cars, 48 Balamb Garden, 49 chocobo, 50 Ragnarok, 64–66 boats. `Wm_ModelIdToVehicleCode`/`Wm_VehicleCodeToModelId` convert between wmset model ids and vehicle codes (Ragnarok = model 1, chocobo = 2, chicobo = 3, Balamb Garden = 64/65, train = 70, cars = 73–75/81–87, ships = 77/78).
 
 * **Boarding** — `World_HandleVehicleBoardingInput`: Cross-button board/disembark with proximity checks, camera-mode toggle, starts the docking state machine (`World_UpdateDockingTransitions`: state 5 Ragnarok landing, 6 Ragnarok board, 7 chocobo dismount camera, 8 Garden descent, 13 Ragnarok map-screen fly-to, 14 train arrival) and boarding music (`World_GetBoardingMusicTrack`).
 * **Dismount** — `World_FindDismountPosition` probes 8 directions around the vehicle for a walkable spot (walkability bits, height difference < 200, no blocking entity); failure sets the savemap "vehicle cannot park" flag used by `World_RequestFieldJump`.
