@@ -90,6 +90,11 @@ Two more commands exist but cannot appear in a Duel input: `9. Start` (`0x0800`)
 `10. Select` (`0x0100`) are above the low byte the matcher reads — which is exactly why `0x0100`
 was free to be reused as the finisher flag below.
 
+The number of the line is what counts, not its name: `Create_ff8input_cfg` writes the names above, but the file
+of the Steam version names lines 1 to 4 `Menu`, `Select`, `Misc` and `Exit`. The button drawn in the menus is the
+one bound to that line. With `227, 225, 224, 226` on lines 1 to 4 (pad buttons 4, 2, 1, 3), slot `0x0020` is
+drawn as Triangle and slot `0x0010` as Circle (FFNx's `ff8_use_gamepad_icons`), the other way round from the table.
+
 > **This corrects an earlier version of this page**, which listed the raw PSX hardware button word
 > (directions at `0x0010`-`0x0080`, face buttons at `0x1000`-`0x8000`, finisher at `0x0001`). The
 > kernel stores the *engine* pad mask instead, whose two halves are swapped relative to the hardware
@@ -107,6 +112,10 @@ Bits `0x0200` and `0x0400` (L3/R3) are masked off and unreachable anyway — `su
 them, which is why the Controls menu greys those rows out without an analog pad. The same
 goes for bit `0x0100` of buttons 2-5.
 
+`0xFFFF` marks an unused slot. The matcher counts a move's inputs by walking **back** from button 5
+while the slot reads `0xFFFF`, so the used slots must be packed from button 1 with no gap in the
+middle.
+
 ### The two-button flag (bit `0x0800`)
 
 No vanilla input sets it. The limit page of the status menu (`0x4CD190`) reads it as "this input is two
@@ -120,10 +129,30 @@ button over an unused slot without clearing it (`0xFFFF` -> `0x0F10`) looks like
 
 The matcher compares the whole masked word, so an input holding two buttons is done by pressing both in the
 same input poll. Pressed in two polls, they are recorded as two inputs, even when the first is still held.
+Tested in game at 15 fps, the flag set:
 
-`0xFFFF` marks an unused slot. The matcher counts a move's inputs by walking **back** from button 5
-while the slot reads `0xFFFF`, so the used slots must be packed from button 1 with no gap in the
-middle.
+| Input                | Pressed                                         | Result                          |
+|----------------------|-------------------------------------------------|---------------------------------|
+| L1 + ○ (`0x0824`)    | on the same frame                               | accepted                        |
+| L1 + ○               | one frame apart (0.07 s), the first still held  | refused, recorded as two inputs |
+| ↓ + ✕ (`0x4840`)     | on the same frame                               | accepted                        |
+| 5 two-button inputs  | each pair on the same frame                     | accepted, the move comes out    |
+
+Two directions cannot be asked of a player on the analog stick, which gives one at a time, and L2 + R2
+is the escape command.
+
+| Screen                        | Function                                | Step per input | Two buttons            |
+|-------------------------------|-----------------------------------------|----------------|------------------------|
+| Status menu, limit page       | `0x4CD190`                              | 40 px          | both, 16 px apart      |
+| Battle, Duel window           | `BattleMenu_ZellDuel_Draw` (`0x4B00E0`) | 24 px          | only the lowest bit's  |
+| Magazine page (Combat King)   | `Menu_ItemMagazine_DrawPage` (`0x4FD6E0`) | 40 px        | only the lowest bit's  |
+
+The Duel window cannot show a second button by data alone: its rows hold one icon id per input (5 bytes a
+row at `0x1D76770`). The window is 242 x 52 at (12, 164), in a 320 x 216 screen, its first icon at x = 131:
+five inputs already reach its right edge.
+
+FF8UltimateEditor's SolomonRing edits these inputs with its "Double button" box, and sets or clears the flag
+by itself.
 
 ### The finisher flag (bit `0x0100` of button 1)
 
