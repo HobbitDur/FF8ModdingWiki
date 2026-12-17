@@ -104,8 +104,22 @@ confirmed the same way, through `Create_ff8input_cfg`'s command order, and corro
 Heaven reading as a full clockwise circle.
 
 Bits `0x0200` and `0x0400` (L3/R3) are masked off and unreachable anyway — `sub_498550` never emits
-them, which is why the Controls menu greys those rows out without an analog pad. Bits 8-11 of
-buttons 2-5 are likewise masked off and read by nothing.
+them, which is why the Controls menu greys those rows out without an analog pad. The same
+goes for bit `0x0100` of buttons 2-5.
+
+### The two-button flag (bit `0x0800`)
+
+No vanilla input sets it. The limit page of the status menu (`0x4CD190`) reads it as "this input is two
+buttons": it draws the icons of the two lowest set bits of `stored & 0xF0FF` side by side, instead of
+one. Nothing else reads it: in battle, `BuildZellDuelMenu` only ever draws the first button, and so does
+the Combat King page of the magazine menu.
+
+Set on an input that holds a single button, the search for a second one returns `-1` and the page draws
+icon `128 - 1 = 127`, a small double arrow, after the button. That is what a word made by writing a
+button over an unused slot without clearing it (`0xFFFF` -> `0x0F10`) looks like in game.
+
+The matcher compares the whole masked word, so an input holding two buttons is done by pressing both in the
+same input poll. Pressed in two polls, they are recorded as two inputs, even when the first is still held.
 
 `0xFFFF` marks an unused slot. The matcher counts a move's inputs by walking **back** from button 5
 while the slot reads `0xFFFF`, so the used slots must be packed from button 1 with no gap in the

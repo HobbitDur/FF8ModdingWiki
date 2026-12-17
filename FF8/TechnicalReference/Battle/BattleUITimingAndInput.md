@@ -99,7 +99,7 @@ The 16-bit PSX button mask layout (also used by `K_DUEL` sequences): hi byte `Se
 `BattleMenu_ZellDuel_Update` runs every UI tick (≈60/s):
 
 - The duel timer `CURRENT_LIMITBREAK_FLOW` decrements once per tick while a 4-tick budget byte is non-zero; the budget refills on every fresh-input tick. Net effect: the countdown runs at **real-time speed (≈60/s)**, identical to PSX.
-- Inputs are read per tick from `read_pad_pressed_raw` (edge word) OR'd with held D-pad bits, pushed into an 8-entry input ring, and matched (reversed, up to 5 buttons) against the three candidate `K_DUEL` sequences.
+- Inputs are read per tick from `read_pad_pressed_raw` (edge word) OR'd with the D-pad's pressed edges (ctx+20; the analog stick gives one direction at a time), pushed into an 8-entry input ring, and matched (reversed, up to 5 buttons) against the three candidate `K_DUEL` sequences.
 
 Since press edges materialize at most once per rendered frame, the player can land **one input per 64.5 ms** at best, and quick taps between two polls are dropped. The duel duration in seconds is unchanged, so the input-per-second ceiling is ~4× lower than the code's own tick pacing allows.
 
