@@ -154,6 +154,45 @@ five inputs already reach its right edge.
 FF8UltimateEditor's SolomonRing edits these inputs with its "Double button" box, and sets or clears the flag
 by itself.
 
+### Showing and doing two-button inputs in battle (Cronos `DuelDoubleButton.dll`)
+
+The Cronos mod adds what the game lacks with a DLL of three 5-byte hooks:
+
+| Hook       | Function                                  | Vanilla instruction                   | What the DLL does there |
+|------------|-------------------------------------------|---------------------------------------|-------------------------|
+| `0x4AF917` | `BattleMenu_ZellDuel_Update`              | `test cx, cx` / `jz` (cx = pressed)   | Joins a press to the last ring entry instead of making a new one (below) |
+| `0x4B0110` | `BattleMenu_ZellDuel_Draw`                | `mov eax, offset` row flags (`0x1D7676A`) | Draws the rows in the two-line layout (below) |
+| `0x4FD81D` | `Menu_ItemMagazine_DrawPage`              | `and eax, 0F0FFh` (the input to draw) | Draws both buttons, 16 px apart, as the status menu does |
+
+**Input.** Buttons going down at most 12 menu ticks (0.2 s; the menu ticks 60 times a second at 15 and at
+30 fps) after the last ring entry join that entry when the entry's buttons are still held and the two together
+are the input a shown row waits for at that position. Every other press makes a new entry, as in vanilla, so
+moves without a double button never merge anything. Tested in game at 15 and 30 fps: pairs pressed 0.13 s apart
+are accepted.
+
+**Duel window.** When at least one move of kernel.bin has a double button, the whole Duel uses this layout
+(otherwise vanilla code draws vanilla's window):
+
+- The window is 39 px taller: 242 x 91 at (12, 125), its bottom where vanilla's is.
+- Each row takes two 13 px lines: the move's name at x = 17, then its inputs from x = 18 to 250.
+- The two buttons of a double input sit in one frame: a 1 px light border (RGB `96 9B B9`) around a dark fill
+  (`26 28 38`), 2 px inside, 13 px high, its corners left open. A white "+" (6 px, 2 px thick) sits between them.
+- Inputs are 8 px apart, with the dot icon (55) centred in the gap.
+
+A button is either a picture (the d-pad, and every button with FFNx's `ff8_use_gamepad_icons`) or its key
+name ("B5"). Neither fills the 16 px the game gives it. To centre the "+" and the dots, the DLL lays the
+inputs out from what is visible of each button. It measures each one by drawing it once off screen (x = -600):
+
+- icons 128-143, from the quad they produce;
+- key names, from `get_command_key` (`0x468260`) and `Text_CalcWidth` (`0x4A0F80`).
+
+A line too long for the window first narrows the gap around each "+", then the gap between inputs. The dots
+are left out when that gap is under 5 px.
+
+The frame and the "+" are plain rectangles drawn with the gouraud quad of the ATB gauges (`sub_49C030`).
+Menu sprites and rectangles are layered in drawing order, the first one drawn on top. So the icons and the
+"+" are drawn before the frame that holds them.
+
 ### The finisher flag (bit `0x0100` of button 1)
 
 `BuildZellDuelMenu` reads it from button 1 alone (`v8 = *SequenceButton1 & 0x100`) and turns it into
