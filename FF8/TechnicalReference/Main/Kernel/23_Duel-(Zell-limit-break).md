@@ -154,6 +154,16 @@ five inputs already reach its right edge.
 FF8UltimateEditor's SolomonRing edits these inputs with its "Double button" box, and sets or clears the flag
 by itself.
 
+### The order of two buttons (bit `0x0400`, Cronos)
+
+The word holds no order: every screen of the game draws the lower button first (L2, R2, L1, R1, Triangle,
+Circle, Cross, Square, Up, Right, Down, Left). Cronos uses bit `0x0400`, which no game code reads, for "the
+higher button first": a Square + Triangle input is `0x0C90`, and Triangle + Square `0x0890`. Only Cronos's
+DLLs read it: `DuelDoubleButton.dll` (the Duel window and the Combat King pages) and `DuelPadButtons.dll`
+(the limit page of the status menu). SolomonRing sets it only with its Cronos box ticked, and keeps it
+unchanged without the box, where it shows the pair in the game's order. The bit is only kept with two
+buttons.
+
 ### Showing and doing two-button inputs in battle (Cronos `DuelDoubleButton.dll`)
 
 The Cronos mod adds what the game lacks with a DLL of three 5-byte hooks:
@@ -194,23 +204,19 @@ The "+" is two plain rectangles drawn with the gouraud quad of the ATB gauges (`
 and rectangles are layered in drawing order, the first one drawn on top: a box drawn behind a pair would
 have to come after its icons.
 
-### The pad's own buttons or the Config controls (Cronos `DuelPadButtons.dll`)
+### The pad's own buttons, and each player's Duel buttons (Cronos `DuelPadButtons.dll`)
 
 A Duel input is a game button (the slots above), reached from the pad through the controls of
 `ff8input.cfg`. So the button a player presses for a "Circle" in a move depends on the controls: with the
 Steam version's file (`227, 225, 224, 226` on lines 1 to 4) and FFNx's pad layout when Junction VIII starts
 the game, the game's Circle is on the pad's Triangle and its Triangle on the pad's Circle. Cross and Square
-match. This is also the trap when reading these values in an editor. The Cronos mod lets the player choose:
+match. This is also the trap when reading these values in an editor.
 
-- **PAD** (default): a Circle in a move is the pad's own Circle, whatever the controls.
-- **CONFIG**: the game buttons, as in vanilla.
+The Cronos mod makes a Duel button the pad's own button: a Circle in kernel.bin is the pad's Circle, whatever
+the controls, and is drawn as one. Each player can then move a Duel button to another pad button, for that
+save only, without touching `ff8input.cfg`.
 
-The choice is a second option row of Zell's limit page in the status menu, "Duel buttons PAD CONFIG",
-under Duel-Auto, as Squall's page has its Indicator row. It is kept in the save: bit `0x0004` of
-`SG_RENZOKUKEN_AUTO` (`0x1CFE978`, a 16-bit word; `0x0001` = Renzokuken Auto, `0x0002` = Duel-Auto,
-`0x8000` = Indicator). 0 means PAD, so every save without it and a new game start in PAD.
-
-**How PAD reads the pad.** `ff8input.cfg`'s Joystick lines are read in their order
+**The pad button behind a game button.** `ff8input.cfg`'s Joystick lines are read in their order
 (`Read_ff8input_cfg` `0x498B50`, index = line number - 1) into 8 slots at `0x1D2A290`, which
 `input_set_command_user_keys` (`0x498F70`) gives to Circle, Cross, Square, Triangle, L1, R1, L2, R2. A
 slot's value is 224 + the pad button (FFNx's `rgbButtons` index). FFNx names those buttons in one of two
@@ -228,21 +234,33 @@ layout while the DLL, testing the same file later, found it. So the DLL does not
 FFNx: it draws icons 128-135 once off screen, into a buffer of its own, with `Menu_DrawSp1SpriteById`
 (`0x4B7210`, which FFNx takes over for ids 128-139). It then recognises each sprite drawn by its icon.sp1 quad
 (`+16` uv and palette, `+20` size), and measures again whenever the controls change. A game button drawn as
-Select or Start gives nothing. Without FFNx's icons (key names such as "B2"), nothing is recognised and nothing
-changes.
+Select or Start gives nothing. With a keyboard (`0xB8600E` = 0), for the d-pad, and without FFNx's icons (key
+names such as "B2"), each game button is its own.
 
-In PAD, while the last input came from a gamepad (`0xB8600E`), each game button read becomes the button its
-pad button is named after. The icons go the other way: a Circle in a move is drawn as the game button bound
-to the pad's Circle, which FFNx shows as Circle. The d-pad is not changed. On a keyboard, and in CONFIG,
-nothing changes.
+**The player's table.** 12 entries of 4 bits at `0x1CFEF00`: the world map part of the save, `+0x48`, 24 bytes
+that no code reads (`World_SaveWorldmapStateToSavemap` writes `+0x00` to `+0x47`; `init.out` stops before
+it). Duel button i (0-7 = bits 0-7, 8-11 = Up, Right, Down, Left) is done with pad button
+`(i + nibble) % 12`. All 0, as in every save made without it and a new game, means every button its own; a
+table that is not a permutation reads the same way.
+
+The Duel records the buttons pressed, turns each into its pad button, then into the Duel button done with
+that pad button. The icons go the other way: a Duel button is drawn as the game button whose pad button is
+the one it is done with.
+
+**The menu.** Zell's limit page in the status menu gets a second option row under Duel-Auto, as Squall's page
+has its Indicator row: "Duel buttons DEFAULT CUSTOM". The moves are drawn 17 px lower and 12 px apart, so the
+page ends 7 px lower. Cross on the row shows the Duel buttons menu in place of the moves: the 12 Duel buttons
+in two columns, each with the pad button it is done with, and Default. Cross on one, then the pad button
+wanted: the two Duel buttons that had them swap. Default puts every button back on its own. Triangle closes
+the menu.
 
 | Hook | Function | What the DLL does there |
 |------|----------|-------------------------|
-| `0x4AF8F2` | `BattleMenu_ZellDuel_Update` | `call read_pad_pressed_raw`: the buttons read, translated |
+| `0x4AF905` | `BattleMenu_ZellDuel_Update` | The recorded word (`read_pad_pressed_raw` low byte, the d-pad, `& 0xF0FF`), translated |
 | `0x4B0386` | `BuildZellDuelMenu` (its end) | The 15 row icons (`0x1D76770`), translated |
-| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower and 12 px apart |
-| `0x4CE25D`, `0x4CE5CB` | `sub_4CE080` (the page's cursor) | `xor SG_RENZOKUKEN_AUTO, 8000h` becomes `8004h`: inside, the set bit is the left option, PAD |
-| `0x4CE3BB` | `sub_4CE080` | Zell's rows 0 and 1 are option rows (bits `0x2` and `0x4`) |
+| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower and 12 px apart, or the menu |
+| `0x4CE116` | `sub_4CE080` (the page's input, Triangle first) | Cross on the second row opens the menu; while it is open, the menu takes the input |
+| `0x4CE3BB` | `sub_4CE080` | Zell's rows 0 and 1 are option rows; Left and Right only change row 0 (bit `0x2`) |
 | `0x4CE536` | `sub_4CE080` | A move's help is the move of row - 2 (was - 1) |
 | `0x4CE989`, `0x4CE995`, `0x4CE9AD`, `0x4CE9C5` | `StatusMenu_InitLimitHelpList` | Zell: 2 option rows 17 px apart, the moves from y 99, 12 px apart, the second row's help |
 
