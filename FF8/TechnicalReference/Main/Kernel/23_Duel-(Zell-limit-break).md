@@ -194,6 +194,61 @@ The "+" is two plain rectangles drawn with the gouraud quad of the ATB gauges (`
 and rectangles are layered in drawing order, the first one drawn on top: a box drawn behind a pair would
 have to come after its icons.
 
+### The pad's own buttons or the Config controls (Cronos `DuelPadButtons.dll`)
+
+A Duel input is a game button (the slots above), reached from the pad through the controls of
+`ff8input.cfg`. So the button a player presses for a "Circle" in a move depends on the controls: with the
+Steam version's file (`227, 225, 224, 226` on lines 1 to 4) and FFNx's pad layout when Junction VIII starts
+the game, the game's Circle is on the pad's Triangle and its Triangle on the pad's Circle. Cross and Square
+match. This is also the trap when reading these values in an editor. The Cronos mod lets the player choose:
+
+- **PAD** (default): a Circle in a move is the pad's own Circle, whatever the controls.
+- **CONFIG**: the game buttons, as in vanilla.
+
+The choice is a second option row of Zell's limit page in the status menu, "Duel buttons PAD CONFIG",
+under Duel-Auto, as Squall's page has its Indicator row. It is kept in the save: bit `0x0004` of
+`SG_RENZOKUKEN_AUTO` (`0x1CFE978`, a 16-bit word; `0x0001` = Renzokuken Auto, `0x0002` = Duel-Auto,
+`0x8000` = Indicator). 0 means PAD, so every save without it and a new game start in PAD.
+
+**How PAD reads the pad.** `ff8input.cfg`'s Joystick lines are read in their order
+(`Read_ff8input_cfg` `0x498B50`, index = line number - 1) into 8 slots at `0x1D2A290`, which
+`input_set_command_user_keys` (`0x498F70`) gives to Circle, Cross, Square, Triangle, L1, R1, L2, R2. A
+slot's value is 224 + the pad button (FFNx's `rgbButtons` index). FFNx names those buttons in one of two
+layouts:
+
+| Layout | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|--------|---|---|---|---|---|---|---|---|---|---|
+| Steam stock launcher | Cross | Circle | Square | Triangle | L1 | R1 | Select | Start | L2 | R2 |
+| Any other start | Square | Cross | Circle | Triangle | L1 | R1 | L2 | R2 | Select | Start |
+
+FFNx takes the first layout when `FF8_Launcher.exe` in the **current folder** has a copyright holding
+"SQUARE ENIX CO., LTD" (`common.cpp`), checked once at its start. That folder depends on how the game was
+started, and need not be the one current when a mod DLL loads: under Junction VIII, FFNx took the second
+layout while the DLL, testing the same file later, found it. So the DLL does not guess the layout. It asks
+FFNx: it draws icons 128-135 once off screen, into a buffer of its own, with `Menu_DrawSp1SpriteById`
+(`0x4B7210`, which FFNx takes over for ids 128-139). It then recognises each sprite drawn by its icon.sp1 quad
+(`+16` uv and palette, `+20` size), and measures again whenever the controls change. A game button drawn as
+Select or Start gives nothing. Without FFNx's icons (key names such as "B2"), nothing is recognised and nothing
+changes.
+
+In PAD, while the last input came from a gamepad (`0xB8600E`), each game button read becomes the button its
+pad button is named after. The icons go the other way: a Circle in a move is drawn as the game button bound
+to the pad's Circle, which FFNx shows as Circle. The d-pad is not changed. On a keyboard, and in CONFIG,
+nothing changes.
+
+| Hook | Function | What the DLL does there |
+|------|----------|-------------------------|
+| `0x4AF8F2` | `BattleMenu_ZellDuel_Update` | `call read_pad_pressed_raw`: the buttons read, translated |
+| `0x4B0386` | `BuildZellDuelMenu` (its end) | The 15 row icons (`0x1D76770`), translated |
+| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower and 12 px apart |
+| `0x4CE25D`, `0x4CE5CB` | `sub_4CE080` (the page's cursor) | `xor SG_RENZOKUKEN_AUTO, 8000h` becomes `8004h`: inside, the set bit is the left option, PAD |
+| `0x4CE3BB` | `sub_4CE080` | Zell's rows 0 and 1 are option rows (bits `0x2` and `0x4`) |
+| `0x4CE536` | `sub_4CE080` | A move's help is the move of row - 2 (was - 1) |
+| `0x4CE989`, `0x4CE995`, `0x4CE9AD`, `0x4CE9C5` | `StatusMenu_InitLimitHelpList` | Zell: 2 option rows 17 px apart, the moves from y 99, 12 px apart, the second row's help |
+
+`DuelDoubleButton.dll` reads its held buttons and draws its window and the Combat King pages through
+`DuelPadButtons_PadBits` and `DuelPadButtons_IconBits`.
+
 ### The finisher flag (bit `0x0100` of button 1)
 
 `BuildZellDuelMenu` reads it from button 1 alone (`v8 = *SequenceButton1 & 0x100`) and turns it into
