@@ -164,11 +164,12 @@ The Cronos mod adds what the game lacks with a DLL of three 5-byte hooks:
 | `0x4B0110` | `BattleMenu_ZellDuel_Draw`                | `mov eax, offset` row flags (`0x1D7676A`) | Draws the rows in the two-line layout (below) |
 | `0x4FD81D` | `Menu_ItemMagazine_DrawPage`              | `and eax, 0F0FFh` (the input to draw) | Draws both buttons, 16 px apart, as the status menu does |
 
-**Input.** Buttons going down at most 6 menu ticks (0.1 s; the menu ticks 60 times a second at 15 and at
-30 fps) after the last ring entry join that entry when the entry's buttons are still held and the two together
+**Input.** Buttons going down at most 3 menu ticks (0.05 s; the menu ticks 60 times a second at 15 and at
+30 fps; Cronos's `FF8Battle30.dll` reads the pad twice a 30 fps frame, so 3 menu ticks are 3 pad reads, while
+vanilla's 15 fps reads it every 4 ticks) after the last ring entry join that entry when the entry's buttons are still held and the two together
 are the input a shown row waits for at that position. Every other press makes a new entry, as in vanilla, so
-moves without a double button never merge anything. Tested in game: pairs pressed 0.067 s apart are
-accepted at 15 and 30 fps; at 15 fps, pairs pressed 0.13 s apart are recorded as two inputs.
+moves without a double button never merge anything. Tested in game in Cronos at 30 fps: pairs
+pressed 1 frame apart (2 pad reads) are accepted, 2 frames apart (4 pad reads) are recorded as two inputs.
 
 **Duel window.** When at least one move of kernel.bin has a double button, the whole Duel uses this layout
 (otherwise vanilla code draws vanilla's window):
