@@ -175,8 +175,8 @@ are accepted.
 
 - The window is 39 px taller: 242 x 91 at (12, 125), its bottom where vanilla's is.
 - Each row takes two 13 px lines: the move's name at x = 17, then its inputs from x = 18 to 250.
-- The two buttons of a double input sit in one frame: a 1 px light border (RGB `96 9B B9`) around a dark fill
-  (`26 28 38`), 2 px inside, 13 px high, its corners left open. A white "+" (6 px, 2 px thick) sits between them.
+- The two buttons of a double input sit side by side, 2 px from a white "+" (6 px, 2 px thick) between them:
+  `L1+△ · ✕`.
 - Inputs are 8 px apart, with the dot icon (55) centred in the gap.
 
 A button is either a picture (the d-pad, and every button with FFNx's `ff8_use_gamepad_icons`) or its key
@@ -189,9 +189,9 @@ inputs out from what is visible of each button. It measures each one by drawing 
 A line too long for the window first narrows the gap around each "+", then the gap between inputs. The dots
 are left out when that gap is under 5 px.
 
-The frame and the "+" are plain rectangles drawn with the gouraud quad of the ATB gauges (`sub_49C030`).
-Menu sprites and rectangles are layered in drawing order, the first one drawn on top. So the icons and the
-"+" are drawn before the frame that holds them.
+The "+" is two plain rectangles drawn with the gouraud quad of the ATB gauges (`sub_49C030`). Menu sprites
+and rectangles are layered in drawing order, the first one drawn on top: a box drawn behind a pair would
+have to come after its icons.
 
 ### The finisher flag (bit `0x0100` of button 1)
 
