@@ -139,7 +139,7 @@ attacker from the drain-back half of the same ring entry.
 | Devour | `q = floor(255×(atkHP−tgtHP)/atkHP)`; success requires a nonimmune target, `atkHP ≥ tgtHP`, **`q != 0`**, and `rand255 ≤ q`; HP effect `floor(HPHeal × devourerMaxHP/16)`. [Full Devour formulas]({{site.baseurl}}/technical-reference/list/formula/#devour) |
 | Card | success when `256 − 255×curHP/maxHP ≥ rand255` (≈1/256 at full HP, never 0 below max); rare card when `rand255 < 16` |
 | Draw quantity | `((atkLvl − tgtLvl + 10)/2 − drawResist + rand(1..32) + MAG)/5 − stockAmount`, clamp 0–9 |
-| Draw-cast damage | `dmg × (rand255 + 10)/150` |
+| Draw-cast damage | `dmg × (rand255 + 10)/150` (×0.067–×1.767, average ×0.917; the Magic command has no such factor), after a draw-quantity check that fails the cast at 0. [Details]({{site.baseurl}}/technical-reference/list/formula/#draw-cast) |
 | Mug | success when `rand255 ≤ MugRate + SPD/2` |
 | Drop/Mug slots | weights **178/51/15/12** (community docs often say /1 — the last slot spans rand 244–255) |
 | Rare Item bug | with Rare Item, the 4th-slot compare compiles to `rand ≥ 261` — **impossible for a byte**, so weights become 128/114/14/**0** |

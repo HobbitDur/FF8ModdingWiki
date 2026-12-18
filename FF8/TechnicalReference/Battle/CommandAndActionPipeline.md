@@ -173,7 +173,7 @@ Status application is split into a gating layer and an execution layer.
 
 | Parameter | Path |
 |-----------|------|
-| `9` | Draw -> Cast; validates draw quantity, then casts the spell |
+| `9` | Draw -> Cast; fails if the draw quantity is 0 (`0x48D706`), then casts the spell; its damage gets an extra `× (rand255 + 10) / 150` in `Battle_applyDamage` ([Draw → Cast damage]({{ site.baseurl }}/technical-reference/list/formula/#draw-cast)) |
 | `10` | Draw -> Stock; computes quantity and loops stock increments |
 
 `updateCharaMagicInventory` (renamed from `Battle_MutateMagicStock`) adds one unit at a time to the magic stock for a slot and caps each stocked spell at 100.

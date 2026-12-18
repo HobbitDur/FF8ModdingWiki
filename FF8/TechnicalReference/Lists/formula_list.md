@@ -517,6 +517,58 @@ $$
 \text{NumberMagDraw} = \frac{\left( \frac{\text{CharaLvl} - \text{MonsterLvl} + 10}{2} - \text{MagicDrawResist} + [1..32] + \text{MagChara} \right)}{5} - \text{MagicQuantity}
 $$
 
+## Draw → Cast damage {#draw-cast}
+
+Casting a spell straight from a monster's draw list (Draw → Cast, command parameter 9) goes
+through two steps:
+
+1. **The cast can fail.** `computeCommandAction` (`0x48D706`) first computes the draw quantity
+   above (`Battle_ComputeDrawQuantity`, `0x48FD20`). If it is 0, the cast fails. The quantity's
+   value does nothing else: 1 and 9 give the same damage. Casting from your stock (the Magic
+   command) has no such check.
+2. **The damage gets an extra random factor.** `Battle_applyDamage` (Draw case, `0x4909F7`–`0x490A1C`)
+   takes the spell's normal damage, the same `Damage_DispatchByAttackType` call with the same
+   `K_MAGIC` fields as the Magic command, and multiplies it once more:
+
+$$
+\text{Damage} = \left\lfloor \frac{\text{SpellDamage} \times \left([0..255] + 10\right)}{150} \right\rfloor
+$$
+
+| Term          | Value                                                                                                                       |
+|---------------|-----------------------------------------------------------------------------------------------------------------------------|
+| `SpellDamage` | The spell's damage from its attack type's formula ([Magic classic](#classic) for a Magic Attack), with its own `[0..32] + 240` variance |
+| `[0..255]`    | One `GetRandomInt` byte (`and eax, 0FFh`)                                                                                    |
+| Factor        | **×0.067 to ×1.767**, uniform in steps of 1/150; average **×0.917**                                                          |
+
+The 9999 cap (60000 with the Break Damage Limit flag) comes after this factor. The Magic command
+has no such factor, so the same spell cast from stock does ×1 of `SpellDamage`. A Draw → Cast can
+therefore deal from about 6 % to 188 % of a stock cast's average damage at the extremes of both
+random rolls.
+
+The code, after `Damage_DispatchByAttackType` returns `SpellDamage` in `eax`:
+
+```
+0x4909F7  8B F0              mov  esi, eax              ; esi = SpellDamage
+0x4909F9  E8 22 E6 FF FF     call GetRandomInt
+0x4909FE  25 FF 00 00 00     and  eax, 0FFh
+0x490A03  83 C0 0A           add  eax, 10
+0x490A06  0F AF C6           imul eax, esi
+0x490A09  8B C8              mov  ecx, eax
+0x490A0B  B8 B5 81 4E 1B     mov  eax, 1B4E81B5h        ; signed division by 150
+0x490A10  F7 E9              imul ecx
+0x490A12  C1 FA 04           sar  edx, 4
+0x490A15  8B C2              mov  eax, edx
+0x490A17  C1 E8 1F           shr  eax, 1Fh
+0x490A1A  03 D0              add  edx, eax
+0x490A1C  8B F2              mov  esi, edx              ; damage
+```
+
+{: .note }
+>**Cronos** replaces the 5-byte `call GetRandomInt` at `0x4909F9` with `mov eax, 80h`
+>(`B8 80 00 00 00`, in `DamageFormulaUpdate.hext`). The factor is then always
+>(128 + 10) / 150 = **×0.92**, close to vanilla's average, with no random spread. Any fixed factor
+>(K + 10) / 150 can be set this way, with K from 0 to 255.
+
 # Limit Break {#limit-break}
 
 A character can use a Limit Break when their **crisis level** is 1 to 4. The crisis level is
@@ -718,6 +770,9 @@ Reverse-engineering addresses for the functions referenced above, for readers wh
 | `BattleMenu_CommandWindow_Update`                  | 0x4bb9e0  |
 | `Battle_RollRenzokukenFinisherFromCrisisLevel`     | 0x494190  |
 | Renzokuken finisher roll in `computeCommandAction` | 0x48de1f  |
+| `Battle_ComputeDrawQuantity`                       | 0x48fd20  |
+| Draw → Cast quantity check in `computeCommandAction` | 0x48d706 |
+| Draw → Cast damage factor in `Battle_applyDamage`  | 0x4909f7  |
 | `LINKED_CRISIS_LEVEL` (global)                     | 0x1cff838 |
 | `Stat_ComputeLevelFromExp`                         | 0x4961d0  |
 | `getGFhpForLvl`                                    | 0x496120  |
