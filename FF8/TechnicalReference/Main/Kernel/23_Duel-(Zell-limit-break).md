@@ -247,25 +247,30 @@ The Duel records the buttons pressed, turns each into its pad button, then into 
 that pad button. The icons go the other way: a Duel button is drawn as the game button whose pad button is
 the one it is done with.
 
-**The Duel buttons page.** Zell's limit page in the status menu keeps vanilla's layout (Duel-Auto, then the
-moves), its icons drawn as above. In vanilla, Cross turns the status pages (1 to 4) and does nothing on the limit
-page; with the DLL, Cross there (on any row) shows the Duel buttons page in its place, over the same area (336 x
-160): its title, "MOVE > YOU PRESS" over both columns, the 12 Duel buttons (Triangle, Circle, Cross, Square, L1,
-R1 | L2, R2, Up, Down, Left, Right), each `button > pad button`, the four directions named after their icon on
-both sides (they look alike), and Default. Cross on one: "Press a button" in yellow on its row, the help line
-"Press the new pad button for Circle"; the pad button pressed is taken, and the Duel button that had it gets the
-old one. The two rows' arrows turn yellow for 1.5 s and the help line says "Circle and Square swapped". Default
-puts every button back on its own. Triangle goes back to the limit page.
+**The Duel buttons row.** Zell's limit page in the status menu gets a second option row under Duel-Auto, as
+Squall's page has its Indicator row: "Duel buttons  Edit". The moves are drawn 17 px lower and 12 px apart, so
+the page ends 7 px lower. Cross on Edit works as the game's own submenus: the row's hand stays there, blinking
+(`0x4BD730`, the hand the main menu leaves on a command while its submenu is open), and a second hand picks a
+line of the Duel buttons list, shown in the moves' box: "MOVE > YOU PRESS" over both columns, the 12 Duel
+buttons (Triangle, Circle, Cross, Square, L1, R1 | L2, R2, Up, Down, Left, Right), each `button > pad button`,
+the four directions named after their icon on both sides (they look alike), and Default. Cross on one: "Press a
+button" in yellow on its line, the help line "Press the new pad button for Circle"; the pad button pressed is
+taken, and the Duel button that had it gets the old one. The two lines' arrows turn yellow for 1.5 s and the help
+line says "Circle and Square swapped". Default puts every button back on its own. Triangle goes back to the Edit
+row, the moves shown again.
 
-In this menu every text and sprite is drawn over every window box, whatever the order: the Duel buttons page
-draws nothing of the limit page (no text, no box), only its own.
+In this menu every text and sprite is drawn over every window box, whatever the order: the list is drawn in the
+moves' box only, with the moves and SPECIAL left out while it is shown.
 
 | Hook | Function | What the DLL does there |
 |------|----------|-------------------------|
 | `0x4AF905` | `BattleMenu_ZellDuel_Update` | The recorded word (`read_pad_pressed_raw` low byte, the d-pad, `& 0xF0FF`), translated |
 | `0x4B0386` | `BuildZellDuelMenu` (its end) | The 15 row icons (`0x1D76770`), translated |
-| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: vanilla's page with the pad buttons' icons, or the Duel buttons page |
-| `0x4CE116` | `sub_4CE080` (the page's input, Triangle first) | Cross on Zell's limit page opens the Duel buttons page; while it is shown, it takes the input |
+| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower and 12 px apart, or the Duel buttons list in their place |
+| `0x4CE116` | `sub_4CE080` (the page's input, Triangle first) | Cross on Edit opens the list; while it is shown, it takes the input and keeps the Edit row's hand, blinking |
+| `0x4CE3BB` | `sub_4CE080` | Zell's rows 0 and 1 are option rows; Left and Right only change row 0 (bit `0x2`) |
+| `0x4CE536` | `sub_4CE080` | A move's help is the move of row - 2 (was - 1) |
+| `0x4CE989`, `0x4CE995`, `0x4CE9AD`, `0x4CE9C5` | `StatusMenu_InitLimitHelpList` | Zell: 2 option rows 17 px apart, the moves from y 99, 12 px apart, the second row's help |
 
 `DuelDoubleButton.dll` reads its held buttons and draws its window and the Combat King pages through
 `DuelPadButtons_PadBits` and `DuelPadButtons_IconBits`.
