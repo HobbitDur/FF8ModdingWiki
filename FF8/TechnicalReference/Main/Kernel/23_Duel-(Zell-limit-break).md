@@ -248,17 +248,24 @@ that pad button. The icons go the other way: a Duel button is drawn as the game 
 the one it is done with.
 
 **The menu.** Zell's limit page in the status menu gets a second option row under Duel-Auto, as Squall's page
-has its Indicator row: "Duel buttons DEFAULT CUSTOM". The moves are drawn 17 px lower and 12 px apart, so the
-page ends 7 px lower. Cross on the row shows the Duel buttons menu in place of the moves: the 12 Duel buttons
-in two columns, each with the pad button it is done with, and Default. Cross on one, then the pad button
-wanted: the two Duel buttons that had them swap. Default puts every button back on its own. Triangle closes
-the menu.
+has its Indicator row: "Duel buttons  Change", with "(custom)" in grey after Change once a button was moved
+(an entry, not a Left/Right choice). The moves are drawn 17 px lower and 12 px apart, so the page ends 7 px
+lower. Cross on the row opens the Duel buttons window over the page (28, 60, 332 x 160): its title, "MOVE >
+YOU PRESS" over both columns, the 12 Duel buttons (Triangle, Circle, Cross, Square, L1, R1 | L2, R2, Up, Down,
+Left, Right), each `button > pad button`, the four directions named after their icon on both sides (they look
+alike), and Default. Cross on one: "Press a button" in yellow on its row, the help line "Press the new pad
+button for Circle"; the pad button pressed is taken, and the Duel button that had it gets the old one. The two
+rows' arrows turn yellow for 1.5 s and the help line says "Circle and Square swapped". Default puts every button
+back on its own. Triangle closes the window.
+
+In this menu every text and sprite is drawn over every window box, whatever the order: while the window is open
+the page's own texts (the moves, SPECIAL, the option rows) are left out, only their boxes stay under it.
 
 | Hook | Function | What the DLL does there |
 |------|----------|-------------------------|
 | `0x4AF905` | `BattleMenu_ZellDuel_Update` | The recorded word (`read_pad_pressed_raw` low byte, the d-pad, `& 0xF0FF`), translated |
 | `0x4B0386` | `BuildZellDuelMenu` (its end) | The 15 row icons (`0x1D76770`), translated |
-| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower and 12 px apart, or the menu |
+| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower and 12 px apart, or the Duel buttons window |
 | `0x4CE116` | `sub_4CE080` (the page's input, Triangle first) | Cross on the second row opens the menu; while it is open, the menu takes the input |
 | `0x4CE3BB` | `sub_4CE080` | Zell's rows 0 and 1 are option rows; Left and Right only change row 0 (bit `0x2`) |
 | `0x4CE536` | `sub_4CE080` | A move's help is the move of row - 2 (was - 1) |
