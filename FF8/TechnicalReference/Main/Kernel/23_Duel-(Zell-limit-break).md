@@ -252,8 +252,12 @@ Squall's page has its Indicator row: "Duel buttons  Edit". The moves are drawn 1
 the page ends 7 px lower. Cross on Edit works as the game's own submenus: the row's hand stays there, blinking
 (`0x4BD730`, the hand the main menu leaves on a command while its submenu is open), and a second hand picks a
 line of the Duel buttons list, shown in the moves' box: "MOVE > YOU PRESS" over both columns, the 12 Duel
-buttons (Triangle, Circle, Cross, Square, L1, R1 | L2, R2, Up, Down, Left, Right), each `button > pad button`,
-the four directions named after their icon on both sides (they look alike), and Default. Cross on one: "Press a
+buttons (Triangle, Circle, Cross, Square, L1, R1 | L2, R2, Up, Down, Left, Right), each `button > pad button`
+with each icon centred under its header and the arrow halfway between them, and Default. The help line names no
+button ("Select a Duel button to change it"): the menus confirm with the Config controls' button, which is not
+always the pad's Cross. On the page and in the list, the face button icons (Triangle, Circle, Cross, Square) are
+drawn 1 px lower and the shoulder ones (L1, R1, L2, R2) 2 px lower, level with the d-pad's: their sprites sit
+higher, and vanilla draws all of them on the same line. Cross on one: "Press a
 button" in yellow on its line, the help line "Press the new pad button for Circle"; the pad button pressed is
 taken, and the Duel button that had it gets the old one. The two lines' arrows turn yellow for 1.5 s and the help
 line says "Circle and Square swapped". Default puts every button back on its own. Triangle goes back to the Edit
