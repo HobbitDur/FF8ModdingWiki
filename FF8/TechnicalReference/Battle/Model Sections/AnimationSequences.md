@@ -121,8 +121,9 @@ and their own variables.
 | `E5`        | Write a variable                                      | [Variables](#variables)                                |
 | `E6` - `F3` | Jump                                                  | [Jumps](#jumps)                                        |
 
-The others (`87` - `8F`, `B3`) do nothing and have no parameter. The original game never uses `81`, `B7`, `BC`, `E4`, nor the
-jumps `EC` to `F3`.
+The others (`87` - `8F`, `B3`) do nothing and have no parameter. The original game never uses `81`, `A4`, `B7`, `BC`, nor
+`CE`, `D2`, `D6`, `D7`, `DB`, `DE`, `DF`, `E0`, `E2`, `E3`, `E4`, nor the jumps `EC` to `F3`. For the others, see
+[an example of each opcode](#an-example-of-each-opcode).
 
 ## Animations
 
@@ -173,7 +174,15 @@ A model part is an object of the [model geometry](../model-geometry/). Parts are
 
 ![Opcode 86: no more yellow triangle above Squall and no hand on his target]({{site.baseurl}}/assets/animseq/op_86.jpg)
 
+![The lights under the UFO dim and come back in 9 frames]({{site.baseurl}}/assets/animseq/op_80.jpg)
+
+The UFO runs `80 01` `80 02` on each frame, in its background sequence: the lights under it dim and come back.
+
 ![Opcode BD: sprite 0, eyes open, and sprite 1, eyes closed]({{site.baseurl}}/assets/animseq/op_bd.jpg)
+
+![9F 14 28 3C 50 FF on Raijin: eyes open from frame 40, closed from frame 60, open from frame 80]({{site.baseurl}}/assets/animseq/op_9f.jpg)
+
+`9F 14 28 3C 50 FF`: the eyes close at frames 20 and 60, and open at frames 40 and 80.
 
 ### Fading the model (A8)
 
@@ -219,6 +228,11 @@ A model has two positions that add up: the **position of the entity** on the sta
 The target's shadow is hidden while it is carried. When the time is over, the target is back at its own place.
 
 ![Opcode 9E with 0A and 1E: Raijin reaches Quistis in 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_9e.jpg)
+
+![Tonberry walks toward Squall with E5 0x2C, 12 units on each frame]({{site.baseurl}}/assets/animseq/var_2c.jpg)
+
+`C3 2C C5 0C E5 2C`, once per frame: Tonberry's slow walk. Only the Tonberries use this variable. A monster comes closer when it grows, as the
+party stands on the positive side of Z.
 
 ![Opcode AD: Quistis held by Raijin for 45 frames, then back to her place]({{site.baseurl}}/assets/animseq/op_ad.jpg)
 
@@ -282,6 +296,10 @@ First byte: the effect. Second byte: flags that say where it appears and which b
 
 ![Opcode 84 with 0A and 1E: the stage is back after 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_84.jpg)
 
+![Opcode 96: the whole picture jumps up, then down two frames later; the red line stays in place]({{site.baseurl}}/assets/animseq/op_96.jpg)
+
+The red line does not move: the picture jumps above and below it. With `96 00 C8 1E` the jumps grow from nothing to strength 200 in 30 frames.
+
 ![Opcodes 99 and B1: a puff of dust under each of Raijin's feet]({{site.baseurl}}/assets/animseq/op_99.jpg)
 
 ## Sounds and texts
@@ -314,6 +332,10 @@ X2 is made of flags. The sound comes from the side of the screen where its sourc
 | `9D`          | Mark this entity as dead and not targetable in the battle data                                                                                                                                                                                                                         |
 | `82`          | Set combat flag 0x40. Nothing was found that reads it                                                                                                                                                                                                                                  |
 | `BC XX`       | Nothing                                                                                                                                                                                                                                                                                |
+
+![Opcode AB with 01: the trigger bar of Renzokuken, empty, with a window coming, then hit in time]({{site.baseurl}}/assets/animseq/op_ab.jpg)
+
+Renzokuken uses `AB 01`, from its own files. The normal attacks of Squall and Seifer use `AB 00`: the same windows, without the bar.
 
 ## Calculations
 
@@ -371,7 +393,7 @@ Read them with `C3` (and `C7`, `CB`... the last column of the table above), writ
 | 0x11        | The same less the radius of both models: how far to run to touch it                                                                        |                                                                                                |
 | 0x12        | Last sine calculated                                                                                                                       | Calculates the sine of the value (4096 = a full turn; result 4096 = 1.0)                       |
 | 0x13        | Last cosine calculated                                                                                                                     | Calculates the cosine                                                                          |
-| 0x14 - 0x16 | Offset of the weapon on X, Y, Z. 0 without weapon                                                                                          | same                                                                                           |
+| 0x14 - 0x16 | Offset of the weapon on X, Y, Z. See [below](#moving-the-weapon-0x14-to-0x16). 0 without weapon                                                                                          | same                                                                                           |
 | 0x17        | Direction the entity faces, 0 to 4095                                                                                                      | same, see [below](#turning-0x17)                                                               |
 | 0x18        | Slot of the target                                                                                                                         |                                                                                                |
 | 0x19        | 2 if the hit on the current target is critical, else 0                                                                                     |                                                                                                |
@@ -426,6 +448,13 @@ The three offsets follow the direction the entity faces, not the stage.
 This is how an attacker runs or jumps to its target: `92` turns it to face the target, the sequence reads the distance (0x11), then
 writes a growing part of it, negated, to 0x0F on each frame. See the [example](#example-the-attack-of-the-bite-bug).
 
+### Moving the weapon (0x14 to 0x16)
+
+![Squall's gunblade moved to each side with 0x14, up and down with 0x15]({{site.baseurl}}/assets/animseq/var_14_16.jpg)
+
+The weapon leaves the hand and keeps following it at that distance: add to the value read rather than replace it. The original
+sequences never do it. Not in the picture: 0x16, forward and backward.
+
 ### Turning (0x17)
 
 4096 is a full turn. Neutral is **0 for the party and 2048 for monsters**.
@@ -460,6 +489,8 @@ Each model has a bone for the hit effects and one for the selection cursor, from
 for a monster that opens or lies down. Add 0x80 to the bone number for its tip instead of its joint.
 
 ![The same effect after 0x1D was set to the chest, a leg, the staff by the hand and the staff toward its tip]({{site.baseurl}}/assets/animseq/var_1d.jpg)
+
+![The selection hand on Raijin after 0x1E was set to the staff, then to a foot]({{site.baseurl}}/assets/animseq/var_1e.jpg)
 
 ## Multi-part monsters (opcode 90)
 
@@ -497,9 +528,114 @@ Linked monsters of the vanilla encounters (scene.out), found from the opcode `90
 FF8UltimateEditor's Ifrit 3D view and Xu's Scan preview draw a monster's linked parts when
 scene.out is open.
 
+## An example of each opcode
+
+All of them come from the original files. The number after the name is the sequence.
+
+| Bytes                                         | From                   | What it does there                                                                                       |
+|-----------------------------------------------|------------------------|----------------------------------------------------------------------------------------------------------|
+| `06`                                          | GIM52A, 11             | Play animation 06 and wait for its end                                                                   |
+| `80 02`                                       | PuPu, 4                | In a loop, once per frame: dynamic texture 2 moves during 22 frames                                      |
+| `82`                                          | Abadon (c0m103), 8     | In its entrance                                                                                          |
+| `83 64`                                       | c0m122, 18             | Final fight: command 0x64 of its stage                                                                   |
+| `84 0A`                                       | Squall, 25             | The stage comes back from black in 10 frames                                                             |
+| `85` `22` `A7 01`                             | Griever (c0m124), 26   | Cursor shown again, play animation 22, then go to sequence 1                                             |
+| `90 04`                                       | Seifer (c0m085), 8     | In his entrance: tied to slot 4, his gunblade                                                            |
+| `91 02 1E`                                    | Ifrit, 13              | Print his text 2 for 30 frames (2 s)                                                                     |
+| `92 FF`                                       | Lefty, 17              | Started by Vysage: Lefty becomes the attacker                                                            |
+| `93 37 11` `93 38 11`                         | Vysage, 14             | Start sequence 17 on Lefty (com_id 0x37) and on Righty (0x38)                                            |
+| `94` `A8 01`                                  | NORG Pod, 8            | Entrance: no shadow, then appear                                                                         |
+| `95` `A2`                                     | Squall, 22             | After covering an ally: back to his place, end                                                           |
+| `96 64 00 05`                                 | Ifrit, 12              | Shake the camera from strength 100 to 0 in 5 frames                                                      |
+| `97 02 01`                                    | GIM52A, 14             | His sound 2 from the target's side, or the miss sound                                                    |
+| `98 11 01`                                    | Thrustaevis, 12        | General sound 17 from the target's side, or the miss sound                                               |
+| `99 15 21 FF`                                 | Base Leader, 12        | One step of bone 21, 33 frames later: dust and sound                                                     |
+| `9A 0C`                                       | PuPu, 8                | From its entrance on, sequence 12 runs behind every other one: it moves its textures                     |
+| `9B 03 00`                                    | Right Orb, 14          | Dynamic texture 3 shows the sprite whose number is in variable 0; the loop adds 1 to it on each frame    |
+| `9C`                                          | Cactuar, 8             | First byte of its entrance: always seen in profile                                                       |
+| `9D` `A3`                                     | PuPu, 3                | In its death: marked as dead, and this sequence becomes the base one                                     |
+| `9E 04 18`                                    | Granaldo, 13           | Go to slot 4, a Raldo, in 24 frames                                                                      |
+| `9F 14 1B FF`                                 | Squall, 11             | He casts a spell with his eyes closed from frame 20 to frame 27                                          |
+| `A0 10` `B9 13`                               | Abyss Worm, 14         | Play animation 10, and go on 19 frames later while it plays                                              |
+| `A3` `00` `E6 FF`                             | GIM52A, 1              | A whole idle: this is the base sequence, play animation 00 for ever                                      |
+| `A5 04`                                       | GIM52A, 11             | Start the magic effect of a monster                                                                      |
+| `A6 07` `00 00 E0 FC` `F4 01 00 FD`           | Mesmerize, 12          | Throw part 7 away: speed 0, -800, 500, rotation -768 per frame                                           |
+| `A7 02`                                       | Mesmerize, 12          | Go to sequence 2, its weakened idle                                                                      |
+| `A8 06` `A9` `E6 FF`                          | GIM52A, 3              | End of a death: disappear and leave the battle, holding the last pose for ever                           |
+| `AA`                                          | GIM52A, 14             | Apply the damage, right after the hit effect                                                             |
+| `AB 00` `1C 1D 21 22` `A0 23` `1E 1F 20` `A1` | Seifer (party), 25     | Two trigger windows: animations 1C, 1D, 21, 22, then 23, 1E, 1F, 20                                      |
+| `AC 00`                                       | Squall, 8              | In his entrance when the party strikes first (variable 0x22 = 1): original model, then the next sequence |
+| `AD 2B 00 00 1A`                              | Death Claw, 15         | The target sticks to bone 43 for 26 frames                                                               |
+| `AE 14 13 00 08 25`                           | Wendigo, 14            | The target is held between bones 20 and 19, at half their length, for 37 frames                          |
+| `AF 04`                                       | X-ATM092, 14           | The target plays its own sequence 4 (hit)                                                                |
+| `B0 03 28 1B`                                 | Mesmerize, 13          | Effect 3 on the ground under its bone 27                                                                 |
+| `B1 16 1F 23 FF`                              | Base Leader, 12        | Two steps of bone 22 with the other sound: after 31 frames, then 35 frames later                         |
+| `B4 18 00` `B2`                               | Abyss Worm, 14         | In a loop, once per target (variable 0x29): effect 18 and damage, then the next target                   |
+| `B4 19 00`                                    | GIM52A, 14             | Effect 19 on the hit bone of the target                                                                  |
+| `B5 00 06 02`                                 | GIM52A, 8              | In its entrance: sound 0 of the entity, centred. Half of the monsters do it                              |
+| `B6 04 00`                                    | Mesmerize, 12          | Its sound 4, from its own side                                                                           |
+| `B8 0D 02 08`                                 | GIM52A, 3              | In its death: general sound 13, from the side of the monster                                             |
+| `BA`                                          | Blobra, 8              | In a loop: skip a random number of frames, see [below](#pieces-found-everywhere)                         |
+| `BB`                                          | Nearly all attacks     | Name of the attack at the top of the screen                                                              |
+| `BE 00` `BD 00 00`                            | Ultimecia (c0m121), 13 | Stop blinking, eyes open while she attacks                                                               |
+| `BF 04`                                       | Bite Bug               | See its [attack](#example-the-attack-of-the-bite-bug)                                                    |
+
+### And of the variables
+
+| Bytes                                    | From                     | What it does there                                              |
+|------------------------------------------|--------------------------|-----------------------------------------------------------------|
+| `C3 07 C9 01 E5 07`                      | PuPu, 12                 | Variable 7 counts down, from one frame to the next              |
+| `C3 08 D9 08 E5 08`                      | Bite Bug                 | Raise flag 0x08: wait for the end of the animation              |
+| `C3 0C E1 1E E5 7F`                      | Blobra, 8                | 0x7F = random number from 0 to 29                               |
+| `C3 0E C5 32 E5 0E`                      | Sorceress (c0m115), 13   | On each frame, 50 lower: she comes down                         |
+| `C3 11 C9 64 E5 FF`                      | GIM52A, 14               | Temporary variable FF = distance to touch the target, less 100  |
+| `E5 12` `C0 88 13 CF 12`                 | Buel, 8                  | Sine of the value, then 5000 times this sine: an arc in the air |
+| `C3 1C E5 17`                            | Abyss Worm, 14           | Turn to the neutral direction                                   |
+| `C3 19 E5 7F C1 00 CB 7F EA 07`          | Tonberry, 13             | Critical hit: jump over the normal hit effect to a stronger one |
+| `C1 0A E5 1D`                            | Snow Lion, 8             | Hit effects on bone 10                                          |
+| `C1 01 E5 1E`                            | Blobra, 8                | Selection cursor on bone 1                                      |
+| `C1 FE E5 20`                            | Fastitocalon, 8          | Hide part 1                                                     |
+| `C3 22 E5 7F C1 01 CB 7F EA 06`          | Squall, 8                | Skip his entrance if the party strikes first: `AC 00` follows   |
+| `C3 23 E5 7F C1 00 CB 7F EA 17`          | Bomb, 14                 | Is a camera shot being played?                                  |
+| `C3 24 E5 03`                            | Bomb, 14                 | Keep its size in variable 3, before growing                     |
+| `E5 25` `C3 25 E5 27`                    | Blood Soul, 3            | In its death: thinner on each frame, X and Z together           |
+| `C3 2A CD 03 E5 2A`                      | Fastitocalon (c0m021), 8 | Radius x 3                                                      |
+| `C1 01 E5 2B`                            | Fastitocalon, 15         | Other camera category once it is out of the ground              |
+| `C3 2C C5 0C E5 2C`                      | Tonberry, 12             | 12 closer on each frame, 41 times: its slow walk                |
+| `C0 00 02 E5 2D` ... `C0 00 10 E5 2D`    | Jumbo Cactuar, 14        | The target is flattened to 1/8 of its height, then normal again |
+| `C3 2E E5 7F C1 00 CB 7F EA 06`          | Vysage, 14               | Wait until nobody else is busy                                  |
+| `C1 01 E5 2F`                            | Sorceress (c0m117), 15   | A signal for the stage                                          |
+| `E5 32`                                  | Gesper, 14               | Lean the target it has sucked in                                |
+| `C3 33 E5 7F C0 F1 03 CB 7F EA 06 A7 2A` | Gunblade (c0m082), 8     | In encounter 1009, go to sequence 42                            |
+| `E5 34`                                  | Gesper, 14               | Lift the target, then put it down                               |
+| `C3 37 E5 7F C1 00 CB 7F EA 22`          | Jelleye, 8               | Skip its entrance if it is invisible                            |
+
+The original game never uses 0x05, 0x06, 0x13 to 0x16, 0x1A, 0x1B, 0x28, 0x30, 0x31, 0x36, nor 0x78 to 0x7D.
+
+### Pieces found everywhere
+
+**Do something N times, once per frame.** 0x7F counts down; the last byte jumps back to the start of the loop.
+
+`C1 0F E5 7F` `...` `A1` `C3 7F C5 FF E5 7F` `E7 XX`
+
+**Compare a variable with a number.** The value becomes N - variable: `EA` jumps when they are different, `E9` when they are equal.
+
+`C3 VV E5 7F` `C1 NN CB 7F` `EA XX`
+
+**Start the idle at a random frame**, here 0 to 29, so that two identical monsters do not move together. About half of the monsters do it,
+in their idle (sequence 1) or at the end of their entrance (8).
+
+`C3 0C E1 1E E5 7F` `BA` `C3 7F C5 FF E5 7F` `E7 F9`
+
+**Wait for the magic effect** (flag 0x10), then clear the flag. The next opcode, `C3 08 D9 20 E5 08`, lets the effect go on.
+
+`C3 08 D5 10 E5 7F` `C1 00 CB 7F` `E9 0C` `C3 08 DD 10 E5 08` `E6 07` `E6 02` `A1` `E6 E7`
+
 ## Example: the attack of the Bite Bug
 
 Its normal attack: it flies to the target, bites three times and flies back.
+
+![The Bite Bug flies to Squall, bites him, the damage shows, and it flies back]({{site.baseurl}}/assets/animseq/ex_bite_bug.jpg)
 
 **Fly to the target**
 
