@@ -12,335 +12,460 @@ author: HobbitDur
 
 ## Animation sequences
 
-### Header
+An animation only moves the bones of a model. A **sequence** is the small script around it: it chooses which animation to
+play and when, moves the model toward its target, plays the sounds, spawns the hit effects and applies the damage.
+Every entity in battle is always running one: standing still is a sequence too.
 
-| Offset | Length                 | Description         |
-|--------|-------------------------|----------------------|
-| 0      | 2 bytes                | Number of sequences |
-| 2      | nbSequences \* 2 bytes | Sequences Positions |
+A sequence is a list of **opcodes** (one byte each), most of them followed by parameters. This is the idle sequence of
+nearly every monster:
 
-Contain sequence of animation. They define specific movement/action when using an ability/or just being.
-Some old info can be found here: [Qhimm message](https://forums.qhimm.com/index.php?topic=19362.0)
+| Bytes   | Meaning                                                     |
+|---------|-------------------------------------------------------------|
+| `A3`    | This sequence is the one to come back to                    |
+| `00`    | Play animation 0 and wait for its end                       |
+| `E6 FF` | Jump 1 byte back, to the `00`: the animation plays for ever |
 
-Now how it works. The sequence animation is composed of opcode, followed by parameters (often 1, sometimes 2 or 0). Each op code define an action to do.
+### File layout
 
-### Execution model
+| Offset | Length                 | Description                                                                              |
+|--------|------------------------|------------------------------------------------------------------------------------------|
+| 0      | 2 bytes                | Number of sequences                                                                      |
+| 2      | nbSequences \* 2 bytes | Position of each sequence, from the start of the section. 0 = the model does not have it |
+| ...    |                        | The bytes of the sequences                                                               |
 
-The sequences are executed by a small byte-code VM (`computeAnimationSequence` in FF8_EN.exe). The VM itself only implements the arithmetic
-opcodes (`C0`-`E5`) and the conditional jumps (`E6`-`F3`); everything below `0xC0` is delegated to a callback. The same VM is reused with different callbacks
-for:
+Sequence ids start at **1**: the position of sequence N is the N-th one. All `int16` values are little-endian.
 
-- **Entity sequences** (this section): callbacks `AnimSeq_DispatchActionOpcode` (opcodes &lt; 0xC0), `AnimSeq_ReadSpecialVar_C3` (C3-family special reads) and
-  `AnimSeq_WriteSpecialVar_E5` (E5 special writes).
-- **Camera sequences** ([camera sequence](../camera-sequence/)): same VM with camera-specific callbacks (see that section).
+A character's sequences are in its weapon file, see [character and weapon files](../../character-weapon-files/).
 
-The per-frame driver (`AnimSeq_UpdateEntityPerFrame`) runs every battle frame:
+## How a sequence runs
 
-1. If a *background sequence id* was set (opcode `9A`), that sequence is executed first, every frame.
-2. The main sequence resumes at the byte offset saved from the previous frame (`currentSequenceCurrentByte`).
-3. The interpreter runs until an opcode *pauses* it: queuing an animation (opcode &lt; 0x80), `A1` (yield), `A9` (terminate), `AC`, or `B9` (frame wait). The
-   current byte offset is then saved and execution resumes there the next frame.
+Battles run at 15 frames per second. On each frame, for each entity, the game:
 
-All `int16` parameters are **little-endian**.
+1. runs the [background sequence](#sequence-flow) from its first byte, if `9A` set one;
+2. moves the current animation on by one frame;
+3. goes on with the main sequence from where it stopped, until an opcode **pauses** it.
 
-**Sequences played at battle start:** `initAnimationSequenceAtStartBattle` (run once per entity) queues **sequence 8** as the first sequence (the battle-entrance / scene-in animation). It also sets the idle fallback `basedAnimSeq` to **1** — or to the sequence queued by the entity's initial statuses (e.g. starting dead/asleep), or to an override byte passed by the spawner for scripted mid-battle spawns.
+What pauses a sequence:
 
-**Base sequence ID (`basedAnimSeq`):** the sequence the entity returns to when nothing else is queued — its "idle". Defaults to 1 at battle start. It can be changed by opcode `A3` (adopts the current sequence as the new base) or via `E5 0x0B`, and read via `C3 0x0B`. When a sequence ends (`A2`) with nothing queued, **monsters** return to `basedAnimSeq`, while **characters** (com_id &lt; 0x10) instead pick a sequence from their [animation status]({{site.baseurl}}/technical-reference/list/battle-animation-state/#default-sequence-ids) (dead → 3, sleeping/weakened → 2, running → 16, preparing attack → 19, defending → 29, else 1).
+| Opcode      | The next opcode runs       |
+|-------------|----------------------------|
+| `00` - `7F` | when the animation is over |
+| `A1`, `A9`  | on the next frame          |
+| `B9 XX`     | XX frames later            |
 
-The action's requested `animationSequenceId`, the executing `currentAnimSeqId`, and the
-saved `basedAnimSeq` are distinct. Starting an action changes the current sequence without
-necessarily changing the base. This distinction matters for the
-[monster opening-camera condition](../../battle-cameras/#the-hardcoded-monster-choice-camera-0-or-1):
-it compares the saved base with 1 and the action's requested sequence with 11. Camera
-keyframes are stored separately in monster section 6.
+Everything between two pauses happens on the same frame.
 
-### Opcode between C0 and E3: set a "current_value"
+**At the start of the battle** every entity plays **sequence 8**, its entrance.
 
-Those opcode are meant to store and modify a local values (that is then used by later opcodes).  
-To analyze it, it is done on two part. First defining how to use the param, then knowing how to modify the local variable (store in what is called the _stack_)
+**Base sequence.** Each entity has a sequence to come back to when nothing else is queued, its idle: 1 at the start of
+the battle. `A3` or `E5 0x0B` changes it. When a sequence ends (`A2`) with nothing queued, a monster goes back to its base
+sequence, and a character plays the one that fits its
+[status]({{site.baseurl}}/technical-reference/list/battle-animation-state/#default-sequence-ids): dead, weakened, defending...
 
-#### How to interpret the params
+The base sequence, the one being played and the one asked by the action are three different values. The
+[monster opening camera](../../battle-cameras/#the-hardcoded-monster-choice-camera-0-or-1) compares the first and the last.
 
-Do OpCode & 3:
+[Camera sequences](../camera-sequence/) use the same interpreter and the same calculations, with their own opcodes below C0
+and their own variables.
 
-- case 0: 2 param int16 value (C0, C4, D0,...)
-- case 1: 1 param sign value (C1, C5, C9, D1, D5, D9, DD,...)
-- case 2: 1 param unsigned value (C2, C6, D2, DA,...)
-- case 3: 1 param, two cases: (C3, C7, CB, CF, D3...)
-    - Param < 0x80: special handle to set param value (cf dedicated chapter).
-    - Param >= 0x80: Read from stack value stored at param (from E5 opcode)
+## All the opcodes
 
-#### How to modify the local var
+| Opcodes     | What for                                              | Details                                                |
+|-------------|-------------------------------------------------------|--------------------------------------------------------|
+| `00` - `7F` | Play an animation and wait                            | [Animations](#animations)                              |
+| `80`        | Step a dynamic texture                                | [Look of the model](#look-of-the-model)                |
+| `81`        | Fade out a model part                                 | [Look of the model](#look-of-the-model)                |
+| `82`        | Set an unread flag                                    | [Other opcodes](#other-opcodes)                        |
+| `83` `84`   | Battle stage command, stage from black                | [Stage, camera and effects](#stage-camera-and-effects) |
+| `85` `86`   | Show, hide the selection cursor                       | [Look of the model](#look-of-the-model)                |
+| `90`        | Link the parts of a multi-part monster                | [Multi-part monsters](#multi-part-monsters-opcode-90)  |
+| `91`        | Print a monster text                                  | [Sounds and texts](#sounds-and-texts)                  |
+| `92` `93`   | Choose the target, start a sequence on another entity | [Hits and targets](#hits-and-targets)                  |
+| `94`        | Toggle the shadow                                     | [Look of the model](#look-of-the-model)                |
+| `95`        | Back to the original position                         | [Moving](#moving)                                      |
+| `96`        | Camera shake                                          | [Stage, camera and effects](#stage-camera-and-effects) |
+| `97` `98`   | Sounds with a miss check                              | [Sounds and texts](#sounds-and-texts)                  |
+| `99`        | Footsteps                                             | [Stage, camera and effects](#stage-camera-and-effects) |
+| `9A`        | Background sequence                                   | [Sequence flow](#sequence-flow)                        |
+| `9B` `9C`   | Texture sprite from a variable, stay in profile       | [Look of the model](#look-of-the-model)                |
+| `9D`        | Mark as dead                                          | [Other opcodes](#other-opcodes)                        |
+| `9E`        | Move to an entity                                     | [Moving](#moving)                                      |
+| `9F`        | Blink timeline                                        | [Look of the model](#look-of-the-model)                |
+| `A0`        | Play an animation without waiting                     | [Animations](#animations)                              |
+| `A1` - `A3` | Yield, end, base sequence                             | [Sequence flow](#sequence-flow)                        |
+| `A4`        | Mark the animation as finished                        | [Animations](#animations)                              |
+| `A5`        | Magic, GF or limit effect                             | [Stage, camera and effects](#stage-camera-and-effects) |
+| `A6`        | Throw a model part away                               | [Look of the model](#look-of-the-model)                |
+| `A7`        | Go to another sequence                                | [Sequence flow](#sequence-flow)                        |
+| `A8`        | Fade the whole model                                  | [Look of the model](#look-of-the-model)                |
+| `A9`        | Yield and keep the pose                               | [Sequence flow](#sequence-flow)                        |
+| `AA`        | Apply the result to every target                      | [Hits and targets](#hits-and-targets)                  |
+| `AB`        | Renzokuken trigger windows                            | [Other opcodes](#other-opcodes)                        |
+| `AC`        | Restore the base model                                | [Sequence flow](#sequence-flow)                        |
+| `AD` `AE`   | Carry the target                                      | [Moving](#moving)                                      |
+| `AF`        | Start a sequence on the target                        | [Hits and targets](#hits-and-targets)                  |
+| `B0`        | Hit effect on self                                    | [Hits and targets](#hits-and-targets)                  |
+| `B1`        | Footsteps, other sound                                | [Stage, camera and effects](#stage-camera-and-effects) |
+| `B2`        | Apply the result, next target                         | [Hits and targets](#hits-and-targets)                  |
+| `B4`        | Hit effect on the target                              | [Hits and targets](#hits-and-targets)                  |
+| `B5` `B6`   | Sound of the entity                                   | [Sounds and texts](#sounds-and-texts)                  |
+| `B7`        | Apply the result to the current target                | [Hits and targets](#hits-and-targets)                  |
+| `B8`        | General sound                                         | [Sounds and texts](#sounds-and-texts)                  |
+| `B9`        | Wait                                                  | [Sequence flow](#sequence-flow)                        |
+| `BA`        | One more animation frame                              | [Animations](#animations)                              |
+| `BB`        | Print the name of the attack                          | [Sounds and texts](#sounds-and-texts)                  |
+| `BC`        | Nothing                                               | [Other opcodes](#other-opcodes)                        |
+| `BD` `BE`   | Texture sprite, eyes and blink                        | [Look of the model](#look-of-the-model)                |
+| `BF`        | Make the target flinch                                | [Hits and targets](#hits-and-targets)                  |
+| `C0` - `E3` | Calculate                                             | [Calculations](#calculations)                          |
+| `E5`        | Write a variable                                      | [Variables](#variables)                                |
+| `E6` - `F3` | Jump                                                  | [Jumps](#jumps)                                        |
 
-Do opcode & FC:
+The others (`87` - `8F`, `B3`) do nothing and have no parameter. The original game never uses `81`, `B7`, `BC`, `E4`, nor the
+jumps `EC` to `F3`.
 
-- case 0xC0u: (C0, C1, C2, C3)
-  current_value_computed = param;
-- case 0xC4u:// C4, C5, C6, C7
-  current_value_computed += param;
-- case 0xC8u:
-  current_value_computed -= param;
-- case 0xCCu:
-  current_value_computed *= param;
-- case 0xD0u:
-  current_value_computed /= param;
-- case 0xD4u:
-  current_value_computed &= param;
-- case 0xD8u:
-  current_value_computed |= param;
-- case 0xDCu:
-  current_value_computed ^= param;
-- case 0xE0u:
-  current_value_computed %= param;
+## Animations
 
-#### Case 3 param < 0x80:
+| Opcode      | Description                                                                                                                                                                                                                                                |
+|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `00` - `7F` | Play this [animation](../model-animation/) and wait for its end                                                                                                                                                                                            |
+| `A0 XX`     | Play animation XX **without waiting**: the next opcodes run at once, so the sequence can move the model while it plays. It loops until another animation starts. If XX is already playing it goes on undisturbed, unless it has just finished (flag 0x004) |
+| `A4`        | Set the "animation finished" flag (0x004): the next `A0 XX` restarts XX even if it is already playing                                                                                                                                                      |
+| `BA`        | Move the current animation on by one more frame                                                                                                                                                                                                            |
 
-On each case a specific code is done, often it just read a value in memory that as a specific purpose.
-Full list (from `AnimSeq_ReadSpecialVar_C3`):
+The flags are the [battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag).
 
-| Param              | Value read                                                                                                                  |
-|--------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| 0x00-0x07          | Local variable `e5_data_saved[param]` of the entity (written by E5 0x00-0x07)                                               |
-| 0x08               | [Battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag) |
-| 0x09               | Current frame of the active animation                                                                                       |
-| 0x0A               | Total frames of the active animation                                                                                        |
-| 0x0B               | [Base sequence id](#execution-model) (`basedAnimSeq`, the idle the entity returns to)                                       |
-| 0x0C               | Random value [0..32767]                                                                                                     |
-| 0x0D               | [Position offset](#position-offsets) — lateral (sideways, entity-local)                                                     |
-| 0x0E               | [Position offset](#position-offsets) — vertical (positive = down)                                                           |
-| 0x0F               | [Position offset](#position-offsets) — forward along the facing (negative = toward the target)                              |
-| 0x10               | Speed depending of distance to target. On itself, speed_factor = 1000. On a target, speed_factor = 5000\*distance/4096      |
-| 0x11               | Speed from 0x10 adjusted: Speed_0x10 - (2000\*(attacker_speed_factor + target_speed_factor)/4096). Set to 1000 if on itself |
-| 0x12               | Stored sine (set via E5 0x12)                                                                                               |
-| 0x13               | Stored cosine (set via E5 0x13)                                                                                             |
-| 0x14-0x16          | Weapon anim data words at +28/+30/+32 (writable via E5 0x14-0x16), 0 if no weapon                                           |
-| 0x17               | [Y rotation](#y-rotation-e5-0x17--c3-0x17) & 0xFFF (the left/right facing)                                                    |
-| 0x18               | Slot id of the current target                                                                                               |
-| 0x19               | Hit flag 2 of the current target (`hitType2 & 2`)                                                                           |
-| 0x1A               | Angle between the target and the attacker & 0xFFF                                                                           |
-| 0x1B               | Own slot id                                                                                                                 |
-| 0x1C               | 2048 if monster; else 0 if (rotY & 0xFFF) <= 2048, else 4096                                                                |
-| 0x1F               | [Animation status flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#entity-animation-status-flags-anim_status) (`anim_status`) |
-| 0x22               | Back attack / preemptive strike info                                                                                        |
-| 0x23               | Camera flag (shared with camera sequences)                                                                                  |
-| 0x24               | Model size scale                                                                                                            |
-| 0x25 / 0x26 / 0x27 | Z / Y / X scale                                                                                                             |
-| 0x28               | 1 if GF summon data loaded, else 0                                                                                          |
-| 0x29               | Number of targets the current action successfully hit (the action-result hit count, prepared when the results are computed) — lets a sequence branch on how many targets were actually affected |
-| 0x2A               | Animation speed factor                                                                                                      |
-| 0x2C               | Original sceneout position X                                                                                                |
-| 0x2E               | 1 if another entity is alive and free (not dead/stopped/petrified), else 0                                                  |
-| 0x33               | Combat scene ID                                                                                                             |
-| 0x35               | Y offset of target's effect-spawn point 0xF1 above its base Y                                                               |
-| 0x36               | Y offset of target's effect-spawn point 0xF0 above its base Y                                                               |
-| 0x37               | Invisibility flag                                                                                                           |
-| > 0x77             | `current_value = *(E5_7F_save + 2 * (0x7F - param))`; so at 0x7F it's E5_7F_save[0]                                         |
+## Sequence flow
 
-Unlisted values return 0.
+| Opcode  | Description                                                                                                                                                                                                                                                                    |
+|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `A1`    | Stop for this frame, go on at the next opcode on the next one                                                                                                                                                                                                                  |
+| `B9 XX` | Wait: the next opcode runs XX frames later. `B9 01` is the same as `A1`; `B9 00` waits 256 frames                                                                                                                                                                              |
+| `A2`    | **End.** Puts the rotation back to neutral, then starts the next sequence on the same frame: the queued one, else the base one                                                                                                                                                 |
+| `A9`    | Same as `A1`, and keeps the model in its pose. The deaths end with `A9 E6 FF`: the body stays on its last pose for ever                                                                                                                                                        |
+| `A3`    | This sequence becomes the base one. If another one is queued it starts at once, else the entity is marked as free: it can be interrupted (flag 0x040)                                                                                                                          |
+| `A7 XX` | Go to sequence XX. There is no way back: it is a *goto*                                                                                                                                                                                                                        |
+| `AC XX` | Put the original model back (after a model swap, weapon included) and the rotation to neutral, then start sequence XX on the same frame. 0 = the next one, as `A2` chooses it                                                                                                  |
+| `9A XX` | **Background sequence**: XX runs from its first byte on every frame, before the main one. It should only calculate (keep facing the target, animate a texture...) and end quickly, without playing an animation nor waiting. 0 stops it. Skipped while combat flag 0x08 is set |
 
-### E5 case:
+## Look of the model
 
-two cases:
-Param < 0x80: special handle to save (and use) the current_value
-Param >= 0x80: Write to stack current_value at param
+| Opcode            | Description                                                                                                                                                                        |
+|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `81 XX`           | Fade out model part XX in 15 frames. It then **stays hidden**, until `E5 0x20` shows it again                                                                                      |
+| `A6 XX` + 8 bytes | Throw model part XX away, see [below](#throwing-a-part-away-a6)                                                                                                                    |
+| `A8 XX`           | Fade the whole model, see [below](#fading-the-model-a8)                                                                                                                            |
+| `94`              | Shadow off, or on again                                                                                                                                                            |
+| `9C`              | Keep the model in profile to the camera, wherever the camera goes. Only Cactuar uses it, from its entrance                                                                         |
+| `86` / `85`       | `86` hides the selection cursor on this entity (target cursor and turn marker), `85` shows it again. The model stays drawn. Only Griever uses them, `86` when he dies              |
+| `80 XX`           | Move [dynamic texture](../dynamic-texture-data/) XX on by one step, at its own speed. If it has no other sprite, its area scrolls instead                                          |
+| `BD XX YY`        | Show sprite YY of dynamic texture XX                                                                                                                                               |
+| `9B XX YY`        | Same, the sprite number is read from [variable](#variables) YY                                                                                                                     |
+| `BE XX`           | Eyes open (sprite 0 of dynamic texture 0). XX = 0 stops the idle blink, anything else starts it (eyes closed every 15 to 59 frames)                                                |
+| `9F XX .. FF`     | Blink timeline: the eyes start open, and each byte is the frame, counted from the start, at which they close or open again. When the sequence changes, eyes open and idle blink on |
 
-#### Param < 0x80
+A model part is an object of the [model geometry](../model-geometry/). Parts are also shown and hidden one by one with
+[variable 0x20](#showing-and-hiding-parts-e5-0x20).
 
-Full list (from `AnimSeq_WriteSpecialVar_E5`):
+![Opcode 81 on Raijin's staff: it glows, fades in one second and stays hidden]({{site.baseurl}}/assets/animseq/op_81.jpg)
 
-| Param              | Effect                                                                                                                   |
-|--------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| 0x00-0x07          | Write local variable `e5_data_saved[param]` (readable via C3 0x00-0x07)                                                  |
-| 0x08               | Write the [battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag) |
-| 0x0B               | Set the [base sequence id](#execution-model) (`basedAnimSeq`, the idle the entity returns to)                             |
-| 0x0D               | Set [position offset](#position-offsets) — lateral (sideways, entity-local)                                              |
-| 0x0E               | Set [position offset](#position-offsets) — vertical (positive = down)                                                    |
-| 0x0F               | Set [position offset](#position-offsets) — forward along the facing (negative = toward the target)                       |
-| 0x12               | Compute and store sin(current_value) (readable via C3 0x12)                                                              |
-| 0x13               | Compute and store cos(current_value) (readable via C3 0x13)                                                              |
-| 0x14-0x16          | Write weapon anim data words at +28/+30/+32 (no-op if no weapon)                                                         |
-| 0x17               | Set the entity's [Y rotation](#y-rotation-e5-0x17--c3-0x17) — absolute facing, 4096 = a full turn                        |
-| 0x1D               | Move hit particle position (written into skeleton header)                                                                |
-| 0x1E               | Move selection cursor position (written into skeleton header)                                                            |
-| 0x20               | Hide/show a model part: value > 0 hides geometry object (value-1), value < 0 shows object (-1-value). See opcodes 81/A6 |
-| 0x21               | Same as 0x30 (target forwards/backwards rotation)                                                                        |
-| 0x24               | Set model scale (4096 is 1x scale)                                                                                       |
-| 0x25 / 0x26 / 0x27 | Set Z / Y / X scale                                                                                                      |
-| 0x2A               | Set animation speed factor                                                                                               |
-| 0x2B               | Set the entity's camera var (readable from camera sequences via camera-C3 0x15)                                          |
-| 0x2C               | Set X position (also updates original sceneout X)                                                                        |
-| 0x2D               | Set target's Y scale (makes target flat)                                                                                 |
-| 0x2F               | Set a global linked to battle stage 137 (Edea's room)                                                                    |
-| 0x30               | Set target's rotation (forwards/backwards) (gets reset when target comes back from an attack)                            |
-| 0x31               | Set target's rotation (left/right) (gets reset when target comes back from an attack)                                    |
-| 0x32               | Set target's rotation (lean to a side) (gets reset when target comes back from an attack)                                |
-| 0x34               | Set target's Y position                                                                                                  |
-| > 0x77             | `*(E5_7F_save + 2 * (127 - param)) = current_value` (so 0x7F writes E5_7F_save[0])                                       |
+![Opcode 94 removes the shadow and puts it back; opcode 9C keeps Raijin in profile to the camera]({{site.baseurl}}/assets/animseq/op_94_9c.jpg)
 
-### Y rotation: E5 0x17 / C3 0x17
+![Opcode 86: no more yellow triangle above Squall and no hand on his target]({{site.baseurl}}/assets/animseq/op_86.jpg)
 
-`E5 0x17` is the entity's facing, and it behaves differently from most sequence writes — three things
-catch people out.
+![Opcode BD: sprite 0, eyes open, and sprite 1, eyes closed]({{site.baseurl}}/assets/animseq/op_bd.jpg)
 
-**It is absolute, and it is not masked.** The handler is a single 16-bit store into
-`based_rotation_y` (entity `+0x0E`), so there is no "rotate by" opcode: compute the new angle and
-store it again. The raw `int16` goes in as-is — only the `C3 0x17` *read* masks with `& 0xFFF`.
-4096 is a full turn, and the neutral facing is **0 for party slots, 2048 (180°) for monsters**
-(`resetBasedRotation` @0x502070). `E5 0x31` is the same write aimed at the current target instead.
+### Fading the model (A8)
 
-**It is level-triggered, not an event.** The renderer never reads the field on the normal path.
-`pre_pre_linkedToAnimationSequence` @0x502AB0 rebuilds the entity's live matrix *every tick* with
-`ComposeZYXRotationMatrix(&based_rotation_z, &current_z_scale)`, and `BS_RenderBattleEntity`
-@0x502D40 only composes camera × that matrix. So the write lands on the very next frame and then
-simply holds, for as long as the field keeps the value. Nothing decays it.
+| XX   | Effect                                           | Used by the original game                                  |
+|------|--------------------------------------------------|------------------------------------------------------------|
+| `01` | Appear: from invisible to normal                 | 217 times, nearly all in the entrances (sequence 8)        |
+| `02` | Appear again after `03`                          | 49 times                                                   |
+| `03` | Disappear and stay invisible                     | 75 times                                                   |
+| `04` | Disappear, fading to black                       | no                                                         |
+| `05` | Leave the battle at once                         | once (Tonberry)                                            |
+| `06` | Disappear, then leave the battle                 | 149 times, nearly all in the deaths (sequence 3)           |
+| `07` | `04`, then leave the battle                      | no                                                         |
+| `08` | White flicker                                    | no                                                         |
+| `09` | Step back, then hop to its place after 15 frames | by the game itself, on a [covered ally](#covering-an-ally) |
+| `0C` | Appear again at an even pace                     | twice (sorceresses)                                        |
+| `0D` | Disappear at an even pace, then leave the battle | 4 times (Propagators' deaths)                              |
 
-**Several things silently undo it.** All of these call `resetBasedRotation`, putting the facing back
-to neutral:
+An invincible entity gets the even-paced version of `01` and `03` by itself (`0A` and `0B`).
 
-| What | Where |
-|------|-------|
-| Opcode `A2` — end of sequence / chain to the next one | 0x504C70 |
-| Opcode `AC` — restore base model | 0x504F1F |
-| Opcode `92` — setup targeting context | `AnimSeq92_SetupTargetingContext` @0x50D300 |
-| Magic cast / magic effect ticks | 0x50B15B, 0x50B216 |
-| Battle start | `initAnimationSequenceAtStartBattle` @0x50283B |
+![A8 01, A8 03 and A8 02 on Raijin over one second]({{site.baseurl}}/assets/animseq/op_a8.jpg)
 
-Opcode `92` is the trap. With a **single target that is not self** it does not reset but *overwrites*
-the facing with `CalculateAngleBetweenXZ(attacker_pos, target_pos)` — it snaps the entity to face its
-target. Self-target or multi-target take the plain reset. Either way, an `E5 0x17` written *before* a
-`92` is thrown away: write it after.
+### Throwing a part away (A6)
 
-Two more cases where the value is stored but you do not see it:
+`A6 XX` is followed by four `int16`: the speed on X, Y and Z, then the rotation added on each frame around the X axis
+(4096 = a full turn). The part leaves the model where its bone is and flies for 15 frames: it loses 1/8 of its speed per frame,
+and gravity adds 100 to Y. It fades meanwhile and **stays hidden** afterwards, like with `81`. Only Mesmerize and Red Giant
+lose a part this way.
 
-- **Combat flag `TURN_BACK`** (set by opcode `9C`): `BS_RenderBattleEntity` applies
-  `ApplyYRotation(angleToCamera - based_rotation_y - 1024)` on top, so the field becomes a *negative
-  offset* into a billboard-to-camera angle rather than the facing itself.
-- **Multi-part linking** (opcode `90`): at the end of 0x502AB0 the chain head's whole matrix block is
-  copied over this entity's, so a linked part's own Y rotation is discarded.
+![Opcode A6 on Raijin's staff: thrown up, then hidden for good]({{site.baseurl}}/assets/animseq/op_a6.jpg)
 
-#### Axis note
+## Moving
 
-`ComposeZYXRotationMatrix` takes a pointer to three consecutive `int16` and applies
-`ApplyXRotation(angles[0])`, `ApplyYRotation(angles[1])`, `ApplyZRotation(angles[2])`. The pointer is
-taken at `based_rotation_z` (`+0x0C`), so slot 1 is `+0x0E` — this field — and it is a genuine Y-axis
-yaw (`ApplyYRotation` @0x56D020 builds `[cos,0,sin / 0,1,0 / -sin,0,cos]`). It is applied **last**,
-i.e. outermost in the product, so it is a world-space yaw on top of the other two.
+A model has two positions that add up: the **position of the entity** on the stage, moved by `9E`, `95` and `E5 0x2C`, and an
+**offset** of the model around it, set by [variables 0x0D to 0x0F](#moving-the-model-0x0d-to-0x0f). Attack runs use the offset.
 
-Beware the exe's own field names for the other two: `+0x0C` is called `based_rotation_z` but feeds
-`ApplyXRotation` (pitch), and `+0x10` is called `based_rotation_x` but feeds `ApplyZRotation` (roll).
-The target-side names used in the tables above (`0x30`/`0x21` forwards-backwards, `0x31` left-right,
-`0x32` lean-to-side) are the accurate ones.
+| Opcode             | Description                                                                                                                                                                                                                                                                                                         |
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `9E XX YY`         | Move to the place of entity slot XX in YY frames. That place becomes the original one: `95` does not bring the entity back                                                                                                                                                                                          |
+| `95`               | Back to the original position (X and Z). Characters use it at the end of their sequence 22, after covering an ally                                                                                                                                                                                                  |
+| `AE X1 X2 X3X4 X5` | **Carry the target**: for X5 frames, the current target sticks to bone X1 of this entity, or midway between bones X1 and X2 (two claws, two jaws). X2 = FF: one bone only. X3X4 = place along the bone, 0 (joint) to 4096 (tip). X1 = FF: the target's own place; X1 + 0x80: held by its base instead of its centre |
+| `AD X1 X2X3 X4`    | The same with one bone: `AE X1 FF X2X3 X4`                                                                                                                                                                                                                                                                          |
 
-#### Position offsets
+The target's shadow is hidden while it is carried. When the time is over, the target is back at its own place.
 
-The variables 0x0D / 0x0E / 0x0F form a displacement vector applied to the entity's model every frame. The vector is **entity-local**: when the per-frame transform is built (`pre_pre_linkedToAnimationSequence`), it is rotated by the entity's base rotation before being transformed into camera space, so the components follow the direction the entity is facing rather than world axes:
+![Opcode 9E with 0A and 1E: Raijin reaches Quistis in 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_9e.jpg)
 
-| Var  | Component                                                                              |
-|------|-----------------------------------------------------------------------------------------|
-| 0x0D | Lateral offset (sideways)                                                               |
-| 0x0E | Vertical offset (positive = down, the inherited PSX Y-down convention)                  |
-| 0x0F | Forward offset along the facing — **negative values move the entity toward its target** |
+![Opcode AD: Quistis held by Raijin for 45 frames, then back to her place]({{site.baseurl}}/assets/animseq/op_ad.jpg)
 
-This is how attack sequences make the attacker run or leap at the target: opcode 92 rotates the attacker to face the target, then the sequence reads the distance-scaled speed factor (C3 0x10 or 0x11), negates it and ramps the result into E5 0x0F frame by frame, sliding the model along the facing until it reaches the target (see the Bite Bug example below; character weapons do the same, e.g. Squall's run-in in d0w000 sequence 13, and monsters in c0m001 sequence 14).
+## Hits and targets
 
-### 0xE4: set to zero (BUGGED)
+The game has already computed the attack when the sequence starts: who is hit, for how much, with which status. The sequence
+only chooses **when** each thing shows.
 
-`E4` sets `current_value = 0` but **never advances the instruction pointer**: the interpreter re-reads the same byte forever and the game hangs. Confirmed in
-FF8_EN.exe (`xor esi, esi` then jump back to the opcode fetch). Do not use it; use `C1 00` instead.
+| Opcode     | Description                                                                                                                                                                                                                                                                                                      |
+|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `92 XX`    | **Prepare the attack.** Measures the distance to the target (variables 0x10 and 0x11) and its direction (0x1A), and turns the attacker to face it. XX < 7: slot XX becomes the target. XX >= 7: this entity becomes the attacker and keeps the targets of the action. With several targets, their centre is used |
+| `B4 ...`   | **Hit effect on the target**: sparks, slash... See [below](#hit-effects-b0-and-b4). Skipped if the attack missed. Also starts the [cover](#covering-an-ally), if there is one                                                                                                                                    |
+| `B0 ...`   | Hit effect on the entity itself. Always shown, even on a miss                                                                                                                                                                                                                                                    |
+| `BF XX`    | **Make the target flinch**: starts sequence XX of the *target's* file. Does nothing if the attack missed, if the target defends or is invincible, if it covers an ally, or if it is busy. Only the movement: no damage                                                                                           |
+| `AA`       | **Apply the result to every target**, all at once: numbers, statuses, death, counter-attack                                                                                                                                                                                                                      |
+| `B2`       | Apply the result to the current target, then go to the **next target**                                                                                                                                                                                                                                           |
+| `B7`       | Apply the result to the current target, without going to the next one                                                                                                                                                                                                                                            |
+| `AF XX`    | Start sequence XX on the target                                                                                                                                                                                                                                                                                  |
+| `93 XX YY` | Start sequence YY on another entity. XX < 0x10: its slot. Else: every other entity with this com_id                                                                                                                                                                                                              |
 
-### 0xE6 to 0xF3: jumps
+When an attack plays a magic effect (`A5`), the effect applies the results itself: the sequence must not use `AA`.
 
-Those are conditional jumps (if). They check `current_value` and either continue the flow or jump. The jump target is **relative to the address of the jump
-opcode itself**: `new_position = opcode_position + offset` (the offset is signed, so backward jumps are possible — offset 0 would hang).
+**Two "current targets".** `B2` moves the one used by `B4`, `B7`, `BF`'s check and variable 0x19. `BF`, `AD`, `AE` and `AF` act on
+the entity of variable 0x18, which only `92` changes. To hit several targets one after the other: `B4 .. B2 .. B4 .. B7`, without
+`AA`, and check the number of targets first (variable 0x29).
 
-Byte-offset versions (1 signed byte param, opcode size 2):
+### Covering an ally
 
-- E6: Unconditional jump
-- E7: jump if current_value > 0
-- E8: jump if current_value >= 0
-- E9: jump if current_value == 0
-- EA: jump if current_value != 0
-- EB: jump if current_value <= 0
-- EC: jump if current_value < 0
+When a party member takes the hit for another one (the *Cover* ability), `B4` or `BF` moves the target to the place of that ally and starts its
+sequence 22, while the ally steps back. Sequence 22 ends with `95`, which brings the target back. The damage of a covered hit is halved.
 
-int16 versions (2 bytes little-endian offset, opcode size 3), same conditions:
+![Cover: Zell goes in front of Squall, takes the hit, then goes back to his place]({{site.baseurl}}/assets/animseq/op_cover.jpg)
 
-- ED: Unconditional jump
-- EE: current_value > 0
-- EF: current_value >= 0
-- F0: current_value == 0
-- F1: current_value != 0
-- F2: current_value <= 0
-- F3: current_value < 0
+### Hit effects (B0 and B4)
 
-When the condition is not met, execution continues after the parameter (opcode + 2 bytes for E6-EC, opcode + 3 bytes for ED-F3).
+First byte: the effect. Second byte: flags that say where it appears and which bytes follow.
 
-### Opcode < 0x80
+| Flag                   | Meaning                                                                                                                                                                |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0x01                   | One more byte: effect parameter 1                                                                                                                                      |
+| 0x02                   | One more byte: effect parameter 2 (its bit 7 is set from the camera angle)                                                                                             |
+| 0x04                   | One more byte: effect parameter 3                                                                                                                                      |
+| 0x08                   | One more byte: the bone where it appears. **Warning**: when `B4` misses, this byte is not skipped and would run as the next opcode. The original game avoids this case |
+| 0x10                   | On a random bone                                                                                                                                                       |
+| 0x20                   | On the ground, under the bone of 0x08 or 0x10                                                                                                                          |
+| 0x40                   | Three more `int16`: its place around the entity (x, y, z)                                                                                                              |
+| none of 0x08/0x10/0x40 | On the hit bone of the entity, the one of [variable 0x1D](#bones-of-the-effects-0x1d-and-0x1e)                                                                         |
 
-This queues the animation by the ID defined in [Model animation](../model-animation/) and pauses the sequence until the animation finishes
-(sets [state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag) 0x002 + 0x008 and stops the interpreter for this frame).
+![The same effect with flags 00, 08, 28 and 40: hit bone, staff, ground under the staff, free place]({{site.baseurl}}/assets/animseq/op_b0_flags.jpg)
 
-## 0x80 <= Opcode < C0
+## Stage, camera and effects
 
-Full opcode list (decoded from `AnimSeq_DispatchActionOpcode` in FF8_EN.exe). Opcodes not listed (87-8F, B3) are no-ops with no parameter.
+| Opcode           | Description                                                                                                                                                                                                                                     |
+|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `A5 XX`          | Start the magic, GF or limit effect of the action. 00 = character or boss magic, 01 = GF, 02 = limit break, 03 = limit break finisher, 04 = monster magic, 05 = like 04. 01 is forced for the summons played like a spell (abilities 15 and 70) |
+| `84 XX`          | The battle stage turns black at once, then comes back in XX frames. The models stay lit. Used by the characters (their sequence 25)                                                                                                             |
+| `83 XX`          | Command for the battle stage. 0 = read its geometry, 1 = its textures, 2 = start its camera and tasks, others = own to the stage. The original game only uses 0x64 to 0x67, in the final fight                                                  |
+| `96 X1 X2 X3`    | Shake the camera up and down for X3 frames, from strength X1 to strength X2 (Ifrit: `96 64 00 05`)                                                                                                                                              |
+| `99 XX YY .. FF` | Footsteps of bone XX: a puff of dust and a sound. Each byte is one step: bits 0-5 = frames to wait, bit 6 = no dust, bit 7 = no sound                                                                                                           |
+| `B1 XX YY .. FF` | The same with another sound                                                                                                                                                                                                                     |
 
-| Opcode             | Params | Description                                                                                                                                                                                                                                                                                                                                          |
-|--------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 80 XX              | 1      | Step **dynamic texture** entry XX ([dynamic texture data](../dynamic-texture-data/)) by its speed (byte 6, 1/8-sprite units; byte 7 = counter) and copy the sprite reached onto the entry's destination. With no extra sprite: scroll the destination region in VRAM instead (e.g. conveyor/water)                                                   |
-| 81 XX              | 1      | Restore hidden model part XX: clears bit XX of the hidden-parts bitmask (set via E5 0x20) and runs a 15-frame re-attach effect                                                                                                                                                                                                                       |
-| 82                 | 0      | Set combat flag 0x40. **No reader of this flag has been found in the PC executable** — every located consumer of the combat-flags byte tests other bits — so the opcode appears to have no effect (either vestigial, or read by an untraced raw-offset access)                                                                                        |
-| 83 XX              | 1      | Load battle stage camera/geometry (XX = load command bitmask)                                                                                                                                                                                                                                                                                        |
-| 84 XX              | 1      | Start a sine-wave vertex animation task (model wobble), XX = wave parameter                                                                                                                                                                                                                                                                          |
-| 85                 | 0      | Hide the yellow triangle of chara selection (clears the flag)                                                                                                                                                                                                                                                                                        |
-| 86                 | 0      | Show the yellow triangle of chara selection (sets the flag)                                                                                                                                                                                                                                                                                          |
-| 90 XX              | 1      | **Multi-part monster link**: XX < 3 unlinks the whole chain; 3 <= XX < 0x10 links self to monster slot XX; XX >= 0x10 links self to the loaded monster whose com_id == XX. Linked entities form a circular chain with two effects: a sequence queued on one of them starts **with the same index on every part**, and each part **copies the transform matrix of the chain head** every frame so the parts move as one body. See [Multi-part monsters](#multi-part-monsters-opcode-90) |
-| 91 XX YY           | 2      | Print monster battle text XX with param YY (urgent text channel)                                                                                                                                                                                                                                                                                     |
-| 92 XX              | 1      | **Setup targeting context.** Recomputes everything the attack choreography relies on: the C3 0x10/0x11 speed factors (used to scale walk-in distance/duration by how far the target is), the current target slot (C3 0x18), the attacker→target angle (C3 0x1A), and physically rotates the attacker to face the target. Two modes: XX < 7 → change the target to slot XX (attacker unchanged); XX >= 7 → make *self* the attacker and keep the current target mask (typical at the start of a monster's attack sequence, since the engine already selected the targets). Multi-target actions get the centre point of all targets as the reference |
-| 93 XX YY           | 2      | Trigger sequence YY on another entity: XX < 0x10 = slot id; XX >= 0x10 = every loaded entity (except self) with com_id == XX                                                                                                                                                                                                                         |
-| 94                 | 0      | Toggle the shadow                                                                                                                                                                                                                                                                                                                                    |
-| 95                 | 0      | Reset current position to original position (X and Z)                                                                                                                                                                                                                                                                                                |
-| 96 X1 X2 X3        | 3      | **Camera shake** (earthquake): offset interpolated from X1 to X2 over X3 frames, sign alternating every frame                                                                                                                                                                                                                                        |
-| 97                 | var    | Play actor sound effect: same encoding as B8 but plays through the actor SE path (`linkedToSoundAnimSeq(addr, 0x80)`)                                                                                                                                                                                                                                |
-| 98                 | var    | Same as 97, second variant (`linkedToSoundAnimSeq(addr, 0x81)`)                                                                                                                                                                                                                                                                                      |
-| 99 XX YY..FF       | var    | Queue **walk/step effect + sound** timeline on bone XX. Each following byte: bits 0-5 = frames to wait, bit 6 = skip effect, bit 7 = skip sound. List ends with FF                                                                                                                                                                                   |
-| 9A XX              | 1      | Set **background sequence id** XX. Every frame, the driver runs sequence XX **from its beginning** (no saved position) before resuming the main sequence. It should therefore only contain per-frame logic (C3/E5 computations, e.g. keep facing the target) and end quickly — it must not queue animations or wait. Cleared by writing 0; skipped while combat flag 0x08 is set |
-| 9B XX YY           | 2      | Copy a sprite of dynamic texture entry XX onto its destination: the sprite index is read through the C3 special-value reader from YY                                                                                                                                                                                                                 |
-| 9C                 | 0      | Turn back (combat_flags  = TURN_BACK)                                                                                                                                                                                                                                                                                                                |
-| 9D                 | 0      | Mark self as dead/removed in the battle bookkeeping data (flag 0x40, status bit 0, setMaskEnable)                                                                                                                                                                                                                                                    |
-| 9E XX YY           | 2      | Move self smoothly toward entity slot XX, YY = speed/step parameter                                                                                                                                                                                                                                                                                  |
-| 9F XX..FF          | var    | **Blink timeline** on dynamic texture entry 0: idle blink off, sprite 0; each byte = tick (counted from the start) at which the entry switches to the other sprite (1, 0, 1...); ends with FF. When the sequence changes: sprite 0 and idle blink on again                                                                                           |
-| A0 XX              | 1      | Play animation XX **without pausing the sequence**: unlike opcode &lt; 0x80 (which stops the interpreter until the animation's last frame), A0 switches the animation and the following opcodes keep executing on the same frame (used with A1/B9 loops to script movement during the animation). If XX is already the current animation, it is left running (not restarted) — unless flag 0x004 is set (animation finished, or forced by A4)         |
-| A1                 | 0      | **Yield**: pause the sequence for this frame, resume at the next opcode next frame                                                                                                                                                                                                                                                                   |
-| A2                 | 0      | **End of sequence (normal)**: reset base rotation, then immediately continue into the next sequence — the queued one if any, else the idle fallback (`basedAnimSeq` for monsters, status-based for characters). Execution of the new sequence starts on the same frame                                                                                |
-| A3                 | 0      | Set current sequence as the new base sequence (`basedAnimSeq`); jump to the pending next sequence if it exists, else set the idle-interruptible flag (0x040)                                                                                                                                                                                         |
-| A4                 | 0      | Set the "animation finished" flag (0x004). That flag is normally set automatically when the current animation reaches its last frame; setting it manually forces the next `A0 XX` to **restart** animation XX even if it is already playing                                                                                                          |
-| A5 XX              | 1      | Trigger magic/limit effect (loads from magic.fs etc.). XX forced to 01 when battle flag 0x40000000 is set: <br>- 00: character/boss magic effect<br>- 01: GF summon<br>- 02: normal limit break<br>- 03: finisher limit break<br>- 04: enemy magic effect<br>- 05: like 04 (placeholder, unused)                                                     |
-| A6 X1 + 4×int16    | 9      | **Detach model part** (body parts falling/flying off, e.g. Gerogero). X1 = object index in [model geometry](../model-geometry/) (the model part). The part detaches from the skeleton at its current bone position and flies off with initial velocity (vx, vy, vz) given by the first three int16; each frame the velocity decays by 1/8 (air drag) and +100/frame is added on Y (gravity), so the part follows a ballistic arc for the 15 frames the task runs. The 4th int16 is copied into the task structure but the per-frame update never reads it back, so in practice it has no effect. The part is simultaneously flagged in the hidden-parts bitmask (same bitmask as E5 0x20); opcode 81 restores it later |
-| A7 XX              | 1      | **Jump to sequence XX** (a *goto*, not a call: the instruction pointer is set to the start of sequence XX and `currentAnimSeqId` is updated — there is no return; end XX with A2/A9 like any sequence)                                                                                                                                                |
-| A8 XX              | 1      | Fade / visibility: <br>- 01: slowly disappear (re-appears suddenly at the end)<br>- 02 or 0C: re-appear<br>- 03: disappear and stay invisible<br>- 06: leave combat by disappearing (no XP gained)                                                                                                                                                   |
-| A9                 | 0      | **End of sequence (hard stop)**: unlike A2 (which chains into the next/idle sequence on the same frame), A9 bakes the current animation transforms into the entity (`TerminateSequenceAndUpdateTransforms`, model + weapon) and **stops the interpreter for this frame**; the next sequence is resolved by the driver on the following frame          |
-| AA                 | 0      | Apply the pending **action result** to **every target** of the action, all in the same frame (`ApplyActionResultToTarget` looped over the whole target list). "Applying the result" means: show the damage/heal numbers, apply the status changes (with their visual side effects: petrify task, eject fade-out, elemental weakness flash...), queue the target's hit/death animation, and handle the counter-attacker if any. "All" means all **targets** (multi-target), not multi-hit. Typical use: physical/melee attacks (usually a single target), right after the blow lands (B4/BF). AA is **not needed when the attack plays a magic effect** (A5, or an enemy attack with a kernel magic id): the effect module applies each target's result itself, at its own timing. Example: Grendel's Breath (seq 12, magic id 129) has no AA, `MAG_129_Breath_TargetTask` applies the results target by target; no monster magic sequence (seq 11) uses AA either. To stagger targets from the sequence itself, use B2 (apply + next target) or B7 (apply current target) |
-| AB X1 X2 ... A1    | var    | **Renzokuken init** (character weapons only). Reads two bytes, then *pre-scans* the rest of the sequence up to the next A1 without executing it: for every animation opcode (&lt; 0x80) it looks up the animation's frame count in [model animation](../model-animation/) and accumulates it; each A0 closes the current bucket and starts a new one. The resulting list of per-stage durations (in frames) is what drives the R1-trigger timing bar — i.e. the timing windows are computed from the actual animation lengths of the slashes that follow. Execution then resumes normally at the opcodes that were scanned |
-| AC XX              | 1      | Restore the base model (undo model swap: comFileData = comFileDataBis, also for the weapon), reset rotation, queue sequence XX \| 0x1000 (auto-pick if XX = 0) and end the sequence                                                                                                                                                                  |
-| AD X1 X2X3 X4      | 4      | Shorthand for AE with the midpoint bone forced to FF: `AD X1 X2X3 X4` behaves exactly like `AE X1 FF X2X3 X4` (drag the target to a single attacker bone, no midpoint averaging). See AE for the full explanation                                                                                                                                     |
-| AE X1 X2 X3X4 X5   | 5      | **Drag/carry the target** (grab moves, e.g. a monster picking up a character or holding it in its jaws). Starts a per-frame task that, for X5 frames, moves the current target so it sticks to a point on the attacker: X1 = attacker bone id defining that point (X1 = FF uses the target's own base position instead — effectively pinning the target in place; bit 7 of X1 selects which reference point of the target is matched to it, its centre or its base). X2 = optional second attacker bone: when not FF the anchor point is the midpoint between bones X1 and X2 (e.g. between the two jaws). X3X4 = int16 interpolation factor along the bone (0..4096, where to sit between the bone's joint and its tip). While the drag runs the target's shadow is hidden; when the X5 frames elapse the shadow is restored (the target's position is *not* automatically reset — the engine's snap-back reaction handles that on hit) |
-| AF XX              | 1      | Trigger sequence XX on the current target                                                                                                                                                                                                                                                                                                            |
-| B0 XX FF ..        | var    | **Spawn a hit/impact particle effect on the attacker** (sparks, dust, slash flashes at the moment a blow lands, drawn on the *attacker's* model). First byte = effect id, second byte = flag byte controlling where the effect spawns and how many extra parameter bytes follow (specific bone, random bone, custom 3D position, or default placement — see the flag table below). Unlike B4 it is always shown, even on a miss                                                                            |
-| B1 XX YY..FF       | var    | Same as 99 but for the SFX variant (walk sound type 2)                                                                                                                                                                                                                                                                                               |
-| B2                 | 0      | Apply the action result (see AA) to the current target, then **advance `CURRENT_TARGET_DATA` to the next target**. This is how a sequence walks through the victims of a multi-target attack one by one: everything that says "current target" (BF, B4, AD/AE, AF, C3 0x18/0x19...) now refers to the next one                                                                                                                                        |
-| B4 XX FF ..        | var    | **Impact on the target**: same byte encoding as B0, but the particle effect spawns on the **target's** model, and two extra things happen first: the target's *snap-back reaction* is applied if flagged (a dragged target is teleported back to its owner slot position and plays sequence 22), and the whole visual is **skipped when the attack missed** (the parameter bytes are still consumed — except the bone byte of flag bit 0x08, see the warning in the flag table). B4 is the standard "the blow connects" opcode paired with BF in attack sequences                                          |
-| B5 / B6 X1 X2 (X3) | var    | Play local (monster .dat [sounds](../sounds/) AKAO) sound X1. X2 = flag byte (see B8). X1 >= 7 unexpected                                                                                                                                                                                                                                       |
-| B7                 | 0      | Apply the action result (see AA) to the **current target only**, without advancing to the next one (contrast with B2). Useful when the sequence wants to show the result mid-choreography and keep acting on the same target afterwards                                                                                                                                                                                                              |
-| B8 X1 X2 (X3)      | var    | Play sound X1 from the general audio list. X2 flag byte:<br>- & 0x4: volume = 128<br>- else & 0x1: volume from target's position on screen, else from attacker's position<br>- & 0x2: one more param X3 = channel mask<br>When the attack missed, plays the miss sound instead                                                                       |
-| B9 XX              | 1      | **Wait XX - 1 frames** before executing the next opcode (pauses the interpreter)                                                                                                                                                                                                                                                                     |
-| BA                 | 0      | Advance the current animation by one frame (manual tick)                                                                                                                                                                                                                                                                                             |
-| BB                 | 0      | Print the pending battle text (ability/attack name), if one is flagged                                                                                                                                                                                                                                                                                |
-| BC XX              | 1      | Nop (parameter ignored)                                                                                                                                                                                                                                                                                                                              |
-| BD XX YY           | 2      | Copy sprite YY of dynamic texture entry XX onto its destination (Squall: `BD 00 01` = eyes closed)                                                                                                                                                                                                                                                   |
-| BE XX              | 1      | Copy sprite 0 of dynamic texture entry 0 (eyes open); XX != 0 switches the idle blink on (closed eye every 15-59 ticks), XX == 0 switches it off                                                                                                                                                                                                     |
-| BF XX              | 1      | **Moment of impact — make the target flinch.** Triggers sequence XX on the *current target* (XX is a sequence id in the **target's** .dat, typically its "take a hit" flinch). The engine has already computed the outcome of the attack per target, so BF silently does nothing when the impact should not be shown: attack missed / no hit reaction decided, a snap-back reaction is pending (target was dragged and gets teleported back instead), target is defending or invincible, or target is not interruptible (neither idle nor already in a damage state). Note that BF only plays the reaction *animation* — the damage numbers and statuses are applied by AA/B2/B7 (or by the magic effect). Typical use: right after each hit in a multi-hit attack (see the Bite Bug example: `BF 04` after each bite) |
+![Opcode 84 with 0A and 1E: the stage is back after 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_84.jpg)
 
-### Multi-part monsters (opcode 90)
+![Opcodes 99 and B1: a puff of dust under each of Raijin's feet]({{site.baseurl}}/assets/animseq/op_99.jpg)
+
+## Sounds and texts
+
+| Opcode          | Description                                                                                                         |
+|-----------------|---------------------------------------------------------------------------------------------------------------------|
+| `B5 X1 X2 (X3)` | Sound X1 (0 to 6) of this entity, from the [battle actor sound table](../../battle-actor-sounds/). `B6` is the same |
+| `B8 X1 X2 (X3)` | Sound X1 of the general [audio list]({{site.baseurl}}/technical-reference/miscellaneous/audio-audiodataudiofmt/)    |
+| `97 X1 X2 (X3)` | Like `B5`, but plays the miss sound (31) instead when the attack missed                                             |
+| `98 X1 X2 (X3)` | Like `B8`, but plays the miss sound (31) instead when the attack missed                                             |
+| `BB`            | Print the name of the attack, if there is one to print                                                              |
+| `91 XX YY`      | Print text XX of the monster for YY frames                                                                          |
+
+![Opcode 91 03 2D: the text window over the battle]({{site.baseurl}}/assets/animseq/op_91.jpg)
+
+X2 is made of flags. The sound comes from the side of the screen where its source is:
+
+| X2   | Meaning                                                 |
+|------|---------------------------------------------------------|
+| 0x01 | The source is the target. Without it, the entity itself |
+| 0x04 | Centred, no source                                      |
+| 0x02 | One more byte X3: the sound channels it may use         |
+
+## Other opcodes
+
+| Opcode        | Description                                                                                                                                                                                                                                                                            |
+|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `90 XX`       | Link this entity to another one, see [Multi-part monsters](#multi-part-monsters-opcode-90)                                                                                                                                                                                             |
+| `AB XX .. A1` | **Renzokuken and gunblade attacks.** Reads the opcodes that follow, up to `A1`, without running them, and adds the lengths of their animations: that gives the moments of the R1 trigger. `A0` separates two windows. XX = 1 shows the trigger bar. The same opcodes then run normally |
+| `9D`          | Mark this entity as dead and not targetable in the battle data                                                                                                                                                                                                                         |
+| `82`          | Set combat flag 0x40. Nothing was found that reads it                                                                                                                                                                                                                                  |
+| `BC XX`       | Nothing                                                                                                                                                                                                                                                                                |
+
+## Calculations
+
+A sequence has one **current value**. `C0` to `E3` change it, the jumps test it, and `E5` writes it to a variable.
+
+The opcode says both what to do (rows) and what kind of parameter follows (columns):
+
+|           | 2 bytes, signed | 1 byte, signed | 1 byte, unsigned | [variable](#variables) |
+|-----------|-----------------|----------------|------------------|------------------------|
+| value =   | `C0`            | `C1`           | `C2`             | `C3`                   |
+| value +=  | `C4`            | `C5`           | `C6`             | `C7`                   |
+| value -=  | `C8`            | `C9`           | `CA`             | `CB`                   |
+| value \*= | `CC`            | `CD`           | `CE`             | `CF`                   |
+| value /=  | `D0`            | `D1`           | `D2`             | `D3`                   |
+| value &=  | `D4`            | `D5`           | `D6`             | `D7`                   |
+| value \|= | `D8`            | `D9`           | `DA`             | `DB`                   |
+| value ^=  | `DC`            | `DD`           | `DE`             | `DF`                   |
+| value %=  | `E0`            | `E1`           | `E2`             | `E3`                   |
+
+`C1 FE E5 20` = value -2, written to variable 0x20. `C3 0F C5 64 E5 0F` = variable 0x0F + 100.
+
+**Never use `E4`.** It was meant to put the value to 0, but it never moves on to the next byte: the game hangs. Use `C1 00`.
+
+### Jumps
+
+The jump is counted from the jump opcode itself: `E6 FF` goes 1 byte back. If the condition is false, the sequence goes on after the
+parameter.
+
+| Condition  | 1 byte jump | 2 bytes jump |
+|------------|-------------|--------------|
+| always     | `E6`        | `ED`         |
+| value > 0  | `E7`        | `EE`         |
+| value >= 0 | `E8`        | `EF`         |
+| value == 0 | `E9`        | `F0`         |
+| value != 0 | `EA`        | `F1`         |
+| value <= 0 | `EB`        | `F2`         |
+| value < 0  | `EC`        | `F3`         |
+
+## Variables
+
+Read them with `C3` (and `C7`, `CB`... the last column of the table above), write them with `E5`. A variable that cannot be read gives 0.
+
+| Variable    | Read gives                                                                                                                                 | Write does                                                                                     |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| 0x00 - 0x07 | Free variables, kept with the entity from one sequence to the next                                                                         | same                                                                                           |
+| 0x08        | [Battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag) | same                                                                                           |
+| 0x09        | Current frame of the animation                                                                                                             |                                                                                                |
+| 0x0A        | Number of frames of the animation                                                                                                          |                                                                                                |
+| 0x0B        | [Base sequence](#how-a-sequence-runs)                                                                                                      | same                                                                                           |
+| 0x0C        | Random number, 0 to 32767                                                                                                                  |                                                                                                |
+| 0x0D        | Offset of the model, sideways                                                                                                              | same, see [below](#moving-the-model-0x0d-to-0x0f)                                              |
+| 0x0E        | Offset of the model, height (negative = up)                                                                                                | same                                                                                           |
+| 0x0F        | Offset of the model, forward (negative = toward the target)                                                                                | same                                                                                           |
+| 0x10        | Distance to the target, 1000 if it is itself                                                                                               |                                                                                                |
+| 0x11        | The same less the radius of both models: how far to run to touch it                                                                        |                                                                                                |
+| 0x12        | Last sine calculated                                                                                                                       | Calculates the sine of the value (4096 = a full turn; result 4096 = 1.0)                       |
+| 0x13        | Last cosine calculated                                                                                                                     | Calculates the cosine                                                                          |
+| 0x14 - 0x16 | Offset of the weapon on X, Y, Z. 0 without weapon                                                                                          | same                                                                                           |
+| 0x17        | Direction the entity faces, 0 to 4095                                                                                                      | same, see [below](#turning-0x17)                                                               |
+| 0x18        | Slot of the target                                                                                                                         |                                                                                                |
+| 0x19        | 2 if the hit on the current target is critical, else 0                                                                                     |                                                                                                |
+| 0x1A        | Direction from the target to the attacker                                                                                                  |                                                                                                |
+| 0x1B        | Its own slot                                                                                                                               |                                                                                                |
+| 0x1C        | Neutral direction: 2048 for a monster; for a character 0, or 4096 if it is closer                                                          |                                                                                                |
+| 0x1D        |                                                                                                                                            | Bone of the hit effects, see [below](#bones-of-the-effects-0x1d-and-0x1e)                      |
+| 0x1E        |                                                                                                                                            | Bone of the selection cursor and of the sounds                                                 |
+| 0x1F        | [Animation status flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#entity-animation-status-flags-anim_status)      |                                                                                                |
+| 0x20        |                                                                                                                                            | Shows or hides a model part, see [below](#showing-and-hiding-parts-e5-0x20)                    |
+| 0x21        |                                                                                                                                            | Same as 0x30                                                                                   |
+| 0x22        | Back attack or preemptive strike                                                                                                           |                                                                                                |
+| 0x23        | Camera shot being played, 0 if none                                                                                                        |                                                                                                |
+| 0x24        | Size of the model, 4096 = normal                                                                                                           | same, see [below](#size-0x24-to-0x27)                                                          |
+| 0x25 - 0x27 | Size on X (width), Y (height), Z (depth), 4096 = normal                                                                                    | same                                                                                           |
+| 0x28        | 1 while a magic, GF or limit effect runs                                                                                                   |                                                                                                |
+| 0x29        | Number of targets of the action, missed ones included                                                                                      |                                                                                                |
+| 0x2A        | Radius of the model, used by 0x11                                                                                                          | same                                                                                           |
+| 0x2B        |                                                                                                                                            | [Camera category](../information-stats/#byte-246-camera-category) read by the camera sequences |
+| 0x2C        | Original position, Z                                                                                                                       | Moves the entity there on Z, and makes it its original position                                |
+| 0x2D        |                                                                                                                                            | Height of the **target**, 4096 = normal: flattens it                                           |
+| 0x2E        | 1 if another entity is busy: its sequence cannot be interrupted, or it is fading. Dead, stopped and petrified ones do not count            |                                                                                                |
+| 0x2F        |                                                                                                                                            | Value read by battle stage 137 (Edea's room)                                                   |
+| 0x30        |                                                                                                                                            | Tilts the **target** forward or backward                                                       |
+| 0x31        |                                                                                                                                            | Turns the **target** left or right                                                             |
+| 0x32        |                                                                                                                                            | Leans the **target** to one side                                                               |
+| 0x33        | Encounter id                                                                                                                               |                                                                                                |
+| 0x34        |                                                                                                                                            | Height of the **target's** position (negative = up)                                            |
+| 0x35        | Height of the target's cursor bone above its base                                                                                          |                                                                                                |
+| 0x36        | Height of the target's hit bone above its base                                                                                             |                                                                                                |
+| 0x37        | Not 0 if the entity is invisible                                                                                                           |                                                                                                |
+| 0x78 - 0x7F | Free variables. The main and the background sequence each have their own 8                                                                 | same                                                                                           |
+| 0xF0 - 0xFF | Free variables, lost at the next pause                                                                                                     | same                                                                                           |
+
+**Do not write 0x80 to 0xEF**: only the last 16 have room, the others overwrite the memory of the interpreter itself and can crash the
+game. The original game only uses 0xFB to 0xFF.
+
+### Showing and hiding parts (E5 0x20)
+
+A positive value N **shows** part N - 1, a negative value -N **hides** it. Everything is shown when the battle starts.
+
+![Fastitocalon with all its parts, then with value -2, -3 and -4: body, one claw and the other claw hidden]({{site.baseurl}}/assets/animseq/var_20.jpg)
+
+Fastitocalon hides its body and both claws to leave only its fin out of the ground, and shows them when it comes out.
+
+### Moving the model (0x0D to 0x0F)
+
+The three offsets follow the direction the entity faces, not the stage.
+
+![Raijin with offsets on 0x0D, 0x0E and 0x0F]({{site.baseurl}}/assets/animseq/var_0d_0f.jpg)
+
+This is how an attacker runs or jumps to its target: `92` turns it to face the target, the sequence reads the distance (0x11), then
+writes a growing part of it, negated, to 0x0F on each frame. See the [example](#example-the-attack-of-the-bite-bug).
+
+### Turning (0x17)
+
+4096 is a full turn. Neutral is **0 for the party and 2048 for monsters**.
+
+![Raijin with 0x17 at 2048, 3072, 4096 and 1024]({{site.baseurl}}/assets/animseq/var_17.jpg)
+
+- **It is a direction, not a movement.** To turn little by little, read it, add to it and write it back.
+- **It lasts** until something else writes it.
+- **These put it back to neutral:** the end of the sequence (`A2`), `AC`, `92` with several targets or itself, and the start of a magic
+  effect.
+- **`92` with one target replaces it** by the direction of that target: write 0x17 after `92`, never before.
+- **It does not show** on an entity kept in profile with `9C`, nor on a part linked with
+  `90`, which copies the direction of the first part.
+
+0x31 is the same on the target, with 0x30 and 0x32 for the two other axes. They come back to neutral when the target ends its own
+sequence.
+
+![Quistis as the target: turned with 0x31, tilted with 0x30, leaned aside with 0x32]({{site.baseurl}}/assets/animseq/var_30_32.jpg)
+
+0x2D and 0x34 change the height of the target and its place in the air. The target keeps them until something writes them again: put 4096
+and the old height back.
+
+![Quistis as the target: flattened and stretched with 0x2D, in the air with 0x34]({{site.baseurl}}/assets/animseq/var_2d_34.jpg)
+
+### Size (0x24 to 0x27)
+
+![Raijin at one and a half size with 0x24, then twice as wide, high and deep with 0x25, 0x26 and 0x27]({{site.baseurl}}/assets/animseq/var_24_27.jpg)
+
+### Bones of the effects (0x1D and 0x1E)
+
+Each model has a bone for the hit effects and one for the selection cursor, from which its sounds come too. A sequence can change them,
+for a monster that opens or lies down. Add 0x80 to the bone number for its tip instead of its joint.
+
+![The same effect after 0x1D was set to the chest, a leg, the staff by the hand and the staff toward its tip]({{site.baseurl}}/assets/animseq/var_1d.jpg)
+
+## Multi-part monsters (opcode 90)
+
+`90 XX` links the entity to another one: XX < 3 breaks the whole chain, 3 to 0x0F = a slot, 0x10 and above = the loaded monster with this
+com_id. Two effects: a sequence started on one of them starts **with the same number on every part**, and every part takes the position and
+the direction of the first one.
 
 Some monsters are drawn as several monsters of the same encounter, tied together by opcode `90`.
 Seifer is one: his files (c0m085-c0m087, c0m128) hold his body only, the same mesh as his character
@@ -348,114 +473,98 @@ file `d6c014`. His gunblade is a separate monster named **Gunblade** (c0m082, or
 placed at the same position in the encounter and not targetable. Monsters never get a weapon
 file: only characters do.
 
-| What                     | How the game does it                                                                                                                                                                                                                          |
-|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| The link                 | `90 XX` puts the entity in a circular chain (next link at entity +140). Seifer links himself to slot 4 (the Gunblade's encounter slot 1), the Gunblade links itself to slot 3                                                              |
-| Sequences                | `QueueChainTransformation` starts a sequence on the whole chain: each part starts **its own** sequence with the same index. A part plays the animations of its sequence N, not the head's animation numbers (c0m087's sequence 0 plays anim 0, its Gunblade c0m142's sequence 0 plays anim 13) |
-| Position and orientation | at the end of the per-entity task, each part copies the 0x20-byte transform (rotation, scale, position) of the chain head, the lowest slot                                                                                                    |
+| What                     | How the game does it                                                                                                                                                                                                                                                                            |
+|--------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| The link                 | `90 XX` puts the entity in a circular chain. Seifer links himself to slot 4 (the Gunblade's encounter slot 1), the Gunblade links itself to slot 3                                                                                                                                              |
+| Sequences                | The game starts a sequence on the whole chain: each part starts **its own** sequence with the same index. A part plays the animations of its sequence N, not the head's animation numbers (c0m087's sequence 0 plays anim 0, its Gunblade c0m142's sequence 0 plays anim 13)                    |
+| Position and orientation | on each frame, each part copies the position, direction and size of the chain head, the lowest slot                                                                                                                                                                                             |
 | Pose                     | each part poses its own skeleton with its own animation, its own skeleton scale (skeleton header +2) and its own root track. The Gunblade's scale is 195 for Seifer's 188, and its root track is stored divided by the same ratio, so it lands exactly where `d6w033` lands on character Seifer |
-| Scan                     | `MAG_040_SCAN_FindScannedEntities` takes the whole chain of the scanned monster, so the Scan screen shows and turns the parts with it                                                                                                          |
+| Scan                     | `MAG_040_SCAN_FindScannedEntities` takes the whole chain of the scanned monster, so the Scan screen shows and turns the parts with it                                                                                                                                                           |
 
 Linked monsters of the vanilla encounters (scene.out), found from the opcode `90` of their sequences:
 
-| Head                          | Parts                                  | Encounters |
-|-------------------------------|----------------------------------------|------------|
-| Seifer (c0m085, c0m086)       | Gunblade (c0m082)                      | 195, 119   |
-| Seifer (c0m087)               | Gunblade (c0m142)                      | 120        |
-| Seifer (c0m128)               | Gunblade (c0m082)                      | 795        |
-| Fake President (c0m075)       | Gerogero (c0m034)                      | 104        |
-| Fake President (c0m075)       | Gunblade (c0m142)                      | 832        |
-| Abadon (c0m103)               | Abadon (c0m104)                        | 216        |
-| Mobile Type 8 (c0m105)        | Left Probe (c0m106), Right Probe (c0m107) | 794     |
-| Adel (c0m112)                 | Rinoa (c0m113)                         | 796        |
+| Head                    | Parts                                     | Encounters |
+|-------------------------|-------------------------------------------|------------|
+| Seifer (c0m085, c0m086) | Gunblade (c0m082)                         | 195, 119   |
+| Seifer (c0m087)         | Gunblade (c0m142)                         | 120        |
+| Seifer (c0m128)         | Gunblade (c0m082)                         | 795        |
+| Fake President (c0m075) | Gerogero (c0m034)                         | 104        |
+| Fake President (c0m075) | Gunblade (c0m142)                         | 832        |
+| Abadon (c0m103)         | Abadon (c0m104)                           | 216        |
+| Mobile Type 8 (c0m105)  | Left Probe (c0m106), Right Probe (c0m107) | 794        |
+| Adel (c0m112)           | Rinoa (c0m113)                            | 796        |
 
 FF8UltimateEditor's Ifrit 3D view and Xu's Scan preview draw a monster's linked parts when
 scene.out is open.
 
-### B0/B4 flag byte
+## Example: the attack of the Bite Bug
 
-The second byte of B0/B4 defines the parameter count and the effect placement:
+Its normal attack: it flies to the target, bites three times and flies back.
 
-| Bit                    | Meaning                                                                                                                                                                                                                  |
-|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 0x01                   | One more byte (effect param 1)                                                                                                                                                                                           |
-| 0x02                   | One more byte (effect param 2; bit 7 of it is forced from the camera angle)                                                                                                                                              |
-| 0x04                   | One more byte (effect param 3)                                                                                                                                                                                           |
-| 0x08                   | Spawn the effect at a specific bone → one more byte (bone id). **Warning**: the game consumes this byte only when the attack hits; on a miss (B4) it would be executed as the next opcode. Vanilla data avoids this case |
-| 0x10                   | Spawn the effect at a random bone (no extra byte)                                                                                                                                                                        |
-| 0x20                   | Flip the effect direction (used with 0x08/0x10)                                                                                                                                                                          |
-| 0x40                   | Custom position → three more int16 LE (x, y, z)                                                                                                                                                                          |
-| none of 0x08/0x10/0x40 | Spawn the default effect on the entity                                                                                                                                                                                   |
+**Fly to the target**
 
-### Example
+| Bytes                           | Meaning                                                                          |
+|---------------------------------|----------------------------------------------------------------------------------|
+| `C3 11` `C5 64` `E5 FF`         | FF = how far to go: distance to touch the target, + 100                          |
+| `C1 00` `CB FF` `E5 02`         | variable 2 = - FF: negative = toward the target                                  |
+| `BB`                            | Print the name of the attack                                                     |
+| `08`                            | Play animation 08 and wait                                                       |
+| `A0 09`                         | Play animation 09 (flying) without waiting                                       |
+| `C3 0A` `E5 7F`                 | 7F = number of frames of this animation: the loop runs once per frame            |
+| `C3 02` `C9 00` `E5 FF`         | *Start of the loop.* FF = variable 2                                             |
+| `C3 FF` `CF 09` `E5 FE`         | FE = FF \* current frame                                                         |
+| `C3 FE` `D3 0A` `E5 FD`         | FD = FE / number of frames: from 0 to the whole way                              |
+| `C1 00` `C7 FD` `E5 0F`         | Forward offset = FD: the model slides to the target                              |
+| `A1`                            | Wait for the next frame                                                          |
+| `C3 7F` `C5 FF` `E5 7F` `E7 E1` | 7F = 7F - 1. While it is above 0, back to the start of the loop, 31 bytes before |
 
-Normal attack sequence of the Bite Bug, fully annotated:
+**Bite three times**
 
-**Walk toward the target:**
+| Bytes                                 | Meaning                                                                                   |
+|---------------------------------------|-------------------------------------------------------------------------------------------|
+| `A0 0A` `B9 06`                       | Play animation 0A (bite), wait 6 frames                                                   |
+| `97 02 01`                            | Sound 2 of the Bite Bug from the target's side, or the miss sound                         |
+| `BF 04`                               | The target flinches: it plays its sequence 04                                             |
+| `B4 1A 00` `B9 04`                    | Effect 1A on the target, wait 4 frames                                                    |
+| `97 02 01` `BF 04` `B4 1A 00` `B9 04` | Second bite                                                                               |
+| `97 02 01` `B4 1A 00`                 | Third bite                                                                                |
+| `AA`                                  | Apply the damage                                                                          |
+| `C3 08` `DA 80` `E5 08`               | Raise flag 0x80: the action is over, the next one can start while the Bite Bug flies back |
+| `C3 08` `D9 08` `E5 08` `A1`          | Raise flag 0x08: wait for the end of the animation                                        |
 
-- `C3 11`: current_value = adjusted speed factor (distance-scaled)
-- `C5 64`: current_value += 100
-- `E5 FF`: stack[0xFF] = current_value
-- `C1 00`: current_value = 0
-- `CB FF`: current_value -= stack[0xFF] (negate: total distance to cover)
-- `E5 02`: local var e5[2] = current_value
-- `BB`: print the attack name
-- `08`: play animation 08 and wait (attack stance)
-- `A0 09`: play animation 09 without waiting (fly forward)
-- `C3 0A`: current_value = total frames of the current animation
-- `E5 7F`: E5_7F_save[0] = current_value (loop counter = frame count)
-- **loop start:**
-- `C3 02` `C9 00` `E5 FF`: stack[0xFF] = e5[2]
-- `C3 FF` `CF 09` `E5 FE`: stack[0xFE] = e5[2] * current_frame
-- `C3 FE` `D3 0A` `E5 FD`: stack[0xFD] = e5[2] * current_frame / total_frames (linear interpolation)
-- `C1 00` `C7 FD`: current_value = stack[0xFD]
-- `E5 0F`: write the forward position offset (negative → toward the target): the model slides at the target
-- `A1`: yield (resume next frame)
-- `C3 7F` `C5 FF` `E5 7F`: decrement the loop counter
-- `E7 E1`: if counter > 0, jump back 0x100-0xE1 = 31 bytes (loop start)
+**Fly back**
 
-**Bite three times:**
-
-- `A0 0A`: play animation 0A without waiting (bite)
-- `B9 06`: wait 5 frames
-- `97 02 01`: play actor sound 02, volume from the target's position
-- `BF 04`: if the attack connected, trigger hit sequence 04 on the target
-- `B4 1A 00`: apply hit reaction + spawn hit effect 0x1A on the target (default placement)
-- `B9 04`: wait 3 frames
-- `97 02 01` `BF 04` `B4 1A 00`: second bite
-- `B9 04` `97 02 01` `B4 1A 00`: third bite
-- `AA`: apply the action result (damage/status) to all targets
-- `C3 08` `DA 80` `E5 08`: state flags |= 0x80
-- `C3 08` `D9 08` `E5 08`: state flags |= 0x08
-- `A1`: yield
-
-**Walk back:**
-
-- `A0 0B`: play animation 0B without waiting (fly back)
-- `C3 0A` `E5 7F`: loop counter = total frames
-- `C1 00` `CB 02` `E5 FF`: stack[0xFF] = -e5[2] (reverse direction)
-- `C3 FF` `CF 09` `E5 FE` `C3 FE` `D3 0A` `E5 FD`: interpolate as before
-- `C3 02` `C7 FD` `E5 0F`: forward offset = e5[2] + interpolated value (slides back home)
-- `A1`: yield
-- `C3 7F` `C5 FF` `E5 7F` `E7 E1`: decrement and loop
-- `0C`: play animation 0C and wait (landing)
-- `A2`: end of sequence (jump to the next queued/idle sequence)
+| Bytes                                           | Meaning                                                      |
+|-------------------------------------------------|--------------------------------------------------------------|
+| `A0 0B` `C3 0A` `E5 7F`                         | Play animation 0B without waiting, 7F = its number of frames |
+| `C1 00` `CB 02` `E5 FF`                         | *Start of the loop.* FF = the way back                       |
+| `C3 FF` `CF 09` `E5 FE` `C3 FE` `D3 0A` `E5 FD` | FD = the part of it already done, as before                  |
+| `C3 02` `C7 FD` `E5 0F` `A1`                    | Forward offset = variable 2 + FD                             |
+| `C3 7F` `C5 FF` `E5 7F` `E7 E1`                 | Next turn of the loop                                        |
+| `0C`                                            | Play animation 0C (landing) and wait                         |
+| `A2`                                            | End: back to the idle sequence                               |
 
 ## Function addresses
 
-FF8_EN.exe:
+FF8_EN.exe. The names are those of the IDA database; the older ones are still used by other pages and by FFNx's notes.
 
-| Function | Address | Description |
-|---|---|---|
-| `computeAnimationSequence` | 0x50DB40 | Byte-code VM interpreter shared by entity and camera sequences (verified IDA function) |
-| `AnimSeq_UpdateEntityPerFrame` | 0x504290 | Per-frame driver: runs the background sequence, resumes the main sequence (verified IDA function) |
-| `initAnimationSequenceAtStartBattle` | 0x5027D0 | Per-entity battle-start init; queues sequence 8 and sets `basedAnimSeq` (verified IDA function) |
-| `AnimSeq_ReadSpecialVar_C3` | 0x5044B0 | C3-family special variable reader (verified IDA function) |
-| `AnimSeq_WriteSpecialVar_E5` | 0x5048E0 | E5-family special variable writer (verified IDA function) |
-| `AnimSeq_DispatchActionOpcode` | 0x504BB0 | Opcode dispatcher for entity sequences (verified IDA function) |
-| `pre_pre_linkedToAnimationSequence` | 0x502AB0 | Per-frame entity transform build; rotates the 0x0D-0x0F offset vector by the entity's base rotation before applying it; a multi-part chain member then copies the chain head's transform |
-| `QueueChainTransformation` | 0x505C00 | Starts a sequence on an entity, or on every member of its multi-part chain |
-| `AnimSeq_StartSeqOnWholeChain_Task` | 0x505C70 | Task that starts the same sequence index on each chain member |
-| `Battle_EntityChainLowest` | 0x501FF0 | The chain head: the member with the lowest slot |
-| `BattleModel_BuildBoneMatricesFromPose` | 0x508C90 | Poses a model's skeleton: root bone scaled by the skeleton scale, root at scale * root position >> 8 |
-| `TransformCoordinateToCameraSpace` | 0x56C820 | Transforms the rotated offset vector into camera space |
+| Function                                | Address  | Older name                           | Description                                                                                                      |
+|-----------------------------------------|----------|--------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `AnimSeq_RunOpcodes`                    | 0x50DB40 | `computeAnimationSequence`           | The interpreter, shared by the entities and the camera: calculations and jumps                                   |
+| `AnimSeq_UpdateEntityPerFrame`          | 0x504290 |                                      | Runs the background and main sequences of an entity, on each frame                                               |
+| `AnimSeq_DispatchActionOpcode`          | 0x504BB0 |                                      | Opcodes below C0                                                                                                 |
+| `AnimSeq_ReadSpecialVar_C3`             | 0x5044B0 |                                      | Reads a variable                                                                                                 |
+| `AnimSeq_WriteSpecialVar_E5`            | 0x5048E0 |                                      | Writes a variable                                                                                                |
+| `AnimSeq92_SetupTargetingContext`       | 0x50D300 |                                      | Opcode 92: distance, direction, turns the attacker                                                               |
+| `AnimSeqB0B4_SpawnHitEffect`            | 0x505900 | `ProcessAttackerPostHitSequence`     | Opcodes B0 and B4                                                                                                |
+| `AnimSeq_PlaySoundOpcode`               | 0x505AB0 | `linkedToSoundAnimSeq`               | Sound opcodes                                                                                                    |
+| `BattleEntity_UpdateVisibilityFade`     | 0x50C110 |                                      | Fades of opcode A8                                                                                               |
+| `BattleEntity_InitAnimationTask`        | 0x5027D0 | `initAnimationSequenceAtStartBattle` | Start of the battle: sequence 8, base sequence 1                                                                 |
+| `BattleEntity_TickAnimationAndRender`   | 0x502AB0 | `pre_pre_linkedToAnimationSequence`  | Builds the position, direction and size of the entity on each frame; a linked part copies those of the first one |
+| `BattleEntity_ResetRotation`            | 0x502070 | `resetBasedRotation`                 | Direction back to neutral                                                                                        |
+| `AnimSeq_StartOnEntityOrChain`          | 0x505C00 | `QueueChainTransformation`           | Starts a sequence on an entity, or on every part of a multi-part monster                                         |
+| `AnimSeq_StartSeqOnWholeChain_Task`     | 0x505C70 |                                      | Starts the same sequence number on each part                                                                     |
+| `Battle_EntityChainLowest`              | 0x501FF0 |                                      | First part of a multi-part monster: the lowest slot                                                              |
+| `BattleModel_BuildBoneMatricesFromPose` | 0x508C90 |                                      | Poses the skeleton: root bone and root position scaled by the skeleton scale                                     |
+
+The three rotations are `int16` at entity +0x0C (X axis, 0x30), +0x0E (Y axis, 0x17 and 0x31) and +0x10 (Z axis, 0x32).

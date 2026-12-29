@@ -131,7 +131,7 @@ Every frame, the per-entity renderer:
 
 1. Draws the shadow quad (unless hidden).
 2. Composes the camera × entity-scale matrix, then multiplies it through every bone of the [skeleton](../skeleton/) skeleton (the per-bone results live in the bones' runtime matrix area).
-3. For each geometry object whose bit is set in the entity's **visibility bitmask** (`some_flag_data`; bits are cleared by [animation sequences](../animation-sequences/) `E5 0x20` hide-part and the `A6` detach opcode):
+3. For each geometry object whose bit is set in the entity's **visibility bitmask** (`some_flag_data`; bits are cleared by [animation sequences](../animation-sequences/) `E5 0x20` with a negative value, by the `81` fade-out and by the `A6` detach opcode):
    - transforms each Vertice Data batch with its bone matrix into a screen-space pool (x, y, depth + clip flags per vertex);
    - walks the four primitive lists; each face is dropped if any vertex is off-screen/clipped, if all its vertices are outside the same frustum plane, or if it is back-facing (screen-space cross product);
    - emits the GPU packet into the ordering table at `min(vertex depths) + depth bias`.
