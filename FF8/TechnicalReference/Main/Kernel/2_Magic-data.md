@@ -138,7 +138,7 @@ dispatched it would run no hits at all. The GF compatibility bytes are the neutr
 ### J-Elem defense value
 
 When the spell is junctioned to an Elem-Def slot, each element ticked in J-Elem defense
-(`0x22`) gains `value × stock / 100` on top of the neutral 800, capped at 1000 (100% absorb).
+(`0x22`) gains `⌊value × stock / 100⌋` on top of the neutral 800, capped at 1000 (100% absorb).
 The byte is unsigned and only added, so retail characters can never be weak to an element;
 retail values go up to 200 (Holy, Quake, Aero). The full mechanics are on the
 [Element System]({{site.baseurl}}/technical-reference/battle/element-system/) page, including

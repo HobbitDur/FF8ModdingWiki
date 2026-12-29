@@ -118,7 +118,7 @@ fresh-input latch ticks (`ctx+33`):
   (starts 75, caps 250); press during a danger phase → reset to 75. Phase expiry
   re-rolls: safe→danger `15×rand(1..3)`, danger→safe `15×(rand(1..3)+rand(1..3))`.
   The total window and current phase tick down together; window exhausted → apply
-  `damage × boost/100`. Untouched gauge → 100.
+  `⌊damage × boost/100⌋`. Untouched gauge → 100.
 - A 4-tick freshness budget (`byte_209CEFD`, set to 4 on fresh ticks, −1 per UI tick)
   gates input processing; at the vanilla 15 Hz latch it hits 0 on the 4th tick, so
   vanilla PC silently ignores input on 1 of every 4 UI ticks — at a 30/60 Hz latch it

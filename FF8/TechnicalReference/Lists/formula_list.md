@@ -8,23 +8,42 @@ permalink: /technical-reference/list/formula/
 
 Here you'll find all formula as found in the game
 
+## Rounding {#rounding}
+
+The game only uses whole numbers: **every division is rounded down before the next step**. In the formulas below,
+$$\lfloor x \rfloor$$ marks each place where it happens. Rounding only once at the end, or merging two divisions into one,
+gives a result 1 point off, sometimes 2. It shows mostly at a low level, where the damage is small.
+
+Example, a physical attack with Power 18, STR 6 and VIT 10, average roll (256):
+
+| Step | Calculation | Result |
+|------|-------------|--------|
+| 1    | `⌊6² / 16⌋` | 2 |
+| 2    | `⌊(265 − 10) × (6 + 2) / 256⌋` | 7 |
+| 3    | `⌊18 × 7 / 16⌋` | 7 |
+| 4    | `⌊256 × 7 / 256⌋` | **7** |
+
+The same numbers rounded only once, at the end, give 9.24, so **9**: 2 points too many.
+
+{: .note }
+>The divisions round toward zero, so a negative number (an absorbed element) is rounded up. The few halvings done with a
+>shift (`>> 1`) round down.
+
 # Magic
 
 ## Classic
 
 $$
-\text{Damage} =\left (\text{AttackerMag} + \text{Power} \right) 
-\times \frac{265 - \text{TargetSpr}}{4} \times \frac{\text{Power}}{256} 
-\times \frac{[0..32] + 240}{256}
+\text{Damage} = \Big\lfloor ([0..32] + 240) \times \big\lfloor \text{Power} \times \lfloor (265 - \text{TargetSpr}) \times (\text{AttackerMag} + \text{Power}) / 4 \rfloor / 256 \big\rfloor / 256 \Big\rfloor
 $$
 
 {: .note }
->`ComputeMagicAndGFDamage` reads TargetSpr from the same `BATTLE_SLOT_DATA[]` slot array for players and monsters: the SPR term is one shared code path. The only monster-related asymmetry found is on the attacker side: if the caster is a monster, magic damage dealt is halved after this formula.
+>`ComputeMagicAndGFDamage` reads TargetSpr from the same `BATTLE_SLOT_DATA[]` slot array for players and monsters: the SPR term is one shared code path. The only monster-related asymmetry found is on the attacker side: if the caster is a monster, magic damage dealt is halved (rounded down) after this formula. Then the [modifiers](#damage-modifiers) apply.
 
 ## Demi, Percent
 
 $$
-\text{Damage} = \frac{\text{AttackPower} \times \text{TargetCurrentHP}}{16}
+\text{Damage} = \left\lfloor \frac{\text{AttackPower} \times \text{TargetCurrentHP}}{16} \right\rfloor
 $$
 
 {: .note }
@@ -39,32 +58,28 @@ $$
 `LevelMod`/`PowerMod` = the `levelMod`/`powerMod` tail bytes (offsets 0x83/0x82).
 
 $$
-\text{Damage} = 
-\left
-(\text{LevelMod} \times 
-\frac{\text{Level}}{10} + \text{Power} + \text{PowerMod} \right) \times \frac{265 - 
-\text{TargetSpr}}{8} \times \frac{\text{Power}}{256} \times \frac{\text{Boost}}{100} 
-\times \frac{100 + \text{SummonMagBonus}}{100} \times \frac{[0..32] + 240}{256}
+\text{Base} = \Big\lfloor \text{Power} \times \big\lfloor (265 - \text{TargetSpr}) \times (\lfloor \text{LevelMod} \times \text{Level} / 10 \rfloor + \text{Power} + \text{PowerMod}) / 8 \big\rfloor / 256 \Big\rfloor
 $$
 
-### Modifiers
-#### Monsters
+$$
+\text{Damage} = \Big\lfloor ([0..32] + 240) \times \big\lfloor (100 + \text{SummonMagBonus}) \times \lfloor \text{Boost} \times \text{Base} / 100 \rfloor / 100 \big\rfloor / 256 \Big\rfloor
+$$
 
-If monster: 
-Damage = Damage / 2
+### Modifiers {#damage-modifiers}
 
-#### Elem
-If elem:
-Damage = Damage * (900 - ElemDef) / 100
+Magic and GF damage then go through these steps, in this order, each one rounded:
 
-#### Protective magic:
-If Shell:
-Damage = Damage / 2
+| Step | When | Damage |
+|------|------|--------|
+| Monster caster | Magic only, not GF | `⌊Damage / 2⌋` |
+| Shell | The target has Shell | `⌊Damage / 2⌋` |
+| Defend | The target has Defend | `⌊Damage / 2⌋` |
+| Element | The attack has an element | `⌊Damage × (900 − ElemDef) / 100⌋` |
 
 ## Diablos
 
 $$
-\text{Damage} = \frac{\text{TargetMaxHP} \times \text{Level}}{\text{PowerMod} - \text{LevelMod} + 100}
+\text{Damage} = \left\lfloor \frac{\text{TargetMaxHP} \times \text{Level}}{\text{PowerMod} - \text{LevelMod} + 100} \right\rfloor
 $$
 
 {: .note }
@@ -75,7 +90,7 @@ $$
 ## Cactuar
 
 $$
-\text{Damage} = 1000 \times \left(\frac{\text{AttackPower} \times \text{GFLevel}}{1000} + 1\right)
+\text{Damage} = 1000 \times \left(\left\lfloor \frac{\text{AttackPower} \times \text{GFLevel}}{1000} \right\rfloor + 1\right)
 $$
 
 {: .note }
@@ -90,7 +105,7 @@ $$
 ## Angelo recover
 
 $$
-\text{DamageHeal} = \frac{\text{Power} \times \text{TargetMaxHP}}{16}
+\text{DamageHeal} = \left\lfloor \frac{\text{Power} \times \text{TargetMaxHP}}{16} \right\rfloor
 $$
 
 # Item
@@ -105,12 +120,12 @@ $$
 ## Curative magic
 
 $$
-\text{DamageHeal} = \text{Power} \times  \frac{\text{Power} + \text{AttackerMagic} }{2} \times \frac{[0..32] + 240}{256} 
+\text{DamageHeal} = \big\lfloor \text{Power} \times ([0..32] + 240) \times \lfloor (\text{Power} + \text{AttackerMagic}) / 2 \rfloor / 256 \big\rfloor
 $$
 
 ### Protective magic:
 If Shell:
-DamageHeal = Damage / 2
+DamageHeal = ⌊DamageHeal / 2⌋
 
 ## Blue magic
 ### White wind
@@ -128,23 +143,35 @@ Base physical damage, straight from the engine (`ComputeWithDamageSTRFormula` an
 hit+crit-rolling `computeAttackPhysical` — identical arithmetic):
 
 $$
-\text{Damage} = \left\lfloor
-\frac{\text{AttackPower} \times (265 - \text{VIT}) \times \left(\text{STR} + \left\lfloor \frac{\text{STR}^2}{16} \right\rfloor\right)}{256 \times 16}
-\right\rfloor \times \frac{[0..32] + 240}{256}
+\text{Damage} = \Big\lfloor ([0..32] + 240) \times \big\lfloor \text{AttackPower} \times \lfloor (265 - \text{VIT}) \times (\text{STR} + \lfloor \text{STR}^2 / 16 \rfloor) / 256 \rfloor / 16 \big\rfloor / 256 \Big\rfloor
 $$
 
 where `AttackPower` = weapon attack power, `STR` = attacker STR (with the weapon's STR bonus added),
-`VIT` = target VIT (0 under Vit0/Meltdown or the ignore-VIT sub-formula). All divisions truncate.
+`VIT` = target VIT (0 under Vit0/Meltdown or the ignore-VIT sub-formula). The `/ 256` and the `/ 16` are two separate
+roundings: one division by 4096 does not give the same result.
 
 {: .warning }
 >The STR term is **`STR + STR²/16`**, not the widely-circulated `STR²/(16+STR)` — the two differ
->by an order of magnitude (for STR 128: 1152 vs 114). This page previously used the wrong term and
->a spurious `(CritDamage+40)/20` factor; neither is in the exe.
+>by an order of magnitude (for STR 128: 1152 vs 114). This page previously used the wrong term, and
+>a `(CritDamage+40)/20` factor that only exists for the [gunblade](#physical-gunblade).
 
-Then `HpModifierComputationForPhysical` applies, in order: **Protect** ÷2, **Back Attack**
-×2, **Critical** ×2, **Zombie target** ÷2, and the elemental term
-`dmg += dmg × elemAttack% × (800 − elemDef)/10000`. (VIT is read from the same `BATTLE_SLOT_DATA[]`
+Then `HpModifierComputationForPhysical` applies, in order: **Protect** `⌊dmg / 2⌋`, **Back Attack**
+×2, **Critical** ×2, **Zombie target** `⌊dmg / 2⌋`, and the elemental term
+`dmg += ⌊dmg × elemAttack% × (800 − elemDef) / 10000⌋`. (VIT is read from the same `BATTLE_SLOT_DATA[]`
 slot array for players and monsters — one shared code path.)
+
+## Gunblade {#physical-gunblade}
+
+Squall's and Seifer's Attack, and the Renzokuken hits before the finisher, have their own copy of the formula
+(`Damage_ComputeGunblade`):
+
+$$
+\text{Damage} = \Big\lfloor ([0..32] + 240) \times \text{Trigger} \times \big\lfloor \text{AttackPower} \times \lfloor (265 - \text{VIT}) \times (\text{STR} + \lfloor \text{STR}^2 / 16 \rfloor) / 256 \rfloor / 32 \big\rfloor / 256 \Big\rfloor
+$$
+
+`Trigger` = `⌊CritDamage / 20⌋ + 2`: **2** for a normal hit, **3** for a well-timed R1 (×1.5). There is no critical roll.
+The code writes the `/ 32` as `× 4 / 128`, which gives the same result. As the division comes before the ×2, a normal hit can deal 1 less than the classic formula with the same numbers. The modifiers
+that follow are the same.
 
 ## Compute crit {#compute-crit}
 
@@ -173,8 +200,8 @@ $$
 \qquad(\text{clamped} \ge 0)
 $$
 
-The attack lands if `255 × hit% / 100 ≥ rand(0..255)`. **`HitRate = 255` always hits** (the roll is
-skipped); **Darkness** quarters `HitRate` first; **Sleep/Stop** targets are always hit.
+The attack lands if `⌊255 × hit% / 100⌋ ≥ rand(0..255)`. **`HitRate = 255` always hits** (the roll is
+skipped); **Darkness** quarters `HitRate` first (rounded down); **Sleep/Stop** targets are always hit.
 
 ## Status inflict chance {#status-accuracy}
 
@@ -187,8 +214,8 @@ individually decompiled — nothing here is inferred from the byte's *name* alon
 
 | Attack Types | Function | Behaviour |
 |---|---|---|
-| Physical Attack, % Physical Damage, Renzokuken Finisher, Squall Gunblade Attack, Kamikaze, Everyone's Grudge, Physical Attack (Ignore Target VIT) | `Battle_ApplyStatusWithResistRoll` via the STR/VIT physical core | `chance = accuracy + STR/4 − VIT/4 − resistance`, rolled |
-| Magic Attack, % Magic Damage, GF, GF (Ignore Target SPR), % GF Damage, Magic Attack (Ignore Target SPR), LV? Attack, Magic damage from step count (`0x21`) | same roll, via `Damage_ComputeMagicAndGF`'s MAG/SPR path | `chance = accuracy + MAG/4 − SPR/4 − resistance`, rolled |
+| Physical Attack, % Physical Damage, Renzokuken Finisher, Squall Gunblade Attack, Kamikaze, Everyone's Grudge, Physical Attack (Ignore Target VIT) | `Battle_ApplyStatusWithResistRoll` via the STR/VIT physical core | `chance = accuracy + ⌊STR/4⌋ − ⌊VIT/4⌋ − resistance`, rolled |
+| Magic Attack, % Magic Damage, GF, GF (Ignore Target SPR), % GF Damage, Magic Attack (Ignore Target SPR), LV? Attack, Magic damage from step count (`0x21`) | same roll, via `Damage_ComputeMagicAndGF`'s MAG/SPR path | `chance = accuracy + ⌊MAG/4⌋ − ⌊SPR/4⌋ − resistance`, rolled |
 | Curative Item, White Wind, Give Percentage HP (Angelo Recover) | `Damage_ComputeCurativeItemSpecial` | `cures if accuracy > rand(1..100)` — flat %, no stat terms. **Cures** the listed statuses, doesn't inflict them |
 | Curative Magic, Curative Magic % of target's Max HP (`0x15`) | `Damage_ComputeCurativeMagic` | `checkDoubleStatusApply` runs **unconditionally** — `HIT_ATTACK_ACCURACY` is never read. **Byte is dead** |
 | Revive, Revive At Full HP | `GetReviveHP` | Clears Death unconditionally if present and not sealed — accuracy never read. **Byte is dead**, except reviving a Zombie-status target instead deals unmissable magic damage via the Magic-dispatch path |
@@ -202,7 +229,7 @@ individually decompiled — nothing here is inferred from the byte's *name* alon
 
 ```
 Battle_ApplyStatusWithResistRoll roll (the two confirmed-rolled rows above):
-chance = accuracy + atkStat/4 − tgtStat/4 − targetResistance
+chance = accuracy + floor(atkStat/4) − floor(tgtStat/4) − targetResistance
 accuracy = 255      -> guaranteed (stat/resistance check skipped entirely)
 chance ≤ 0          -> fails (0%)
 accuracy 250..254   -> guaranteed, as long as chance > 0
@@ -358,14 +385,13 @@ for the rest; the final sum is clamped by `CapTo255`).
 magicJunctionnedValue is the junction value defined in kernel.bin for the stat.
 
 $$
-\text{charaStat} = \text{CapTo255}\left( 
-\text{charaBasedStat} 
-+ \text{charaLvl} \times \text{stat}_0 
-+ \frac{\text{charaLvl}}{\text{stat}_1}
-+ \text{stat}_2 
-- \frac{\text{charaLvl}}{\text{stat}_3}
-+ \frac{\text{magicJunctionnedValue} \times \text{magicAmount}}{100} 
-\right)
+\begin{aligned}
+\text{charaStat} = \text{CapTo255}\Big( & \text{charaBasedStat} + \text{charaLvl} \times \text{stat}_0
++ \left\lfloor \frac{\text{charaLvl}}{\text{stat}_1} \right\rfloor
++ \text{stat}_2
+- \left\lfloor \frac{\text{charaLvl}}{\text{stat}_3} \right\rfloor \\
+& + \left\lfloor \frac{\text{magicJunctionnedValue} \times \text{magicAmount}}{100} \right\rfloor \Big)
+\end{aligned}
 $$
 
 
@@ -374,34 +400,26 @@ $$
 strBonus is 0 if we don't compute STR
 
 $$
-\text{statResult} = \frac{\text{charaLvl}^2}{\text{stat}_3}
-$$
-
-$$
-\text{statResult} = \text{CapTo255}\left( 
-\text{charaBasedStat} 
-+ \text{strBonus} 
-+ \frac{\text{stat}_2 
-+ \frac{\text{charaLvl} \times \text{stat}_0}{10} 
-+ \frac{\text{charaLvl}}{\text{stat}_1} - \left( \frac{\text{getLow32bit}(\text{statResult})
-- \text{getHigh32bit}(\text{statResult})}{2} \right)}{4}
-+ \frac{\text{magicJunctionnedValue} \times \text{magicAmount}}{100} 
-\right)
+\begin{aligned}
+& \text{charaStat} = \text{CapTo255}\Big( \text{charaBasedStat} + \text{strBonus} + \left\lfloor \frac{\text{magicJunctionnedValue} \times \text{magicAmount}}{100} \right\rfloor \\
+& \qquad + \Big\lfloor \big( \text{stat}_2 + \lfloor \text{charaLvl} \times \text{stat}_0 / 10 \rfloor + \lfloor \text{charaLvl} / \text{stat}_1 \rfloor
+- \lfloor \lfloor \text{charaLvl}^2 / \text{stat}_3 \rfloor / 2 \rfloor \big) / 4 \Big\rfloor \Big)
+\end{aligned}
 $$
 
 ### HP
 
 $$
-\text{charaHP} = \text{charaBaseMaxHP} 
-+ \text{charaLvl} \times \text{hp}_0 
-- \frac{10 \times \text{charaLvl}^2}{\text{hp}_1}
-+ \text{hp}_2
-+ \text{magicAmount} \times \text{magicJunctionnedValue}
+\begin{aligned}
+\text{charaHP} = {} & \text{charaBaseMaxHP} + \text{charaLvl} \times \text{hp}_0
+- \left\lfloor \frac{10 \times \text{charaLvl}^2}{\text{hp}_1} \right\rfloor + \text{hp}_2 \\
+& + \text{magicAmount} \times \text{magicJunctionnedValue}
+\end{aligned}
 $$
 
 {: .note }
 >Only 3 of HP's 4 coefficients are used: `hp_3` (the 4th byte) is never read. There is no cap
->in this function; the final battle max-HP is `junctionMultiplier% × charaHP`, capped at 9999.
+>in this function; the final battle max-HP is `⌊charaHP × junctionMultiplier% / 100⌋`, capped at 9999.
 
 
 ## Monster stat
@@ -414,7 +432,7 @@ SPR, SPD, EVA use the linear curve. All divisions truncate.
 
 {: .note }
 >`updateStatChange` applies a final per-monster multiplier to every battle stat:
->`finalStat = CapTo255(curveResult × statMult / 10)`. `statMult` defaults to **10 (×1.0)**, so
+>`finalStat = CapTo255(⌊curveResult × statMult / 10⌋)`. `statMult` defaults to **10 (×1.0)**, so
 >the curve formulas below give the base value; AI scripts can scale a stat via this byte.
 
 ### HP
@@ -514,7 +532,7 @@ MagicQuantity is the number of magic in the draw magic defined in the c0m file (
 
 
 $$
-\text{NumberMagDraw} = \frac{\left( \frac{\text{CharaLvl} - \text{MonsterLvl} + 10}{2} - \text{MagicDrawResist} + [1..32] + \text{MagChara} \right)}{5} - \text{MagicQuantity}
+\text{NumberMagDraw} = \left\lfloor \frac{ \left\lfloor \frac{\text{CharaLvl} - \text{MonsterLvl} + 10}{2} \right\rfloor - \text{MagicDrawResist} + [1..32] + \text{MagChara} }{5} \right\rfloor - \text{MagicQuantity}
 $$
 
 ## Draw → Cast damage {#draw-cast}
@@ -711,12 +729,12 @@ Renzokuken finisher bits.
 subtracts it). `HPMod_1/2/3` = the `gfHPModifier1/2/3` bytes at kernel offsets 0x14/0x15/0x16.
 
 $$
-\text{GFHP} = \text{HPMod}_3 + \text{GFLvl} \times \text{HPMod}_1 + \frac{10 \times \text{GFLvl}^2}{\text{HPMod}_2}
+\text{GFHP} = \text{HPMod}_3 + \text{GFLvl} \times \text{HPMod}_1 + \left\lfloor \frac{10 \times \text{GFLvl}^2}{\text{HPMod}_2} \right\rfloor
 $$
 
 {: .note }
 >No clamp in this function; the caller `computeGFBattleStats` does
->`gf_hp = percentHPBonus% × GFHP` (default ×1.0, raised by HP-Up abilities), capped at 9999.
+>`gf_hp = ⌊GFHP × percentHPBonus% / 100⌋` (default ×1.0, raised by HP-Up abilities), capped at 9999.
 
 ## GF exp for next level needed
 
@@ -724,7 +742,7 @@ $$
 `nextLevelModifier1/2` bytes at kernel offsets 0x18/0x19.
 
 $$
-\text{GFNextLevelExp} = \frac{\text{GFLvl}^2 \times \text{NextLvlMod}_2}{256} + 10 \times \text{GFLvl} \times \text{NextLvlMod}_1
+\text{GFNextLevelExp} = \left\lfloor \frac{\text{GFLvl}^2 \times \text{NextLvlMod}_2}{256} \right\rfloor + 10 \times \text{GFLvl} \times \text{NextLvlMod}_1
 $$
 
 # Function addresses
@@ -736,6 +754,7 @@ Reverse-engineering addresses for the functions referenced above, for readers wh
 | `ComputeMagicAndGFDamage`                          | 0x491ad0  |
 | `ComputeWithDamageSTRFormula`                      | 0x492c40  |
 | `computeAttackPhysical`                            | 0x492e10  |
+| `Damage_ComputeGunblade`                           | 0x48f480  |
 | `HpModifierComputationForPhysical`                 | 0x48f600  |
 | `Damage_RollCrit`                                  | 0x492b30  |
 | `Battle_DamageGettingRelated`                      | 0x4922b0  |

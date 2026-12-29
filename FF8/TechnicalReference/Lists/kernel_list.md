@@ -311,7 +311,7 @@ reads *"default case, cases 14, 30, 31"*, i.e. `0x0E`, `0x1E` and `0x1F` have **
 
 **`0x15` — Curative Magic (% of target's Max HP).** Calls
 `Damage_ComputeCurativeMagic` (`0x493280`) with mode `8`, which computes
-`heal = Spell power × target MaxHP / 16`. It is the *magic-path* twin of `0x20`
+`heal = ⌊Spell power × target MaxHP / 16⌋`. It is the *magic-path* twin of `0x20`
 (Give Percentage HP / Angelo Recover), which runs the identical formula through
 `Damage_ComputeCurativeItemSpecial` mode `15`. The difference is the path, not the number:
 

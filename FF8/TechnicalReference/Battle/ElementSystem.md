@@ -128,8 +128,8 @@ The two formulas are linear in `elem_def`, and the multiplier keeps growing belo
 
 Two consumers read it:
 
-- `Damage_ApplyPhysicalModifiers`: `dmg += dmg * HIT_ELEMENT_PERCENT * (800 - elem_def[i]) / 10000`
-- `Damage_ComputeMagicAndGF`: `dmg = dmg * (900 - elem_def[i]) / 100`
+- `Damage_ApplyPhysicalModifiers`: `dmg += ⌊dmg * HIT_ELEMENT_PERCENT * (800 - elem_def[i]) / 10000⌋`
+- `Damage_ComputeMagicAndGF`: `dmg = ⌊dmg * (900 - elem_def[i]) / 100⌋`
 
 A Zombie target hit by Holy uses a forced value of **700** (double damage) instead of the
 stored resistance, in both paths.
@@ -137,7 +137,7 @@ stored resistance, in both paths.
 ### The Aura / Charged drain reads Thunder
 
 In `Damage_ApplyPhysicalModifiers`, the Charged-status melee drain bonus is computed as
-`attacker_maxHP / 10 * (900 - elem_def[2]) / 100` — i.e. scaled by the **attacker's Thunder
+`⌊⌊attacker_maxHP / 10⌋ * (900 - elem_def[2]) / 100⌋` — i.e. scaled by the **attacker's Thunder
 resistance**. Verified at byte level: `66 8B 88 58 7B D2 01` = `mov cx, [eax+1D27B58h]`, and
 `0x1D27B58 - BATTLE_SLOT_DATA(0x1D27B10) = 0x48` = `elem_def[2]`. The same read appears at
 `0x491622`. This looks like an original-code quirk rather than a deliberate design.

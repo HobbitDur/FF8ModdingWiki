@@ -10,57 +10,61 @@ permalink: /technical-reference/battle/formulas/
 
 # Battle formulas — decompiled from FF8_EN.exe
 
-Exact integer arithmetic as compiled in the PC executable (function addresses given; image base 0x400000). Where the code differs from commonly circulated formulas, the difference is flagged. Notation: `rand255` = uniform 0..255, `randVar = rand%33 + 240` (the ±6% damage variance factor, applied as `dmg × randVar / 256`).
+Exact integer arithmetic as compiled in the PC executable (function addresses given; image base 0x400000). Where the code differs from commonly circulated formulas, the difference is flagged. Notation: `rand255` = uniform 0..255, `randVar = rand%33 + 240` (the ±6% damage variance factor, applied as `⌊dmg × randVar / 256⌋`). `⌊ ⌋` marks a division rounded down (toward zero) before the next step: the game never keeps decimals, so rounding only at the end can be 1 off.
 
 ## Character stats (`Stat_ComputeCharaStat`)
 
 Kernel growth curve bytes A, B, C, D per stat; `J_val` = junctioned magic's junction value, `count` = magic quantity (0–100):
 
-* **STR/VIT/MAG/SPR**: `stat = weaponBonus(STR only) + (C + lvl·A/10 + lvl/B − (lvl²/D)/2)/4 + savedBonus + J_val·count/100`, capped 255
-* **SPD/LUCK**: `stat = bonus + lvl·A + lvl/B − lvl/D + savedBonus + J_val·count/100` (no /10, no level², no /4)
-* **Max HP** (`Stat_ComputeCharaMaxHP`): `HP = savedBonus + C + lvl·A − 10·lvl²/B + hpJ_val·count` — ⚠ the HP junction term has **no /100 divisor**
-* **HIT** (`Stat_ComputeCharaHit`): `weapon.attackParameter + hitJ·count/100`; **EVA** (`Stat_ComputeCharaEva`): `SPD/4 + evaJ·count/100`
-* All stats are then scaled by the Stat+X% ability multiplier (`× mult/100`, base 100); HP caps at 9999.
+* **STR/VIT/MAG/SPR**: `stat = weaponBonus(STR only) + ⌊(C + ⌊lvl·A/10⌋ + ⌊lvl/B⌋ − ⌊⌊lvl²/D⌋/2⌋)/4⌋ + savedBonus + ⌊J_val·count/100⌋`, capped 255
+* **SPD/LUCK**: `stat = bonus + lvl·A + ⌊lvl/B⌋ − ⌊lvl/D⌋ + savedBonus + ⌊J_val·count/100⌋` (no /10, no level², no /4)
+* **Max HP** (`Stat_ComputeCharaMaxHP`): `HP = savedBonus + C + lvl·A − ⌊10·lvl²/B⌋ + hpJ_val·count` — ⚠ the HP junction term has **no /100 divisor**
+* **HIT** (`Stat_ComputeCharaHit`): `weapon.attackParameter + ⌊hitJ·count/100⌋`; **EVA** (`Stat_ComputeCharaEva`): `⌊SPD/4⌋ + ⌊evaJ·count/100⌋`
+* All stats are then scaled by the Stat+X% ability multiplier (`⌊stat × mult/100⌋`, base 100); HP caps at 9999.
 
 ## Monster stats (`Stat_ComputeMonsterStats` / `Stat_ComputeMonsterStatCurve` / `Stat_ComputeMonsterMaxHP`)
 
-From the .dat info_stat 4-byte curves: **STR/MAG** `= (C + lvl·A/10 + lvl/B − (lvl²/D)/2)/4`; **VIT/SPR/SPD/EVA** `= C + lvl·A + lvl/B − lvl/D`; each is then scaled by the AI-controllable stat variable (`× var/10`), capped 255 from above only — the stat is stored in a byte, so a negative result (the Str/Mag L² term is subtracted and can overtake the rest at a high level) wraps around (−3 becomes 253). **HP** `= HP1·lvl²/20 + (HP1 + 100·HP3)·lvl + 10·HP2 + 1000·HP4`.
+From the .dat info_stat 4-byte curves: **STR/MAG** `= ⌊(C + ⌊lvl·A/10⌋ + ⌊lvl/B⌋ − ⌊⌊lvl²/D⌋/2⌋)/4⌋`; **VIT/SPR/SPD/EVA** `= C + lvl·A + ⌊lvl/B⌋ − ⌊lvl/D⌋`; each is then scaled by the AI-controllable stat variable (`⌊stat × var/10⌋`), capped 255 from above only — the stat is stored in a byte, so a negative result (the Str/Mag L² term is subtracted and can overtake the rest at a high level) wraps around (−3 becomes 253). **HP** `= ⌊HP1·lvl²/20⌋ + (HP1 + 100·HP3)·lvl + 10·HP2 + 1000·HP4`.
 
 ## Physical damage (`Damage_ComputePhysicalCore`)
 
 ```
-dmg = [ P × ((265 − VIT) × (STR + STR²/16) / 256) / 16 ] × randVar / 256
+dmg = ⌊ ⌊ P × ⌊(265 − VIT) × (STR + ⌊STR²/16⌋) / 256⌋ / 16 ⌋ × randVar / 256 ⌋
 ```
 
-Vit 0 sets VIT = 0. Hit roll (`Damage_RollPhysicalHit`): `255×(HIT + LUCK_atk/2 − EVA_tgt − LUCK_tgt)/100 ≥ rand255` (attacker Darkness quarters HIT); Sleep/Stop on target or accuracy 255 = auto-hit. Crit roll (`Damage_RollCrit`): `LUCK + critBonus ≥ rand255` → damage ×2. Modifiers (`Damage_ApplyPhysicalModifiers`): Protect ÷2, back attack ×2, zombie target ÷2; attack element: `dmg += dmg × elem% × (800 − elemDef)/10000`.
+Vit 0 sets VIT = 0. Hit roll (`Damage_RollPhysicalHit`): `⌊255×(HIT + ⌊LUCK_atk/2⌋ − EVA_tgt − LUCK_tgt)/100⌋ ≥ rand255` (attacker Darkness quarters HIT); Sleep/Stop on target or accuracy 255 = auto-hit. Crit roll (`Damage_RollCrit`): `LUCK + critBonus ≥ rand255` → damage ×2. Modifiers (`Damage_ApplyPhysicalModifiers`): Protect ÷2, back attack ×2, zombie target ÷2; attack element: `dmg += ⌊dmg × elem% × (800 − elemDef)/10000⌋`.
 
 ⚠ **Defend fully nullifies physical damage** (returns 0, *not* a ÷2). Every physical attack type is gated before the formula: the dispatcher (`Damage_DispatchByAttackType`, cases Attack / %-physical / Renzokuken finisher) and the built-in-roll variant (`Damage_ComputePhysicalWithHitCritRoll`, Everyone's Grudge / ignore-VIT) both bail out with `return 0` if the target has **Defend** (status_2 bit 19), **Invincible**, **Immune Physical attack** (status_2 bit 20), or **Petrify** (status_1). It is the same immunity gate for all four statuses — Defend behaves identically to Immune-Physical/Invincible here — and only the "ignore immunity" hit flag (`STATUS2_LINK_DRAIN_MAYBE_IGNORE_IMMUNITY`) bypasses it. Defend does **not** protect against magic/GF, where it only halves — see below.
 
-**Gunblade** (`Damage_ComputeGunblade`): `dmg = [(CRIT_BONUS/20 + 2) × 4·P × ((265−VIT)×(STR + STR²/16)/256) / 128] × randVar/256`; the trigger gives a flat ×1.5-style boost via that leading term and **no crit roll happens**.
+**Gunblade** (`Damage_ComputeGunblade`): `dmg = ⌊⌊4·P × ⌊(265−VIT)×(STR + ⌊STR²/16⌋)/256⌋ / 128⌋ × (⌊CRIT_BONUS/20⌋ + 2) × randVar/256⌋`; the trigger gives a flat ×1.5-style boost via the middle factor (3 instead of 2) and **no crit roll happens**. The division by 128 comes before that factor, so a normal hit can deal 1 less than the core formula above.
 
 ## Magic damage (`Damage_ComputeMagicAndGF`)
 
 ```
-dmg = [ P × ((265 − SPR) × (P + MAG) / 4) / 256 ] × randVar / 256
+dmg = ⌊ ⌊ P × ⌊(265 − SPR) × (P + MAG) / 4⌋ / 256 ⌋ × randVar / 256 ⌋
 ```
 
-⚠ **Enemy-cast magic is halved**: if the caster slot is ≥ 3 (a monster), `dmg >>= 1` — confirmed in the PC code. Shell ÷2, Defend ÷2. Element: `dmg × (900 − elemDef)/100` where 800 = neutral (so 100 % absorb → negative); a zombie target treats Holy at 700 (×2). Drain spells heal `dmg × (acc − drainResist)/100`, inverted on zombies. Cap 9999.
+⚠ **Enemy-cast magic is halved**: if the caster slot is ≥ 3 (a monster), `dmg >>= 1` — confirmed in the PC code. Shell ÷2, Defend ÷2. Element: `⌊dmg × (900 − elemDef)/100⌋` where 800 = neutral (so 100 % absorb → negative); a zombie target treats Holy at 700 (×2). Drain spells heal `⌊dmg × (acc − drainResist)/100⌋`, inverted on zombies. Cap 9999.
 
 ## GF damage (same function)
 
 ```
-dmg = [ (SumMag+100)/100 × Boost/100 × P × ((265−SPR) × (LvlMod·GFLvl/10 + P + PwrMod) / 8) / 256 ] × randVar/256
+t1  = ⌊ (265−SPR) × (⌊LvlMod·GFLvl/10⌋ + P + PwrMod) / 8 ⌋
+t2  = ⌊ P × t1 / 256 ⌋
+t3  = ⌊ Boost × t2 / 100 ⌋
+t4  = ⌊ (SumMag+100) × t3 / 100 ⌋
+dmg = ⌊ t4 × randVar / 256 ⌋
 ```
 
-`SumMag` = SumMag+% ability, `Boost` = boost value (up to 250). Diablos instead does `GFLvl × maxHP / (PwrMod − LvlMod + 100)`; Demi does `P × curHP/16`.
+`SumMag` = SumMag+% ability, `Boost` = boost value (up to 250). Diablos instead does `⌊GFLvl × maxHP / (PwrMod − LvlMod + 100)⌋`; Demi does `⌊P × curHP/16⌋`.
 
 ## Healing
 
-Cure line (`Damage_ComputeCurativeMagic`): `heal = P × randVar × ((P + MAG)/2) / 256`. Item in battle: `50 × P`. White Wind: caster's `maxHP − curHP`. Revive: target `maxHP/8` (from item Med data: `maxHP/4`). Angelo Recover: `P × maxHP/16`.
+Cure line (`Damage_ComputeCurativeMagic`): `heal = ⌊P × randVar × ⌊(P + MAG)/2⌋ / 256⌋`. Item in battle: `50 × P`. White Wind: caster's `maxHP − curHP`. Revive: target `⌊maxHP/8⌋` (from item Med data: `⌊maxHP/4⌋`). Angelo Recover: `⌊P × maxHP/16⌋`.
 
 ## Status attacks (`Battle_ApplyStatusWithResistRoll`)
 
-`chance = accuracy + atkStat/4 − tgtStat/4 − mentalResist` (must be > 0; resist **≥ 200** = immune — `cmp cl, 0C8h`, not 100). Accuracy < 250: succeed when `255·chance/100 ≥ rand255`; accuracy 250–254: automatic unless resist zeroes it; accuracy 255: **bypasses the resist check entirely** (rarely documented).
+`chance = accuracy + ⌊atkStat/4⌋ − ⌊tgtStat/4⌋ − mentalResist` (must be > 0; resist **≥ 200** = immune — `cmp cl, 0C8h`, not 100). Accuracy < 250: succeed when `⌊255·chance/100⌋ ≥ rand255`; accuracy 250–254: automatic unless resist zeroes it; accuracy 255: **bypasses the resist check entirely** (rarely documented).
 
 The success test is `chance != 0 && chance >= (GetRandomInt() & 0xFF)` with `chance = 255·hitChance/100` kept at full width (no byte truncation), so `P = (min(chance,255)+1)/256`.
 
@@ -135,15 +139,15 @@ attacker from the drain-back half of the same ring entry.
 |---------|------|
 | Kamikaze | `5 × attacker maxHP` |
 | Everyone's Grudge | `P × character NumKills` |
-| LV Up/Down | `newLvl = clamp(P×lvl/8, 1, 100)`, gated by `acc > rand255` |
+| LV Up/Down | `newLvl = clamp(⌊P×lvl/8⌋, 1, 100)`, gated by `acc > rand255` |
 | Devour | `q = floor(255×(atkHP−tgtHP)/atkHP)`; success requires a nonimmune target, `atkHP ≥ tgtHP`, **`q != 0`**, and `rand255 ≤ q`; HP effect `floor(HPHeal × devourerMaxHP/16)`. [Full Devour formulas]({{site.baseurl}}/technical-reference/list/formula/#devour) |
 | Card | success when `256 − 255×curHP/maxHP ≥ rand255` (≈1/256 at full HP, never 0 below max); rare card when `rand255 < 16` |
-| Draw quantity | `((atkLvl − tgtLvl + 10)/2 − drawResist + rand(1..32) + MAG)/5 − stockAmount`, clamp 0–9 |
-| Draw-cast damage | `dmg × (rand255 + 10)/150` (×0.067–×1.767, average ×0.917; the Magic command has no such factor), after a draw-quantity check that fails the cast at 0. [Details]({{site.baseurl}}/technical-reference/list/formula/#draw-cast) |
-| Mug | success when `rand255 ≤ MugRate + SPD/2` |
+| Draw quantity | `⌊(⌊(atkLvl − tgtLvl + 10)/2⌋ − drawResist + rand(1..32) + MAG)/5⌋ − stockAmount`, clamp 0–9 |
+| Draw-cast damage | `⌊dmg × (rand255 + 10)/150⌋` (×0.067–×1.767, average ×0.917; the Magic command has no such factor), after a draw-quantity check that fails the cast at 0. [Details]({{site.baseurl}}/technical-reference/list/formula/#draw-cast) |
+| Mug | success when `rand255 ≤ MugRate + ⌊SPD/2⌋` |
 | Drop/Mug slots | weights **178/51/15/12** (community docs often say /1 — the last slot spans rand 244–255) |
 | Rare Item bug | with Rare Item, the 4th-slot compare compiles to `rand ≥ 261` — **impossible for a byte**, so weights become 128/114/14/**0** |
-| EXP | `(damage share of HP) × (5·Exp·enemyLvl/avgPartyLvl − Exp)`, clamp 1..60000; killer gets the same with own level; Card/Devour/Doom kills give 0 |
+| EXP | `⌊(HP lost) × (⌊5·Exp·enemyLvl/avgPartyLvl⌋ − Exp) / maxHP⌋`, clamp 1..60000; killer gets the same with own level; Card/Devour/Doom kills give 0 |
 | GF XP | character XP / number of junctioned GFs; compatibility per cast: `+= tableByte − 100`, clamped 1000..6000 |
 | Multipliers | Darkside ×3, Angel Wing ×5, Berserk ×1.5, Cover ÷2; damage cap 9999 (60000 with Break Damage Limit flag) |
 

@@ -55,13 +55,13 @@ author: HobbitDur
 ### Stat values
 
 Each stat (bytes 24–51) is four bytes, A B C D in file order, turned into the stat at the monster's level L.
-Every division truncates toward zero.
+Every division truncates toward zero, before the next step (`⌊ ⌋`).
 
 | Stat               | Value at level L                                        |
 |--------------------|---------------------------------------------------------|
-| HP                 | `A×L²/20 + A×L + 10×B + 100×C×L + 1000×D`               |
-| Str, Mag           | `(C + L×A/10 + L/B − (L²/D)/2) / 4`                     |
-| Vit, Spr, Spd, Eva | `C + L×A + L/B − L/D`                                   |
+| HP                 | `⌊A×L²/20⌋ + A×L + 10×B + 100×C×L + 1000×D`             |
+| Str, Mag           | `⌊(C + ⌊L×A/10⌋ + ⌊L/B⌋ − ⌊⌊L²/D⌋/2⌋) / 4⌋`             |
+| Vit, Spr, Spd, Eva | `C + L×A + ⌊L/B⌋ − ⌊L/D⌋`                               |
 
 The L² term of Str and Mag is **subtracted**: with a small D it overtakes the rest, and the stat falls as the
 level rises. Str to Eva are then capped at 255, but only from above: the result is stored in a byte, so a
@@ -134,14 +134,14 @@ value_hex = floor((900 - value%) / 10))
 - Below 0 the monster absorbs the element: the damage heals it and shows as a green number.
 
 When the monster loads, the game keeps `elemDef = value_hex * 10`. Magic and GF damage of an elemental attack is then
-multiplied by `(900 - elemDef) / 100`, which is `value% / 100`.
+multiplied by `(900 - elemDef) / 100`, which is `value% / 100`, and rounded.
 
 - An attack with several elements uses only the first one set, in the order Fire, Ice, Thunder, Earth, Poison, Wind,
   Water, Holy.
 - Holy against a Zombie target always counts as 200%.
 - Weakness has no cap.
 - A physical attack uses the attack's element percentage as well:
-  `damage + damage * element_percent / 100 * (value% - 100) / 100`.
+  `damage + ⌊damage × element_percent × (value% − 100) / 10000⌋`.
 
 Examples from vanilla: Snow Lion has Fire 250 and Ice -100 (weak to fire, absorbs ice), Bomb has Fire -100 and Ice 300.
 

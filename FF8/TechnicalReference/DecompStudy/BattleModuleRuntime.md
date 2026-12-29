@@ -47,8 +47,8 @@ Game-over/victory/escape checks → run-away animation tasks → the 3 player co
 `Battle_ComputeCrisisLevelAndLimitFlag`:
 
 ```
-crisis = (10×(statusSum + 4×(5×deadAllies + 40)) − 10×HPmod×curHP/maxHP)
-         / (rand(0..255) + 160) − 4        → clamped to 0..4
+crisis = ⌊(10×(statusSum + 4×(5×deadAllies + 40)) − ⌊10×HPmod×curHP/maxHP⌋)
+         / (rand(0..255) + 160)⌋ − 4        → clamped to 0..4
 ```
 
 `statusSum` sums kernel Misc limit-effect bytes over the character's set status bits — **Aura** is by far the largest contributor; `HPmod` is the character's crisis-HP multiplier from kernel data; Curse (or a map seal) forces 0. A crisis level of 1–4 makes the Limit command available; it is rolled each time the character's command window opens. The `60 × crisis ≥ rand(0..255)` roll (about 24% / 47% / 71% / 94% for levels 1–4) is the Renzokuken finisher chance, not the Limit availability. See [Limit Break formulas]({{site.baseurl}}/technical-reference/list/formula/#limit-break).
