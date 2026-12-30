@@ -92,7 +92,7 @@ Starts at \~0x5d4 (see How the engine handles this file?). \[.text:00509820\]
 
 #### Camera Setting
 
-This 24-byte block is not a fixed structure: it is **byte-code** executed every frame by the shared battle animation-sequence VM (`AnimSeq_RunOpcodes` — the same interpreter used by [monster animation sequences](../model-sections/animation-sequences/) and [camera sequences](../model-sections/camera-sequence/)). `BS_UpdateCameraSequence` runs it with the camera opcode handlers (opcodes `< 0xC0` are camera actions dispatched by `CameraSeq_DispatchActionOpcode` (renamed from `a2ParamAnimSeqForCamera`); `0xC0`+ are the generic VM control/arithmetic opcodes). See [Function addresses](#function-addresses).
+This 24-byte block is not a fixed structure: it is **byte-code** executed every frame by the shared battle animation-sequence VM (`AnimSeq_RunOpcodes` — the same interpreter used by [monster animation sequences](../model-sections/animation-sequences/) and [camera sequences](../model-sections/camera-sequence/)). `BS_UpdateCameraSequence` runs it with the camera opcode handlers (opcodes `< 0xC0` are camera actions dispatched by `CameraSeq_DispatchActionOpcode`; `0xC0`+ are the generic VM control/arithmetic opcodes). See [Function addresses](#function-addresses).
 
 This script drives the battle-intro camera. Stage scripts typically start with camera opcode `05 00` = "play the camera animation whose ID is read from camera variable 0" — and variable 0 is filled at battle load with the encounter's [camera data byte from scene.out](../battle-structure-sceneout/#camera-data). This is how each encounter picks its intro camera animation out of the stage's collection below.
 

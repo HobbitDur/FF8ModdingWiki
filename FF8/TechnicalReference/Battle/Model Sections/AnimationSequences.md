@@ -1709,25 +1709,25 @@ Its normal attack: it flies to the target, bites three times and flies back.
 
 ## Function addresses
 
-FF8_EN.exe. The names are those of the IDA database; the older ones are still used by other pages and by FFNx's notes.
+FF8_EN.exe. The names are those of the IDA database.
 
-| Function                                | Address  | Older name                           | Description                                                                                                      |
-|-----------------------------------------|----------|--------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| `AnimSeq_RunOpcodes`                    | 0x50DB40 | `computeAnimationSequence`           | The interpreter, shared by the entities and the camera: calculations and jumps                                   |
-| `AnimSeq_UpdateEntityPerFrame`          | 0x504290 |                                      | Runs the background and main sequences of an entity, on each frame                                               |
-| `AnimSeq_DispatchActionOpcode`          | 0x504BB0 |                                      | Opcodes below C0                                                                                                 |
-| `AnimSeq_ReadSpecialVar_C3`             | 0x5044B0 |                                      | Reads a variable                                                                                                 |
-| `AnimSeq_WriteSpecialVar_E5`            | 0x5048E0 |                                      | Writes a variable                                                                                                |
-| `AnimSeq92_SetupTargetingContext`       | 0x50D300 |                                      | Opcode 92: distance, direction, turns the attacker                                                               |
-| `AnimSeqB0B4_SpawnHitEffect`            | 0x505900 | `ProcessAttackerPostHitSequence`     | Opcodes B0 and B4                                                                                                |
-| `AnimSeq_PlaySoundOpcode`               | 0x505AB0 | `linkedToSoundAnimSeq`               | Sound opcodes                                                                                                    |
-| `BattleEntity_UpdateVisibilityFade`     | 0x50C110 |                                      | Fades of opcode A8                                                                                               |
-| `BattleEntity_InitAnimationTask`        | 0x5027D0 | `initAnimationSequenceAtStartBattle` | Start of the battle: sequence 8, base sequence 1                                                                 |
-| `BattleEntity_TickAnimationAndRender`   | 0x502AB0 | `pre_pre_linkedToAnimationSequence`  | Builds the position, direction and size of the entity on each frame; a linked part copies those of the first one |
-| `BattleEntity_ResetRotation`            | 0x502070 | `resetBasedRotation`                 | Direction back to neutral                                                                                        |
-| `AnimSeq_StartOnEntityOrChain`          | 0x505C00 | `QueueChainTransformation`           | Starts a sequence on an entity, or on every part of a multi-part monster                                         |
-| `AnimSeq_StartSeqOnWholeChain_Task`     | 0x505C70 |                                      | Starts the same sequence number on each part                                                                     |
-| `Battle_EntityChainLowest`              | 0x501FF0 |                                      | First part of a multi-part monster: the lowest slot                                                              |
-| `BattleModel_BuildBoneMatricesFromPose` | 0x508C90 |                                      | Poses the skeleton: root bone and root position scaled by the skeleton scale                                     |
+| Function                                | Address  | Description                                                                                                      |
+|-----------------------------------------|----------|------------------------------------------------------------------------------------------------------------------|
+| `AnimSeq_RunOpcodes`                    | 0x50DB40 | The interpreter, shared by the entities and the camera: calculations and jumps                                   |
+| `AnimSeq_UpdateEntityPerFrame`          | 0x504290 | Runs the background and main sequences of an entity, on each frame                                               |
+| `AnimSeq_DispatchActionOpcode`          | 0x504BB0 | Opcodes below C0                                                                                                 |
+| `AnimSeq_ReadSpecialVar_C3`             | 0x5044B0 | Reads a variable                                                                                                 |
+| `AnimSeq_WriteSpecialVar_E5`            | 0x5048E0 | Writes a variable                                                                                                |
+| `AnimSeq92_SetupTargetingContext`       | 0x50D300 | Opcode 92: distance, direction, turns the attacker                                                               |
+| `AnimSeqB0B4_SpawnHitEffect`            | 0x505900 | Opcodes B0 and B4                                                                                                |
+| `AnimSeq_PlaySoundOpcode`               | 0x505AB0 | Sound opcodes                                                                                                    |
+| `BattleEntity_UpdateVisibilityFade`     | 0x50C110 | Fades of opcode A8                                                                                               |
+| `BattleEntity_InitAnimationTask`        | 0x5027D0 | Start of the battle: sequence 8, base sequence 1                                                                 |
+| `BattleEntity_TickAnimationAndRender`   | 0x502AB0 | Builds the position, direction and size of the entity on each frame; a linked part copies those of the first one |
+| `BattleEntity_ResetRotation`            | 0x502070 | Direction back to neutral                                                                                        |
+| `AnimSeq_StartOnEntityOrChain`          | 0x505C00 | Starts a sequence on an entity, or on every part of a multi-part monster                                         |
+| `AnimSeq_StartSeqOnWholeChain_Task`     | 0x505C70 | Starts the same sequence number on each part                                                                     |
+| `Battle_EntityChainLowest`              | 0x501FF0 | First part of a multi-part monster: the lowest slot                                                              |
+| `BattleModel_BuildBoneMatricesFromPose` | 0x508C90 | Poses the skeleton: root bone and root position scaled by the skeleton scale                                     |
 
 The three rotations are `int16` at entity +0x0C (X axis, 0x30), +0x0E (Y axis, 0x17 and 0x31) and +0x10 (Z axis, 0x32).

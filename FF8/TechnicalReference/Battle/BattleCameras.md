@@ -94,10 +94,10 @@ four-byte ability entry stored in the DAT.
 |---|---|---|---|
 | `+0x00` | `u8` | `slotIdAttacker` | Attacking entity slot |
 | `+0x01` | `u8` | `commandType` | `CommandType` |
-| `+0x02` | `u8` | `animationSequenceId` | Actor sequence to request; formerly `unk3` |
-| `+0x03` | `u8` | `cameraChange` | Enemy-attack opening-camera selector; formerly `unk4` |
-| `+0x04` | `u16` | `abilityId` | Command-dependent ID or internal sentinel; formerly `word_1D280C8` |
-| `+0x06` | `u16` | `effectId` | Visual-effect ID; formerly `unk6` plus the incorrectly separate `slotId` byte |
+| `+0x02` | `u8` | `animationSequenceId` | Actor sequence to request |
+| `+0x03` | `u8` | `cameraChange` | Enemy-attack opening-camera selector |
+| `+0x04` | `u16` | `abilityId` | Command-dependent ID or internal sentinel |
+| `+0x06` | `u16` | `effectId` | Visual-effect ID |
 | `+0x08` | pointer | `targetData` | Per-target result records |
 | `+0x0C` | pointer-sized | `attackSequenceResultArray` | Existing IDA name; the command builder stores the action-name text pointer here, later used by `AnimSeqBB_PrintActionText` |
 | `+0x10` | `u8` | `target_count` | Number of targets for this action |
@@ -451,7 +451,7 @@ the region. A patch made for one language's addresses does not fit the others.
 | `MonsterAI` selected-entry reads | `0x489823-0x48982C` | Command, ability ID, actor sequence |
 | `computeCommandAction` | `0x48D200` | Builds the action; resolves kernel effect/camera inputs |
 | `getMonsterCameraCategory` | `0x48B9F0` | Reads section 7 camera category |
-| `initAnimationSequenceAtStartBattle` | `0x5027D0` | Initializes base sequence and category |
+| `BattleEntity_InitAnimationTask` | `0x5027D0` | Initializes base sequence and category |
 | `BS_GetCameraAnimationPointer` | `0x503520` | Resolves a collection index and queues playback |
 | `ProcessCameraAnimation` | `0x5035E0` | Advances/interpolates camera keyframes |
 | `BS_Camera_ReadAnimation` | `0x503C70` | Reads a camera block; initial `0xFFFF` ends it |

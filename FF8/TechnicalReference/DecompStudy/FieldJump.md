@@ -146,7 +146,7 @@ flowchart TD
 | `SCRIPT_MAPJUMP0` | 0x521C30 | MAPJUMP0 field-script opcode |
 | `SCRIPT_MAPJUMP3` | 0x521AC0 | MAPJUMP3 field-script opcode |
 | `SCRIPT_WORLDMAPJUMP` | 0x521820 | WORLDMAPJUMP field-script opcode |
-| `SCRIPT_DISCJUMP` | 0x521B70 | DISCJUMP field-script opcode (renamed from `DISCJUMP` in the community IDB) |
+| `SCRIPT_DISCJUMP` | 0x521B70 | DISCJUMP field-script opcode |
 | `FFModuleHandler_main_loop` | 0x4706B0 | Module switch handler (also resolves `wm2field.tbl` records and copies `CURRENT_FIELD_ID`) |
 | `Field_LoadResources` | 0x471010 | Resolves field ID to name via maplist and loads field archive sections |
 | `Field_Walkmesh_PlaceEntitiesOnLoad` | 0x477C90 | Spawns entities at the destination triangle |

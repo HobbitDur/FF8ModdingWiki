@@ -98,7 +98,7 @@ See [069_BATTLE](../../field/field-opcodes/069-battle/) for the field opcode pag
 
 ## World-map random encounters
 
-`WM_Encounter_wm123456` (renamed from `WM_Encounter_RollAndSelectScene`) is called from `FFWorldInit` (renamed from `FFWorldDirector`) during the world-map frame tick.
+`WM_Encounter_wm123456` is called from `FFWorldInit` during the world-map frame tick.
 
 ### Guard conditions
 

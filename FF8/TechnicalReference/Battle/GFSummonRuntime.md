@@ -104,7 +104,7 @@ return ((unsigned int)~*(WORD*)(statePtr + 10) >> 14) & 2;
 
 ## Shared GF infrastructure
 
-`Effect_AddTaskAndInitFromCtx` (renamed from `BdLinkTask_CreateAndInitContext`) is a shared task constructor used by multiple GFs.
+`Effect_AddTaskAndInitFromCtx` is a shared task constructor used by multiple GFs.
 
 ```c
 int __cdecl Effect_AddTaskAndInitFromCtx(
@@ -159,9 +159,9 @@ Shared cinematic globals are reused across all GFs; only one GF cinematic runs a
 | 4 | `0x10` | Suppress Angelo | Field script opcode |
 | 5 | `0x20` | Witch | `SETWITCH` field opcode |
 
-Odin is checked only at battle init (`mode_3_subsubsubstep == 3`). `rollOdinAutoSummon` (renamed from `ZANTETSUKEN_sub_482DF0`) requires the Odin flag and skips if any enemy has death immunity. The RNG is `32/255`, about 12.5%.
+Odin is checked only at battle init (`mode_3_subsubsubstep == 3`). `rollOdinAutoSummon` requires the Odin flag and skips if any enemy has death immunity. The RNG is `32/255`, about 12.5%.
 
-Gilgamesh can trigger during battle init (`8/255`, about 3.1%) or during the active tick through `summonGilgaAngelStartFight` (renamed from `AngeloOdin_SpecialActionTick`) at `12/255` per checked tick. `GILGAMESH_ONESHOT_FLAG` prevents more than one Gilgamesh action in the same battle.
+Gilgamesh can trigger during battle init (`8/255`, about 3.1%) or during the active tick through `summonGilgaAngelStartFight` at `12/255` per checked tick. `GILGAMESH_ONESHOT_FLAG` prevents more than one Gilgamesh action in the same battle.
 
 In the Seifer disc-3 battle, monster AI opcode 54 clears Odin and sets Gilgamesh:
 
@@ -174,7 +174,7 @@ SG_ODIN_ANGEL_GILGA_FLAG |= 0x08;
 
 Phoenix auto-triggers on party wipe only. It does not have a spontaneous per-frame trigger like Gilgamesh.
 
-`managePhoenixInvocWhenGameOver` (renamed from `BattleFrame_PartyWipeCheck`) scans party slots each active battle frame. If all party members are dead or petrified, it calls `computePhoenixInvoc` (renamed from `Phoenix_BattleFrame_TriggerCheck`; same function documented on [Enemy AI VM Runtime](../enemy-ai-vm-runtime/#function-address-reference)).
+`managePhoenixInvocWhenGameOver` scans party slots each active battle frame. If all party members are dead or petrified, it calls `computePhoenixInvoc` (same function documented on [Enemy AI VM Runtime](../enemy-ai-vm-runtime/#function-address-reference)).
 
 | Condition | Required value |
 |-----------|----------------|
@@ -192,7 +192,7 @@ Angelo requires Rinoa in the party (`com_file_id == 4`) and bit `0x10` of `SG_OD
 
 | Path | Function | Behavior |
 |------|----------|----------|
-| Per-frame auto-trigger | `summonGilgaAngelStartFight` (renamed from `AngeloOdin_SpecialActionTick`) | Recover, Reverse, Rush-like or Search priority cascade |
+| Per-frame auto-trigger | `summonGilgaAngelStartFight` | Recover, Reverse, Rush-like or Search priority cascade |
 | Turn counter | `Angelo_TurnCounter_TriggerCheck` (`0x482E80`) | Rinoa turn: Recover or Rush |
 | Damage counter | `Angelo_DamageCounter_ReverseCheck` (`0x482F10`) | Enemy attacks Rinoa: Angelo Reverse |
 

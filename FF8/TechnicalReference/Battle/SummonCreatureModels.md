@@ -112,4 +112,4 @@ Because the containers are the standard battle-model format, a creature converts
 | `MAG199_Cactuar_BodyTIM` | 0xE96B00 | |
 | `MAG278_CARBUNCLE_RUBY_LIGHT_FL` | 0x680C60 | Texture loader: `IO_GetFile_MAGIC("mag277.tim")` |
 | `MAG_096_SpawnMogCreature` | 0x733E90 | Analogous `MAG_xxx_Spawn*Creature` / `MAG_xxx_Upload*TIM` helpers exist per effect (see IDB) |
-| `GF_291Pandemona_TimelineTask` | 0x6ED900 | Pandemona timeline driver (formerly `SomeTimFileLoadAndCameraWork`) |
+| `GF_291Pandemona_TimelineTask` | 0x6ED900 | Pandemona timeline driver |

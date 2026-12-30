@@ -303,7 +303,7 @@ decode: workspace offset **+28 is an RGB modulation dword** (default `0x00808080
 callback — see the trap below.
 
 > **IDA trap, the big one.** `0x808080` — neutral RGB — is a valid `.text` address, so IDA renders
-> the constant as a pointer to the accidental "function" there (formerly `MAG_006_sub_808080`, now
+> the constant as a pointer to the accidental "function" there (named
 > `FALSE_FUNC_xrefs_are_rgb_808080`). That symbol has **hundreds of xrefs and not one of them is a
 > call**: damage-number colour tables, world-map fog draws, dozens of `MAG_*` effects — every one
 > is the colour constant. Read any reference to it as the number `0x00808080`.

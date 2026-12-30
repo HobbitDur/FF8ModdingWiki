@@ -317,7 +317,7 @@ unpatched, the Auto command would silently ignore elements 8–15 when choosing 
 Matching indices are appended to `SCAN_ELEMENT_INDEX_LIST` and each is rendered as misc text
 `index + 101`.
 
-`manageScanText_Dup` (`0xB68390`, previously `getSomeText0`) and
+`manageScanText_Dup` (`0xB68390`) and
 `ScanText_CollectElementsByAffinity_Dup` (`0xB686D0`) are an identical second copy with their
 own arrays, used by the other Scan effect variant.
 

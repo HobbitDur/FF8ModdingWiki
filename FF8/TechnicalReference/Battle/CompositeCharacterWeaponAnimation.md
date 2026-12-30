@@ -188,7 +188,7 @@ identical — advance each model by its own length.
 Neither model *chooses* its animation — the **animation-sequence VM**
 (choreography) does, and that VM lives in the **weapon** file (weapon section 4 =
 the monster [Animation sequences](../model-sections/animation-sequences/) block).
-At battle start `initAnimationSequenceAtStartBattle` binds the merged per-slot
+At battle start `BattleEntity_InitAnimationTask` binds the merged per-slot
 com-file record so that the entity's `comFileData->comFileAnimSection5` points at
 the **weapon's** sequence data; the body file carries no sequence section. The VM
 issues `Battle_QueueAnimation` calls (opcodes `< 0x80`, `A0`, idle restart), which
@@ -227,7 +227,7 @@ subject to the body's part-hiding.
 In step 4 the base fed to the weapon is the *body's world base* (camera × scale)
 composed with `attach_transform` (`weaponAnimHeader[3]`, at +36 of the weapon
 slot). `attach_transform` is **rebuilt every frame** in
-`pre_pre_linkedToAnimationSequence`: `ComposeZYXRotationMatrix` turns the three
+`BattleEntity_TickAnimationAndRender`: `ComposeZYXRotationMatrix` turns the three
 `attach_rot` angles (+20) into the 3×3 part, and the three `attach_trans_src`
 int16 (+28) are sign-extended into the translation part. `initAnimationSequence­
 AtStartBattle` **zeroes** all six fields, and no vanilla code writes them for a
@@ -310,8 +310,8 @@ holds the per-action camera — neither affects the weapon.
 | Address    | Symbol                                 | Role                                                                 |
 |------------|----------------------------------------|----------------------------------------------------------------------|
 | `0x502670` | `initWeaponAnim`                       | Allocates the 68-B weapon slot (`= NULL` for monsters/Zell/Edea/Kiros); loads body + weapon files |
-| `0x5027D0` | `initAnimationSequenceAtStartBattle`   | Binds the composite slot; makes `comFileAnimSection5` = weapon's VM; zeroes the attach fields |
-| `0x502AB0` | `pre_pre_linkedToAnimationSequence`    | Per-entity tick task: render + advance; **rebuilds `attach_transform`** from the attach rot/trans fields |
+| `0x5027D0` | `BattleEntity_InitAnimationTask`   | Binds the composite slot; makes `comFileAnimSection5` = weapon's VM; zeroes the attach fields |
+| `0x502AB0` | `BattleEntity_TickAnimationAndRender`    | Per-entity tick task: render + advance; **rebuilds `attach_transform`** from the attach rot/trans fields |
 | `0x502D40` | `BS_RenderBattleEntity`                | Draws body then weapon; composes `base ∘ attach_transform`          |
 | `0x5095B0` | `BS_ComputeBonesWorldMatrices`         | Composes a world base onto every bone of one skeleton                |
 | `0x509520` | `Battle_QueueAnimation`                | Starts an animation index on **weapon then body** (lockstep)         |

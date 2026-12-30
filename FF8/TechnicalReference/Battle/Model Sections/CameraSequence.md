@@ -293,7 +293,7 @@ FF8_EN.exe:
 |----------------------------------|-----------|-----------------------------------------------------------|
 | `BS_UpdateCameraSequence`        | 0x509610  | Runs the script, each frame                               |
 | `CameraSeq_DispatchActionOpcode` | 0x509810  | The opcodes `00` to `BF`                                  |
-| `CameraSeq_ReadSpecialVar_C3`    | 0x509640  | Reads a variable (older name: `a3ParamAnimSeqForCamera`)  |
+| `CameraSeq_ReadSpecialVar_C3`    | 0x509640  | Reads a variable                                          |
 | `CameraSeq_WriteSpecialVar_E5`   | 0x5097C0  | Writes a variable                                         |
 | `CameraSeq04_ReturnViewEaseTask` | 0x509930  | The glide of `04`                                         |
 | `Battle_PlayCameraAnimation`     | 0x5099A0  | Starts the script of an effect                            |
@@ -301,6 +301,6 @@ FF8_EN.exe:
 | `BS_GetCameraAnimationPointer`   | 0x503520  | Starts a shot                                             |
 | `ProcessCameraAnimation`         | 0x5035E0  | Moves the camera along a shot                             |
 | `updateBattleCamera`             | 0x504060  | The battle camera, each frame: script, shots, return view |
-| `BS_Camera_CaptureReturnView`    | 0x503300  | Saves the return view (older name: `sub_503300`)          |
+| `BS_Camera_CaptureReturnView`    | 0x503300  | Saves the return view                                     |
 | Return view                      | 0xB8B800  | Data: the saved position and target                       |
 | `CURRENT_CAMERA_ANIMATION`       | 0x1D97728 | Data: variables 0 to 7                                    |

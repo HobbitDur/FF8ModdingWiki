@@ -26,7 +26,7 @@ permalink: /technical-reference/list/battle/
 ## Byte 0 (byte 246) — not a bitfield
 
 Byte 246 is the **camera category**, a small number (0-4 in vanilla), not eight flags. `getMonsterCameraCategory` (0x48B9F0) reads it and
-`initAnimationSequenceAtStartBattle` (0x5027D0) turns it into the entity's `cameraDataRelated`. See
+`BattleEntity_InitAnimationTask` (0x5027D0) turns it into the entity's `cameraDataRelated`. See
 [Informations & stats]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#byte-246-camera-category) for the value table.
 
 

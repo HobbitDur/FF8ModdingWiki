@@ -532,27 +532,26 @@ by end users.
 
 ## IDB names applied (this study)
 
-Functions: `BdLink_InitTaskQueuePool` (0x508300, ex-`BS_Memset`), `Effect_AddTaskAndInitFromCtx`
+Functions: `BdLink_InitTaskQueuePool` (0x508300), `Effect_AddTaskAndInitFromCtx`
 (0x8DC540), `BattleActionSequence_Tick_MagicCast_Simple` (0x50B0C0),
 `Magic_IsEffectOrCameraStillRunning` (0x50AE80), `Magic_EffectEnd_ResetCameraAndEntityFlags`
 (0x50AED0), `Effect_SetScreenFlash` (0x5713E0), `BuildAxisAngleRotationMatrix` (0x5714F0),
 `GetRotationBetweenVectors_AxisAngle` (0x571480), `Effect_RenderPrimModel` (0x572200),
-`Battle_QueueTIMUpload_GetEOF` (0x505E30, ex-`GetTextureEOF`), and the Firaga family
+`Battle_QueueTIMUpload_GetEOF` (0x505E30), and the Firaga family
 `MAG_143_FIRAGA_RootTask_RunEffectQueue` / `_Director_Tick` / `_SparkParticle_Tick` /
 `_TargetFireball_Tick` / `_FlameSwirl_Tick` / `_Burst_Tick` / `_AreaFlame_Tick`
 (0x61CDA0 / 0x61C0A0 / 0x61CBB0 / 0x61CB10 / 0x61C9C0 / 0x61C870 / 0x61C6B0).
 
-Re-entrant effects (2026-07-16): `BattleActionSequence_Tick_Duel` (0x50BDC0, ex-`sub_50BDC0`, cmd
-`0xF1`), `BattleActionSequence_Tick_Shot` (0x50BEE0, ex-`sub_50BEE0`, cmd `0xED`/`0xEE`);
+Re-entrant effects (2026-07-16): `BattleActionSequence_Tick_Duel` (0x50BDC0, cmd
+`0xF1`), `BattleActionSequence_Tick_Shot` (0x50BEE0, cmd `0xED`/`0xEE`);
 `MAG_188_SHOT_Setup_BySequenceMode` (0x5BE370) + `MAG_188_*` globals; the Duel tree
 `MAG_274_DUEL` / `_Init` / `_RootTask` / `_MoveTask` / `_Move2..6_Tick`
 (0x6897E0 / 0x6898B0 / 0x689990 / 0x689AC0 / 0x68A050, 0x68B2F0, 0x68B700, 0x68B950, 0x68C7B0) and
 `MAG274_DUEL_*` globals (`pendingMoveId`, `moveChanged`, `castCtx`, `attackerEntity`, `modelBuffer`,
 `moveDurations` 0x110E3E0).
 
-Cast-context pass (2026-07-16): `BattleActionSequence_BuildMagicCastContext` (0x50AFC0,
-ex-`sub_50AFC0`), the struct `MagicCastContext` (12 B) + enum `MagicCastFlags`, and the global
-`g_MagicCastContext` (0x1D99A78, ex-`RELATED_SLOT_ID_ATTACKER`). Typing that one global absorbed
+Cast-context pass (2026-07-16): `BattleActionSequence_BuildMagicCastContext` (0x50AFC0), the struct `MagicCastContext` (12 B) + enum `MagicCastFlags`, and the global
+`g_MagicCastContext` (0x1D99A78). Typing that one global absorbed
 seven loose globals that were really its fields — `byte_1D99A79`, `word_1D99A7A`,
 `RELATED_BATTLE_TASK_68_DATA_ADDR`, `byte_1D99A80`…`byte_1D99A83`. The uniform prototype
 `TaskQueueExample *__cdecl f(MagicCastContext *cast_context)` is applied to **all 343 dispatch

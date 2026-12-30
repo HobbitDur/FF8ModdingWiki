@@ -219,7 +219,7 @@ converted into a camera value on the entity, which the camera-sequence VM then r
 
 **How the engine uses it:**
 
-1. At battle start, `initAnimationSequenceAtStartBattle` reads this byte through `getMonsterCameraCategory` and converts it into the entity's
+1. At battle start, `BattleEntity_InitAnimationTask` reads this byte through `getMonsterCameraCategory` and converts it into the entity's
    `cameraDataRelated` field using the mapping below. Playable characters (com id &lt; 0x10) always get `cameraDataRelated = 0`; only monsters use the byte.
 2. During a fight, the [camera-sequence VM](../camera-sequence/) can read a target's `cameraDataRelated` back via C3 special variable `0x15` (21),
    letting a camera sequence branch on the target's category to pick a framing.
@@ -287,9 +287,9 @@ For readers following along in IDA / a disassembler. Names above are the ones se
 | `Stat_ComputeMonsterStatCurve`      | `0x48C3F0`  | Str/Vit/Mag/Spr/Spd/Eva at a level from the four curve bytes (formulas above)                                                  |
 | `Stat_ComputeMonsterMaxHP`          | `0x48C500`  | Max HP at a level from the HP curve bytes                                                                                        |
 | `CapTo255`                          | `0x495930`  | Caps a stat at 255 from above only; the byte store then wraps a negative value                                                   |
-| `initAnimationSequenceAtStartBattle` | `0x5027D0`  | Per-entity battle-start init; converts byte 246 into the entity's `cameraDataRelated`                                                 |
+| `BattleEntity_InitAnimationTask` | `0x5027D0`  | Per-entity battle-start init; converts byte 246 into the entity's `cameraDataRelated`                                                 |
 | `getMonsterCameraCategory`           | `0x48B9F0`  | Reads byte 246 (`camera_category`) from a monster's info section                                                            |
-| `CameraSeq_ReadSpecialVar_C3` (renamed from `a3ParamAnimSeqForCamera` in the community IDB) | `0x509640`  | Camera-sequence VM special-variable reader; C3 var `0x15` returns a target's `cameraDataRelated`                                      |
+| `CameraSeq_ReadSpecialVar_C3` | `0x509640`  | Camera-sequence VM special-variable reader; C3 var `0x15` returns a target's `cameraDataRelated`                                      |
 | `ComputeProbabilityGetItemMug`       | `0x486650`  | On-kill item drop: reads byte 333 (`DropRate`), drop succeeds when `GetRandomInt() <= DropRate`                                       |
 | `getMugObjectIdAndQuantity`          | `0x4867C0`  | Mug/steal: reads byte 332 (`MugRate`); 0 = never, else succeeds when `GetRandomInt() <= MugRate + attacker_SPD/2`                     |
 | `GetRandomInt`                       | `0x48F020`  | Battle random byte generator, returns a value in `[0, 255]`                                                                           |

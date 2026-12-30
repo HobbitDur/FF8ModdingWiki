@@ -113,8 +113,7 @@ under a 60 fps render loop. The camera tracks can be interpolated as data.
 Every active magic/GF effect is a task tree whose **root queue** is stored in the global
 `C3_28_GF_data_pointer`, set by the effect's Init (e.g. `MAG_105_THUNDAGA_Init`
 returns `&stru_2543DD0.data`). The whole tree is ticked **once per battle frame** from a
-single line in the battle frame-update `BdLink_GF_battle_input_and_texture_upload_called_in_loop`
-(renamed from `BdLink_GF_battle_input_and_texture_upload`):
+single line in the battle frame-update `BdLink_GF_battle_input_and_texture_upload_called_in_loop`:
 
 ```c
 // @0x50093A — ticks the ENTIRE active spell/GF effect once per frame
@@ -193,8 +192,7 @@ Globals: `C3_28_GF_data_pointer` (0x1D96AAC, effect-tick root), `BATTLE_TASK_68_
 `MagicList_TextureLoad` (0xC81DB8, fn-ptr arrays indexed by effect_id−1),
 `MAGIC_EFFECT_LOGIC_CALLBACK` (0x21DFEC4), `MAGIC_EFFECT_LOGIC_CALLBACK_2` (0x21DFEC0).
 
-Also: `BdLink_GF_battle_input_and_texture_upload_called_in_loop` (0x500900, renamed from
-`BdLink_GF_battle_input_and_texture_upload`, the per-frame effect-tick driver),
+Also: `BdLink_GF_battle_input_and_texture_upload_called_in_loop` (0x500900, the per-frame effect-tick driver),
 `InitEffectSequenceFromData` (0x571C80), and `PlayWorldSound` (0x46B2A0).
 
 ### Open

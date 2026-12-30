@@ -288,7 +288,7 @@ FF8_EN.exe:
 | `BdPlayActorSE`        | 0x5015A0  | Reads `BattleActorSoundTable[com_id][slot]`, plays it (stereo)    |
 | `BdPlayActorSE3D`      | 0x501640  | Same lookup, positional (3D) playback                            |
 | `BdPlaySy`             | 0x501740  | Plays a world-sound id directly (global sounds, no table)        |
-| `linkedToSoundAnimSeq` | 0x505AB0  | Section-5 opcode handler that supplies the slot number and flags |
+| `AnimSeq_PlaySoundOpcode` | 0x505AB0  | Section-5 opcode handler that supplies the slot number and flags |
 | `PlayWorldSound`       | 0x46B2A0  | World-sound id → channel/panning → `PlaySound`                   |
 | `GetSoundID_ForWorld`  | 0x46B120  | Decodes a world-sound id into an audio-archive id                |
 | `PlaySound`            | 0x4699A0  | DirectSound / ADPCM playback                                     |

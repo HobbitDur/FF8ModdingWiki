@@ -65,12 +65,12 @@ The AnimSeq VM (`AnimSeq_DispatchActionOpcode`) triggers battle sound with these
 
 | Opcode        | Meaning                    | Call                                              |
 |---------------|----------------------------|---------------------------------------------------|
-| `0x97`        | revival/miss-aware cue      | `linkedToSoundAnimSeq(addr, 0x80)`                |
-| `0x98`        | cue                         | `linkedToSoundAnimSeq(addr, 0x81)`                |
-| `0xB5`/`0xB6` | play actor-local sound      | `linkedToSoundAnimSeq(addr, 0)` → `BdPlayActorSE` |
-| `0xB8`        | play external/global sound  | `linkedToSoundAnimSeq(addr, 1)` → `BdPlaySy`      |
+| `0x97`        | revival/miss-aware cue      | `AnimSeq_PlaySoundOpcode(addr, 0x80)`                |
+| `0x98`        | cue                         | `AnimSeq_PlaySoundOpcode(addr, 0x81)`                |
+| `0xB5`/`0xB6` | play actor-local sound      | `AnimSeq_PlaySoundOpcode(addr, 0)` → `BdPlayActorSE` |
+| `0xB8`        | play external/global sound  | `AnimSeq_PlaySoundOpcode(addr, 1)` → `BdPlaySy`      |
 
-`linkedToSoundAnimSeq` reads its operands from the sequence stream:
+`AnimSeq_PlaySoundOpcode` reads its operands from the sequence stream:
 
 - `sound_id = addr[0]` (byte)
 - `flags = addr[1]` (byte): bit0 = pan relative to the current target, bit1 = an explicit channel byte follows, bit2 = fixed volume (128)
@@ -104,7 +104,7 @@ FF8_EN.exe:
 | `battle_monster_dat_loader`   | 0x507120  | Parses the monster `.dat`; copies sections 1–9 into work RAM            |
 | `BS_CopyGeometry`             | —         | Bulk copy of the model blob + this section                                 |
 | `AnimSeq_DispatchActionOpcode`| 0x504BB0  | AnimSeq VM opcode dispatcher; issues the sound opcodes                |
-| `linkedToSoundAnimSeq`        | 0x505AB0  | Reads `sound_id`/`flags` from the sequence and routes to the players    |
+| `AnimSeq_PlaySoundOpcode`        | 0x505AB0  | Reads `sound_id`/`flags` from the sequence and routes to the players    |
 | `BdPlayActorSE`               | 0x5015A0  | Actor-local SFX; looks up `BattleActorSoundTable[com_id][0..6]`         |
 | `BdPlaySy`                    | 0x501740  | External/global SFX                                                      |
 | `PlayWorldSound`              | 0x46B2A0  | World-sound id → channel/panning → `PlaySound`                          |

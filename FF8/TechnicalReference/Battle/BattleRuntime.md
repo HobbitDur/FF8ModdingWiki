@@ -62,7 +62,7 @@ Within the active tick, the engine processes player input, ATB, pending actions,
 
 ## Preemptive / back attack
 
-`computeBattleSurpriseAttack` (renamed from `Battle_InitPreemptiveBackAttackStatus`) runs during battle initialization after scene data has been loaded. Scripted battle flags can force or suppress specific outcomes.
+`computeBattleSurpriseAttack` runs during battle initialization after scene data has been loaded. Scripted battle flags can force or suppress specific outcomes.
 
 | Flag | Value | Effect |
 |------|-------|--------|

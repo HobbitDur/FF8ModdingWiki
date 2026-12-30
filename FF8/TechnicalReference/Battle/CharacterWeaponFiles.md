@@ -102,7 +102,7 @@ either supplied elsewhere or handled by the weapon:
 
 ### Section 7 — the composite bind
 
-At battle start (`initAnimationSequenceAtStartBattle`), for characters only, the
+At battle start (`BattleEntity_InitAnimationTask`), for characters only, the
 body's section 7 and the weapon's last section are merged into a per-slot com-file
 record and bound into **both** the body's and the weapon's animation headers with
 `setComFileData`. The result is that the body and the held weapon behave as one
@@ -211,4 +211,4 @@ so she needs no separate weapon and renders a single model.
 | `0x508480` | `BattleFile_CharacterLoad`        | Kicks off the actual file read into the battle file buffer  |
 | `0x507400` | `BS_RelocateTimsToTexSlots`       | Texture VRAM allocation (TPage/CLUT patching)               |
 | `0x5022C0` | `BS_BindEntityModelFromComData`   | Binds section pointers into the entity com-file data        |
-| `0x5027D0` | `initAnimationSequenceAtStartBattle` | Merges body s7 + weapon last section; queues entrance seq |
+| `0x5027D0` | `BattleEntity_InitAnimationTask` | Merges body s7 + weapon last section; queues entrance seq |

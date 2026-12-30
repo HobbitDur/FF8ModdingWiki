@@ -130,7 +130,7 @@ GF `command_arg` values are kernel GF IDs, not zero-based indices. The resolver 
 
 ## Damage pipeline
 
-`Battle_applyDamage` (renamed from `BattleAction_ResolveAndApplyDamage`) first resolves metadata into hit globals:
+`Battle_applyDamage` first resolves metadata into hit globals:
 
 | Global | Source |
 |--------|--------|
@@ -141,7 +141,7 @@ GF `command_arg` values are kernel GF IDs, not zero-based indices. The resolver 
 | `HIT_ATTACK_HITPERCENT` | `.hitRate` for items/enemy attacks; other command paths supply computed or context-specific values |
 | `ATTACK_FLAG` | Kernel table `.attackFlags` |
 
-`Damage_DispatchByAttackType` (renamed from `Damage_ComputeRawDeltaFromAttackType`) then dispatches by `attackType`:
+`Damage_DispatchByAttackType` then dispatches by `attackType`:
 
 | Attack type path | Function |
 |------------------|----------|
@@ -149,7 +149,7 @@ GF `command_arg` values are kernel GF IDs, not zero-based indices. The resolver 
 | Curative | `computeCurativeMagic` (`0x493280`) / `computeCurativeGFMagicItem` |
 | Physical | Physical formula path |
 
-Finally, `applyDamageAndHandleDeath` (renamed from `Battle_ApplyDamageOrHeal`) writes HP, clamps it to `[0, max_hp]`, sets KO when HP reaches 0, and performs attacker/target bookkeeping. `Battle_UpdateDamage` writes a 24-byte event record to `BATTLE_DAMAGE_RESULT_BUFFER` (base + `24 * ATTACK_HIT_COUNT_1`) for the presentation layer.
+Finally, `applyDamageAndHandleDeath` writes HP, clamps it to `[0, max_hp]`, sets KO when HP reaches 0, and performs attacker/target bookkeeping. `Battle_UpdateDamage` writes a 24-byte event record to `BATTLE_DAMAGE_RESULT_BUFFER` (base + `24 * ATTACK_HIT_COUNT_1`) for the presentation layer.
 
 ## Status pipeline
 
@@ -167,7 +167,7 @@ Status application is split into a gating layer and an execution layer.
 
 ## Draw system
 
-`Battle_ComputeDrawQuantity` (renamed from `Draw_ComputeStealCount`) computes draw quantity (0-9) from attacker level, target level, attacker magic stat, `K_MAGIC[magic_id].drawResist`, and randomness.
+`Battle_ComputeDrawQuantity` computes draw quantity (0-9) from attacker level, target level, attacker magic stat, `K_MAGIC[magic_id].drawResist`, and randomness.
 
 `computeCommandAction` (the `getText` name and `0x48D554` previously cited here were an interior offset of this function) has two draw paths:
 
@@ -176,7 +176,7 @@ Status application is split into a gating layer and an execution layer.
 | `9` | Draw -> Cast; fails if the draw quantity is 0 (`0x48D706`), then casts the spell; its damage gets an extra `× (rand255 + 10) / 150` in `Battle_applyDamage` ([Draw → Cast damage]({{ site.baseurl }}/technical-reference/list/formula/#draw-cast)) |
 | `10` | Draw -> Stock; computes quantity and loops stock increments |
 
-`updateCharaMagicInventory` (renamed from `Battle_MutateMagicStock`) adds one unit at a time to the magic stock for a slot and caps each stocked spell at 100.
+`updateCharaMagicInventory` adds one unit at a time to the magic stock for a slot and caps each stocked spell at 100.
 
 ## Open questions
 

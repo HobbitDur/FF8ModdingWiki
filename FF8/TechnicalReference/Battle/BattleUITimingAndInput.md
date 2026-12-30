@@ -67,7 +67,7 @@ On a fresh-input tick it also copies the current window-context pad snapshot int
 
 Every tick it:
 
-1. Calls `Input_PadRing_AdvanceAndComputeEdges` (formerly `sub_49E9C0`): refreshes the PSX-format pad snapshot from the engine pad mask (`Input_PadRing_RefreshSnapshotFromEngine` → `Input_WritePsxPadButtons` → `Input_GetPadState`) and appends a new entry to the 8-entry ring buffer in `INPUT_BIG_STRUCT`, computing `keyon` (press edges) and `keyoff` (release edges) against the previous entry.
+1. Calls `Input_PadRing_AdvanceAndComputeEdges`: refreshes the PSX-format pad snapshot from the engine pad mask (`Input_PadRing_RefreshSnapshotFromEngine` → `Input_WritePsxPadButtons` → `Input_GetPadState`) and appends a new entry to the 8-entry ring buffer in `INPUT_BIG_STRUCT`, computing `keyon` (press edges) and `keyoff` (release edges) against the previous entry.
 2. Snapshots pad state into the UI context: held (ctx+16), auto-repeat (ctx+18), pressed edges (ctx+20), each through `remap_pad_input`.
 3. Runs the UI machinery: exit-combo check, analog-to-direction mapping, `BattleTask_UI_Dispatcher`, `BattleUI_UpdateAllWindows`, `Battle_TickAtbGaugesAndGfCountdown`.
 
@@ -185,23 +185,23 @@ Step 4 is the risky one (double-buffered render lists flip per battle frame — 
 | `Input_ProcessInput` | `0x467D10` | DirectInput keyboard/joystick poll — once per rendered frame |
 | `Input_GetPadState` | `0x468500` | Returns current engine 16-bit pad mask |
 | `Input_WritePsxPadButtons` | `0x56D990` | Engine mask → PSX active-low pad bytes |
-| `Input_PadRing_RefreshSnapshotFromEngine` (was `sub_49E720`) | `0x49E720` | Refreshes per-port pad snapshot from engine state |
-| `Input_PadRing_AdvanceAndComputeEdges` (was `sub_49E9C0`) | `0x49E9C0` | Appends ring entry; computes keyon/keyoff edges |
+| `Input_PadRing_RefreshSnapshotFromEngine` | `0x49E720` | Refreshes per-port pad snapshot from engine state |
+| `Input_PadRing_AdvanceAndComputeEdges` | `0x49E9C0` | Appends ring entry; computes keyon/keyoff edges |
 | `read_pad_pressed_raw` / `read_pad_held_raw` | `0x49EDE0` / `0x49ED30` | Read edges/held from ring (`age` = entries back) |
 | `remap_pad_input` | `0x4A2D60` | ff8input.cfg mapping to logical button order |
 | `isBattle_HUDupdate` | `0x4A8E30` | UI tick part 1: fresh-input latch (ctx+33) |
 | `isBattle_HUDdisplay` | `0x4A84E0` | UI tick part 2: pad ring advance, ctx snapshot, windows, ATB |
-| `BattleUI_ArmInputFrame` (was `sub_4A9220`) | `0x4A9220` | Raises `BattleUI_NewInputFrameFlag`, sets tick divisor — 1×/battle frame |
-| `BattleUI_SetInputFrameParams` (was `sub_4A8EF0`) | `0x4A8EF0` | Direct setter for divisor/flag/render ctx (unused caller-side) |
+| `BattleUI_ArmInputFrame` | `0x4A9220` | Raises `BattleUI_NewInputFrameFlag`, sets tick divisor — 1×/battle frame |
+| `BattleUI_SetInputFrameParams` | `0x4A8EF0` | Direct setter for divisor/flag/render ctx (unused caller-side) |
 | `BattleMenu_ZellDuel_Update` | `0x4AF840` | Zell Duel state machine, per UI tick |
 | `computeGFBoost_` | `0x56DD70` | GF Boost gauge, per UI tick |
 | `Battle_TickAtbGaugesAndGfCountdown` | `0x4842B0` | ATB advance, called from the UI tick |
 | `BattleUI_CtxPtr` | `0x1D6D490` | Pointer to 88-byte battle UI context (game_obj+912) |
 | `BattleUI_TickCounter` | `0x1D6D4A4` | UI tick counter, incremented per UI tick |
 | `BattleUI_NewInputFrameFlag` | `0x1D6D494` | Armed 1×/battle frame; consumed by the fresh-input latch |
-| `BattleUI_InputTickDivisor` (was `dword_1D6D620`) | `0x1D6D620` | Min ticks between fresh-input latches (loaded with 4) |
-| `BattleUI_LastInputLatchTick` (was `dword_1D6D628`) | `0x1D6D628` | Tick counter value at last latch |
-| `CONST_BattleUI_TicksPerFrame` (was `dword_B8A3E4`) | `0xB8A3E4` | Static constant 4 = UI ticks per battle frame |
+| `BattleUI_InputTickDivisor` | `0x1D6D620` | Min ticks between fresh-input latches (loaded with 4) |
+| `BattleUI_LastInputLatchTick` | `0x1D6D628` | Tick counter value at last latch |
+| `CONST_BattleUI_TicksPerFrame` | `0xB8A3E4` | Static constant 4 = UI ticks per battle frame |
 | `INPUT_BIG_STRUCT` | `0x1D2B110` | Input state: ports, 8-entry ring, DirectInput analog block (+0x188) |
 | Battle fps constant patch point | `0x47CE3F` | `push 0x402F0000` (double 15.5 hi-dword) |
 | Hidden UI tick call sites | `0x47D09D`–`0x47D0B6` | 3× update+display pairs, menu rendering disabled |

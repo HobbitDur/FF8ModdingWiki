@@ -97,7 +97,7 @@ Example: slot 3 is `0x1D27B10 + 3 * 0xD0 = 0x1D27D80`.
 
 ## ATB update
 
-`Battle_TickAtbGaugesAndGfCountdown` (renamed from `BattleATB_TickAndReady`) is called every active battle frame from `isBattle_HUDdisplay` (renamed from `BattleUI_InputPollAndMenuState`). See [Function addresses](#function-addresses).
+`Battle_TickAtbGaugesAndGfCountdown` is called every active battle frame from `isBattle_HUDdisplay`. See [Function addresses](#function-addresses).
 
 Per slot, the ATB increment is:
 

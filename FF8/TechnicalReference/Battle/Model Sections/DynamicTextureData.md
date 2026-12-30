@@ -101,8 +101,8 @@ timelines.
 | `AnimSeq80_StepDynamicTextureAnim`        | 0x50C950   | Opcode `80`                                                             |
 | `AnimSeq80_ScrollDynamicTexture`          | 0x50C860   | Opcode `80`, scroll mode                                                |
 | `AnimSeq9F_UpdateTextureToggleTimeline`   | 0x5057D0   | Opcode `9F` timeline task                                               |
-| `pre_pre_linkedToAnimationSequence`       | 0x502AB0   | Per-entity task: idle blink                                             |
-| `initAnimationSequenceAtStartBattle`      | 0x5027D0   | Spawn: arms the blink timer (15-59), blink flag off                     |
+| `BattleEntity_TickAnimationAndRender`       | 0x502AB0   | Per-entity task: idle blink                                             |
+| `BattleEntity_InitAnimationTask`      | 0x5027D0   | Spawn: arms the blink timer (15-59), blink flag off                     |
 | `updateEntityStatusFlags`                 | 0x509D10   | Sleep / KO sprites of a character                                       |
 | `BS_RelocateTimsToTexSlots`               | 0x507400   | Assigns the texture slots                                               |
 | `Battle_isLoadSquallEtc`                  | 0x5077B0   | Character loader: binds section 4 (`texture_anim_data`)                 |

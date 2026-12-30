@@ -335,7 +335,7 @@ A 16-entry header pointing into 16 formation groups. Each group is itself an off
 
 Used to organise encounter formations by type/tier.
 
-At runtime, `WM_Encounter_wm123456` (renamed from `WM_Encounter_RollAndSelectScene` in the community IDB) selects from the wmset encounter tables by region/terrain. There are 8 formations per terrain; if the selected formation matches `WM_LAST_FORMATION_ID`, the game can re-roll up to two times before handing the scene id to the battle module. See [World Map Encounters](worldmap_encounters) and [Encounter Trigger Runtime](../../battle/encounter-trigger-runtime/).
+At runtime, `WM_Encounter_wm123456` selects from the wmset encounter tables by region/terrain. There are 8 formations per terrain; if the selected formation matches `WM_LAST_FORMATION_ID`, the game can re-roll up to two times before handing the scene id to the battle module. See [World Map Encounters](worldmap_encounters) and [Encounter Trigger Runtime](../../battle/encounter-trigger-runtime/).
 
 ---
 
@@ -830,7 +830,7 @@ Reverse-engineering addresses for the runtime functions/globals referenced above
 
 | Function | Address | Description |
 |---|---|---|
-| `WM_Encounter_wm123456` | 0x541C80 | Encounter roll/selection (renamed from `WM_Encounter_RollAndSelectScene` in the community IDB) |
+| `WM_Encounter_wm123456` | 0x541C80 | Encounter roll/selection |
 | `WM_LAST_FORMATION_ID` | 0x20400A0 | Global variable/data, not a function |
 | `WorldMap_DrawPointsParsing_wmset35` | 0x54F920 | Verified IDA function |
 | `World_Interaction_Draw_SubQuest` | 0x54E9B0 | Verified IDA function |

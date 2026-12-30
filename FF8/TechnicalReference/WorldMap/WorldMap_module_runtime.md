@@ -26,7 +26,7 @@ The main loop is a render shell: clear/present, an optional overlay-menu sub-mod
 4. Two 2 KB blocks are streamed from an archive with `Archive_IO_LoadFile` using block indexes from the wmset variant data (`byte_2036B72` × 0x800).
 5. Music starts (`PlayMusic_SdMusicPlay` when a field handed over a track, otherwise the vehicle/area default via the music changer).
 6. `Field_To_World_section9` computes the spawn position (wmset section 9 entries when coming from a field, saved world coordinates when loading a save), then the camera is initialized.
-7. World character models load through the world chara.one loader, and the map-segment streaming loop runs until the blocks around the player are resident (`Wmx_UpdateSegmentStreaming`, renamed from `World_CountPendingMapSegments` in the community IDB — per-segment tick).
+7. World character models load through the world chara.one loader, and the map-segment streaming loop runs until the blocks around the player are resident (`Wmx_UpdateSegmentStreaming` — per-segment tick).
 8. The player animation is selected: vehicle 49 (chocobo) uses animation 5, everything else animation 0.
 
 ## Per-frame director (FFWorldDirector)
@@ -97,7 +97,7 @@ The mapping was verified via `World_GetVehicleClearanceRadius` (Garden 700 / Rag
 | `WM_Encounter_wm123456` | 0x541C80 | Random encounter roll |
 | `World_JumboCactuarEncounter` | 0x54E730 | Jumbo Cactuar special encounter |
 | `World_MusicChanger` | 0x543340 | Area/vehicle music transitions |
-| `Wmx_UpdateSegmentStreaming` | 0x5531F0 | Streaming: remaining segments around player (renamed from `World_CountPendingMapSegments` in the community IDB) |
+| `Wmx_UpdateSegmentStreaming` | 0x5531F0 | Streaming: remaining segments around player |
 | `Wmset_ParseSections` | 0x542DA0 | wmset section table parsing |
 | `World_UpdateDockingAnimations` | 0x545480 | Advances docking-sequence keyframed objects |
 | `World_GetVehicleClearanceRadius` | 0x54D9C0 | Vehicle clearance radius (Garden/Ragnarok/cars) |

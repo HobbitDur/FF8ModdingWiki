@@ -37,7 +37,7 @@ Two globals select what the menu module shows:
 
 ## The menu host state machine
 
-`menu_host_run_frame` (formerly `SomethingWithReset`) drives one menu instance through `MENU_PHASE`:
+`Menu_RunHostedMenuFrame` drives one menu instance through `MENU_PHASE`:
 
 | MENU_PHASE | Action |
 |------------|--------|
@@ -119,7 +119,7 @@ Per-menu inits also load extras outside mngrp (magsort.bin, pet_exp.bin, shop.bi
 | `menu_or_tuto_main_loop_1` | 0x4A22C0 | In-game menu / tutorial module loop |
 | `menu_endcombat_victory_main_loop` | 0x4A2690 | Post-battle victory screens loop |
 | `FFTitleMenuModule_main_loop` | 0x4A24B0 | Title screen loop |
-| `Menu_RunHostedMenuFrame` (ex `menu_host_run_frame`) | 0x497380 | Menu host state machine (MENU_PHASE) |
+| `Menu_RunHostedMenuFrame` | 0x497380 | Menu host state machine (MENU_PHASE) |
 | `Menu_StartHostedProgram` | 0x4B3140 | Hosted id → program id mapping |
 | `Menu_InvokeProgram` | 0x4BDB30 | Push child program + load its mngrp group |
 | `Menu_ProgramTable` | 0xB87ED8 | 33 × {init_fn, mngrp_group} dispatch table |
