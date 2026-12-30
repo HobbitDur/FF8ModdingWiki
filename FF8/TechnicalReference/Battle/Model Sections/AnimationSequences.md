@@ -208,8 +208,6 @@ jumps `EC` to `F3`.
 
 ## Animations
 
-**In this section:**
-
 - [`00` to `7F`: play an animation and wait](#op-00)
 - [`A0 XX`: play an animation without waiting](#op-a0)
 - [`A4`: mark the animation as finished](#op-a4)
@@ -224,6 +222,8 @@ Play this [animation](../model-animation/) and wait for its end.
 
 ![03 then hide: the staff disappears after the fall. A0 03 then hide: it disappears at once]({{site.baseurl}}/assets/animseq/op_a0.jpg)
 
+<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
+
 **Example** (GIM52A, sequence 11): `06`. Play animation 06 and wait for its end.
 
 ### `A0 XX`: play an animation without waiting
@@ -231,7 +231,13 @@ Play this [animation](../model-animation/) and wait for its end.
 
 Play animation XX **without waiting**: the next opcodes run at once, so the sequence can move the model while it plays. It loops until another animation starts. If XX is already playing it goes on undisturbed, unless it has just finished (flag 0x004).
 
+| Parameter | Meaning                 |
+|-----------|-------------------------|
+| XX        | Number of the animation |
+
 ![03 then hide: the staff disappears after the fall. A0 03 then hide: it disappears at once]({{site.baseurl}}/assets/animseq/op_a0.jpg)
+
+<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
 
 Second row: the staff is hidden at the start of the fall, not at its end.
 
@@ -244,6 +250,8 @@ Set the "animation finished" flag (0x004): the next `A0 XX` restarts XX even if 
 
 ![A second A0 03 changes nothing while the animation plays; with A4 before it, the fall starts again]({{site.baseurl}}/assets/animseq/op_a4.jpg)
 
+<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a4.jpg" src="{{site.baseurl}}/assets/animseq/vid_a4.mp4"></video>
+
 The original game never uses it; this was run in the game with a test sequence.
 
 ### `BA`: skip one frame of the animation
@@ -253,11 +261,11 @@ Move the current animation on by one more frame.
 
 ![With BA in the loop, the animation goes twice as fast]({{site.baseurl}}/assets/animseq/op_ba.jpg)
 
+<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ba.jpg" src="{{site.baseurl}}/assets/animseq/vid_ba.mp4"></video>
+
 **Example** (Blobra, sequence 8): `BA`. In a loop: start the idle at a random frame, see [useful pieces](#useful-pieces).
 
 ## Sequence flow
-
-**In this section:**
 
 - [`A1`: stop for this frame](#op-a1)
 - [`B9 XX`: wait XX frames](#op-b9)
@@ -275,6 +283,8 @@ Stop for this frame, go on at the next opcode on the next one.
 
 ![The same loop, which turns Raijin 16 times by a little: with A1, one step per frame; with B9 04, one step every 4 frames]({{site.baseurl}}/assets/animseq/op_a1_b9.jpg)
 
+<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a1_b9.jpg" src="{{site.baseurl}}/assets/animseq/vid_a1_b9.mp4"></video>
+
 **Example** (Squall, sequence 22): `A1` `C3 7F C5 FF E5 7F` `E7 F7`. The end of a loop that runs once per frame, see [useful pieces](#useful-pieces).
 
 ### `B9 XX`: wait XX frames
@@ -282,7 +292,13 @@ Stop for this frame, go on at the next opcode on the next one.
 
 The next opcode runs XX frames later. `B9 01` is the same as `A1`; `B9 00` waits 256 frames.
 
+| Parameter | Meaning                                   |
+|-----------|-------------------------------------------|
+| XX        | Number of frames, 15 per second. 00 = 256 |
+
 ![The same loop with A1, one step per frame, and with B9 04, one step every 4 frames]({{site.baseurl}}/assets/animseq/op_a1_b9.jpg)
+
+<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a1_b9.jpg" src="{{site.baseurl}}/assets/animseq/vid_a1_b9.mp4"></video>
 
 **Example** (Abyss Worm, sequence 14): `B9 13`. Wait 19 frames (1.3 s).
 
@@ -309,6 +325,10 @@ This sequence becomes the base one. If another one is queued it starts at once, 
 
 Go to sequence XX. There is no way back: it is a *goto*.
 
+| Parameter | Meaning                         |
+|-----------|---------------------------------|
+| XX        | Number of the sequence to go to |
+
 ![A7 05: sequence 5 replaces this one]({{site.baseurl}}/assets/animseq/flow_a7.jpg)
 
 **Example** (Mesmerize, sequence 12): `A7 02`. Go to sequence 2, its weakened idle.
@@ -325,6 +345,10 @@ Same as `A1`, but recalculates the model from its current pose first. The differ
 
 Put the original model back (after a model swap, weapon included) and the rotation to neutral, then start sequence XX on the same frame. 0 = the next one, as `A2` chooses it.
 
+| Parameter | Meaning                                                                |
+|-----------|------------------------------------------------------------------------|
+| XX        | Number of the sequence to start. 00 = the next one, as `A2` chooses it |
+
 ![AC 05: sequence 5, with the model and the direction reset]({{site.baseurl}}/assets/animseq/flow_ac.jpg)
 
 **Example** (Squall, sequence 8): `AC 00`. In his entrance when the party strikes first (variable 0x22 = 1): original model, then the next sequence.
@@ -334,15 +358,19 @@ Put the original model back (after a model swap, weapon included) and the rotati
 
 Sequence XX runs from its first byte on every frame, before the main one. It should only calculate (keep facing the target, animate a texture...) and end quickly, without playing an animation nor waiting. 0 stops it. Skipped while combat flag 0x08 is set.
 
+| Parameter | Meaning                                                       |
+|-----------|---------------------------------------------------------------|
+| XX        | Number of the sequence to run in the background. 00 = stop it |
+
 ![9A 53: sequence 83 turns Raijin on every frame while his own sequence plays an animation, until 9A 00]({{site.baseurl}}/assets/animseq/op_9a.jpg)
+
+<video controls muted loop playsinline preload="none" width="420" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_9a.jpg" src="{{site.baseurl}}/assets/animseq/vid_9a.mp4"></video>
 
 Sequence 83 (0x53) is only `C3 17 C4 60 00 E5 17 A1`: turn a little more.
 
 **Example** (PuPu, sequence 8): `9A 0C`. From its entrance on, sequence 12 runs behind every other one: it moves its textures.
 
 ## Look of the model
-
-**In this section:**
 
 - [`80 XX`: move a dynamic texture on](#op-80)
 - [`81 XX`: fade out a model part](#op-81)
@@ -365,7 +393,13 @@ A model part is an object of the [model geometry](../model-geometry/). Parts are
 
 Move [dynamic texture](../dynamic-texture-data/) XX on by one step, at its own speed. If it has no other sprite, its area scrolls instead.
 
+| Parameter | Meaning                       |
+|-----------|-------------------------------|
+| XX        | Number of the dynamic texture |
+
 ![The lights under the UFO dim and come back in 9 frames]({{site.baseurl}}/assets/animseq/op_80.jpg)
+
+<video controls muted loop playsinline preload="none" width="420" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_80.jpg" src="{{site.baseurl}}/assets/animseq/vid_80.mp4"></video>
 
 The UFO runs `80 01` `80 02` on each frame, in its background sequence: the lights under it dim and come back.
 
@@ -376,7 +410,13 @@ The UFO runs `80 01` `80 02` on each frame, in its background sequence: the ligh
 
 Fade out model part XX in 15 frames. It then **stays hidden**, until `E5 0x20` shows it again.
 
+| Parameter | Meaning                          |
+|-----------|----------------------------------|
+| XX        | Number of the model part, from 0 |
+
 ![Opcode 81 on Raijin's staff: it glows, fades in one second and stays hidden]({{site.baseurl}}/assets/animseq/op_81.jpg)
+
+<video controls muted loop playsinline preload="none" width="420" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_81.jpg" src="{{site.baseurl}}/assets/animseq/vid_81.mp4"></video>
 
 The original game never uses it; this was run in the game with a test sequence.
 
@@ -385,7 +425,9 @@ The original game never uses it; this was run in the game with a test sequence.
 
 Undoes `86`: the target cursor and the turn marker show again.
 
-![Left: the yellow triangle and the hand are shown, as after 85. Right: hidden by 86]({{site.baseurl}}/assets/animseq/op_86.jpg)
+![The hand is hidden, then 85 shows it again]({{site.baseurl}}/assets/animseq/op_85.jpg)
+
+<video controls muted loop playsinline preload="none" width="420" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_85.jpg" src="{{site.baseurl}}/assets/animseq/vid_85.mp4"></video>
 
 **Example** (Ultimecia junctioned with Griever, c0m124, sequence 26): `85` `22` `A7 01`. Cursor shown again, play animation 22, then go to sequence 1.
 
@@ -419,6 +461,11 @@ Keep the model in profile to the camera, wherever the camera goes.
 
 Show sprite YY of dynamic texture XX.
 
+| Parameter | Meaning                       |
+|-----------|-------------------------------|
+| XX        | Number of the dynamic texture |
+| YY        | Number of the sprite to show  |
+
 ![Opcode BD: sprite 0, eyes open, and sprite 1, eyes closed]({{site.baseurl}}/assets/animseq/op_bd.jpg)
 
 **Example** (Ultimecia, c0m121, sequence 13): `BE 00` `BD 00 00`. Stop blinking, eyes open while she attacks.
@@ -428,7 +475,12 @@ Show sprite YY of dynamic texture XX.
 
 Like `BD`, but the sprite number is read from [variable](#variables) YY.
 
-![With 0 in the variable: sprite 0, eyes open. With 1: sprite 1, eyes closed]({{site.baseurl}}/assets/animseq/op_bd.jpg)
+| Parameter | Meaning                                             |
+|-----------|-----------------------------------------------------|
+| XX        | Number of the dynamic texture                       |
+| YY        | Number of the variable that holds the sprite number |
+
+![9B 00 00 with 0 in variable 0: eyes open; with 1: eyes closed]({{site.baseurl}}/assets/animseq/op_9b.jpg)
 
 **Example** (Right Orb, sequence 14): `9B 03 00`. Dynamic texture 3 shows the sprite whose number is in variable 0; the loop adds 1 to it on each frame.
 
@@ -437,7 +489,13 @@ Like `BD`, but the sprite number is read from [variable](#variables) YY.
 
 Eyes open (sprite 0 of dynamic texture 0). XX = 0 stops the idle blink, anything else starts it: eyes closed every 15 to 59 frames.
 
-![Sprite 0, eyes open, and sprite 1, eyes closed]({{site.baseurl}}/assets/animseq/op_bd.jpg)
+| Parameter | Meaning                                            |
+|-----------|----------------------------------------------------|
+| XX        | 00 = stop the idle blink. Anything else = start it |
+
+![Eyes closed, then BE 01 opens them and starts the blinking]({{site.baseurl}}/assets/animseq/op_be.jpg)
+
+<video controls muted loop playsinline preload="none" width="360" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_be.jpg" src="{{site.baseurl}}/assets/animseq/vid_be.mp4"></video>
 
 **Example** (Squall, sequence 8): `A8 01` `BE 01`. In his entrance: appear, and start blinking.
 
@@ -446,7 +504,14 @@ Eyes open (sprite 0 of dynamic texture 0). XX = 0 stops the idle blink, anything
 
 The eyes start open, and each byte is the frame, counted from the start, at which they close or open again. When the sequence changes, eyes open and idle blink on.
 
+| Parameter | Meaning                                                                |
+|-----------|------------------------------------------------------------------------|
+| XX, YY... | Frames at which the eyes close, open, close... counted from the opcode |
+| FF        | End of the list                                                        |
+
 ![9F 14 28 3C 50 FF on Raijin: eyes open from frame 40, closed from frame 60, open from frame 80]({{site.baseurl}}/assets/animseq/op_9f.jpg)
+
+<video controls muted loop playsinline preload="none" width="360" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_9f.jpg" src="{{site.baseurl}}/assets/animseq/vid_9f.mp4"></video>
 
 `9F 14 28 3C 50 FF`: the eyes close at frames 20 and 60, and open at frames 40 and 80.
 
@@ -460,7 +525,17 @@ The eyes start open, and each byte is the frame, counted from the start, at whic
 and gravity adds 100 to Y. It fades meanwhile and **stays hidden** afterwards, like with `81`. Only Mesmerize and Red Giant
 lose a part this way.
 
+| Parameter    | Meaning                                          |
+|--------------|--------------------------------------------------|
+| XX           | Number of the model part, from 0                 |
+| next 2 bytes | Speed on X                                       |
+| next 2 bytes | Speed on Y, negative = up                        |
+| next 2 bytes | Speed on Z                                       |
+| last 2 bytes | Rotation added on each frame, 4096 = a full turn |
+
 ![Opcode A6 on Raijin's staff: thrown up, then hidden for good]({{site.baseurl}}/assets/animseq/op_a6.jpg)
+
+<video controls muted loop playsinline preload="none" width="480" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a6.jpg" src="{{site.baseurl}}/assets/animseq/vid_a6.mp4"></video>
 
 **Example** (Mesmerize, sequence 12): `A6 07` `00 00 E0 FC` `F4 01 00 FD`. Throw part 7 away: speed 0, -800, 500, rotation -768 per frame.
 
@@ -485,11 +560,11 @@ An invincible entity gets the even-paced version of `01` and `03` by itself (`0A
 
 ![A8 01, A8 03 and A8 02 on Raijin over one second]({{site.baseurl}}/assets/animseq/op_a8.jpg)
 
+<video controls muted loop playsinline preload="none" width="864" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a8.jpg" src="{{site.baseurl}}/assets/animseq/vid_a8.mp4"></video>
+
 **Example** (GIM52A, sequence 8): `A8 01`. Appear, in its entrance.
 
 ## Moving
-
-**In this section:**
 
 - [`9E XX YY`: move to an entity](#op-9e)
 - [`95`: back to the original position](#op-95)
@@ -506,7 +581,14 @@ Most moves use the variables: see [moving the model](#moving-the-model-0x0d-to-0
 
 Move to the place of entity slot XX in YY frames. That place becomes the original one: `95` does not bring the entity back.
 
+| Parameter | Meaning                                                            |
+|-----------|--------------------------------------------------------------------|
+| XX        | Slot of the entity to go to: 0 to 2 = party, 3 and more = monsters |
+| YY        | Number of frames of the move                                       |
+
 ![Opcode 9E with 0A and 1E: Raijin reaches Quistis in 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_9e.jpg)
+
+<video controls muted loop playsinline preload="none" width="568" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_9e.jpg" src="{{site.baseurl}}/assets/animseq/vid_9e.mp4"></video>
 
 **Example** (Granaldo, sequence 13): `9E 04 18`. Go to slot 4, a Raldo, in 24 frames.
 
@@ -515,7 +597,9 @@ Move to the place of entity slot XX in YY frames. That place becomes the origina
 
 Back to the original position (X and Z).
 
-![Cover: Zell goes in front of Squall, takes the hit, then 95 brings him back to his place]({{site.baseurl}}/assets/animseq/op_cover.jpg)
+![Zell is in front of Squall; 95 brings him back to his place]({{site.baseurl}}/assets/animseq/op_95.jpg)
+
+<video controls muted loop playsinline preload="none" width="480" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_95.jpg" src="{{site.baseurl}}/assets/animseq/vid_95.mp4"></video>
 
 **Example** (Squall, sequence 22): `95` `A2`. Every character ends the sequence that covers an ally with it.
 
@@ -524,7 +608,15 @@ Back to the original position (X and Z).
 
 The same as `AE X1 FF X2X3 X4`: see `AE` for the parameters.
 
+| Parameter | Meaning                                                |
+|-----------|--------------------------------------------------------|
+| X1        | Bone that holds the target. FF: the target's own place |
+| X2X3      | Place along the bone, 0 (joint) to 4096 (tip)          |
+| X4        | Number of frames                                       |
+
 ![Opcode AD: Quistis held by Raijin for 45 frames, then back to her place]({{site.baseurl}}/assets/animseq/op_ad.jpg)
+
+<video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ad.jpg" src="{{site.baseurl}}/assets/animseq/vid_ad.mp4"></video>
 
 **Example** (Death Claw, sequence 15): `AD 2B 00 00 1A`. The target sticks to bone 43 for 26 frames.
 
@@ -542,11 +634,11 @@ For X5 frames, the current target sticks to bone X1 of this entity, or midway be
 
 ![Opcode AE: Quistis held between two bones of Raijin, then back to her place]({{site.baseurl}}/assets/animseq/op_ae.jpg)
 
+<video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ae.jpg" src="{{site.baseurl}}/assets/animseq/vid_ae.mp4"></video>
+
 **Example** (Wendigo, sequence 14): `AE 14 13 00 08 25`. The target is held between bones 20 and 19, at half their length, for 37 frames.
 
 ## Hits and targets
-
-**In this section:**
 
 - [`92 XX`: prepare the attack](#op-92)
 - [`B4 XX flags ...`: hit effect on the target](#op-b4)
@@ -573,10 +665,16 @@ the entity of variable 0x18, which only `92` changes. To hit several targets one
 
 Measures the distance to the target (variables 0x10 and 0x11) and its direction (0x1A), and turns the attacker to face it. With several targets, their centre is used.
 
+| Parameter | Meaning                                                                                 |
+|-----------|-----------------------------------------------------------------------------------------|
+| XX        | 00 to 06: slot of the target. 07 and more, usually `FF`: keep the targets of the action |
+
 - **XX < 7:** slot XX becomes the target. The attacker stays the one of the current action.
 - **XX >= 7:** this entity becomes the attacker and keeps the targets of the action. Use it in a sequence started by `93` or `AF`.
 
 ![92 00 turns Raijin toward slot 0, 92 01 toward slot 1]({{site.baseurl}}/assets/animseq/op_92.jpg)
+
+<video controls muted loop playsinline preload="none" width="320" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_92.jpg" src="{{site.baseurl}}/assets/animseq/vid_92.mp4"></video>
 
 **Example** (Lefty, sequence 17): `92 FF`. Started by Vysage: Lefty becomes the attacker.
 
@@ -585,7 +683,14 @@ Measures the distance to the target (variables 0x10 and 0x11) and its direction 
 
 Sparks, slash... XX is the effect, then come the [flags](#hit-effects-b0-and-b4). Skipped if the attack missed. Also starts the [cover](#covering-an-ally), if there is one.
 
-![BF 04 B4 1A 00: Squall flinches and effect 1A shows on him]({{site.baseurl}}/assets/animseq/op_bf_b4.jpg)
+| Parameter | Meaning                                                                           |
+|-----------|-----------------------------------------------------------------------------------|
+| XX        | Number of the effect                                                              |
+| flags     | Where it appears, and which bytes follow: see [the flags](#hit-effects-b0-and-b4) |
+
+![The same place with B4 1A 00 and with B4 19 00: two different effects on Quistis]({{site.baseurl}}/assets/animseq/op_b4.jpg)
+
+<video controls muted loop playsinline preload="none" width="696" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_b4.jpg" src="{{site.baseurl}}/assets/animseq/vid_b4.mp4"></video>
 
 **Example** (GIM52A, sequence 14): `B4 19 00`. Effect 19 on the hit bone of the target.
 
@@ -594,6 +699,11 @@ Sparks, slash... XX is the effect, then come the [flags](#hit-effects-b0-and-b4)
 
 The same on the entity itself. Always shown, even on a miss.
 
+| Parameter | Meaning                                                                           |
+|-----------|-----------------------------------------------------------------------------------|
+| XX        | Number of the effect                                                              |
+| flags     | Where it appears, and which bytes follow: see [the flags](#hit-effects-b0-and-b4) |
+
 ![The same effect with flags 00, 08, 28 and 40: hit bone, staff, ground under the staff, free place]({{site.baseurl}}/assets/animseq/op_b0_flags.jpg)
 
 **Example** (Mesmerize, sequence 13): `B0 03 28 1B`. Effect 3 on the ground under its bone 27.
@@ -601,9 +711,19 @@ The same on the entity itself. Always shown, even on a miss.
 ### `BF XX`: make the target flinch
 {: #op-bf .no_toc }
 
-Starts sequence XX of the *target's* file. Only the movement: no damage. Does nothing if the attack missed, if the target defends or is invincible, if it covers an ally, or if it is busy.
+The target plays one of its own sequences. Only the movement: no damage, no effect.
 
-![BF 04 B4 1A 00: Squall flinches and effect 1A shows on him]({{site.baseurl}}/assets/animseq/op_bf_b4.jpg)
+| Parameter | Meaning                                                                                     |
+|-----------|---------------------------------------------------------------------------------------------|
+| XX        | Number of the sequence that the target plays, in **its own** file. `04` is the hit reaction |
+
+![The same attack with BF 04, BF 06 and BF 09: Squall plays his sequence 4, 6 or 9]({{site.baseurl}}/assets/animseq/op_bf.jpg)
+
+<video controls muted loop playsinline preload="none" width="864" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_bf.jpg" src="{{site.baseurl}}/assets/animseq/vid_bf.mp4"></video>
+
+Only XX changes between the three: Squall plays his own sequence 4, 6 or 9. The original attacks always use `04`, on the same frame as the hit effect (`B4`).
+
+**It does nothing** outside an attack, if the attack missed, if the target defends or is invincible, if it covers an ally, or if it is busy.
 
 **Example** (Bite Bug, sequence 12): `BF 04`. See its [attack](#example-the-attack-of-the-bite-bug).
 
@@ -643,7 +763,13 @@ The original game never uses it; this was run in the game with a test sequence.
 
 Start sequence XX on the target.
 
+| Parameter | Meaning                                                           |
+|-----------|-------------------------------------------------------------------|
+| XX        | Number of the sequence that the target plays, in **its own** file |
+
 ![AF 04: Quistis, the target, plays her sequence 4]({{site.baseurl}}/assets/animseq/op_af.jpg)
+
+<video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_af.jpg" src="{{site.baseurl}}/assets/animseq/vid_af.mp4"></video>
 
 **Example** (X-ATM092, sequence 14): `AF 04`. The target plays its own sequence 4 (hit).
 
@@ -652,7 +778,14 @@ Start sequence XX on the target.
 
 Start sequence YY on another entity. XX < 0x10: its slot. Else: every other entity with this com_id.
 
+| Parameter | Meaning                                                                                    |
+|-----------|--------------------------------------------------------------------------------------------|
+| XX        | Who: 00 to 0F = the entity in this slot. 10 and more = every other entity with this com_id |
+| YY        | Number of the sequence it plays, in its own file                                           |
+
 ![93 01 04: Squall, slot 1, plays his sequence 4]({{site.baseurl}}/assets/animseq/op_93.jpg)
+
+<video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_93.jpg" src="{{site.baseurl}}/assets/animseq/vid_93.mp4"></video>
 
 **Example** (Vysage, sequence 14): `93 37 11` `93 38 11`. Start sequence 17 on Lefty (com_id 0x37) and on Righty (0x38).
 
@@ -662,6 +795,8 @@ When a party member takes the hit for another one (the *Cover* ability), `B4` or
 sequence 22, while the ally steps back. Sequence 22 ends with `95`, which brings the target back. The damage of a covered hit is halved.
 
 ![Cover: Zell goes in front of Squall, takes the hit, then goes back to his place]({{site.baseurl}}/assets/animseq/op_cover.jpg)
+
+<video controls muted loop playsinline preload="none" width="480" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_cover.jpg" src="{{site.baseurl}}/assets/animseq/vid_cover.mp4"></video>
 
 ### Hit effects (B0 and B4)
 
@@ -679,8 +814,6 @@ First byte: the effect. Second byte: flags that say where it appears and which b
 | none of 0x08/0x10/0x40 | On the hit bone of the entity, the one of [variable 0x1D](#bones-of-the-effects-0x1d-and-0x1e)                                                                         |
 
 ## Stage, camera and effects
-
-**In this section:**
 
 - [`A5 XX`: start the magic, GF or limit effect](#op-a5)
 - [`84 XX`: stage from black](#op-84)
@@ -712,6 +845,10 @@ Start the effect of the action.
 
 The battle stage turns black at once, then comes back in XX frames. The models stay lit.
 
+| Parameter | Meaning                                  |
+|-----------|------------------------------------------|
+| XX        | Number of frames to come back from black |
+
 ![Opcode 84 with 0A and 1E: the stage is back after 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_84.jpg)
 
 **Example** (Squall, sequence 25): `84 0A`. The stage comes back from black in 10 frames.
@@ -740,7 +877,15 @@ The original game only uses `64` to `67`, in the final fight.
 
 Shake the camera up and down for X3 frames, from strength X1 to strength X2.
 
+| Parameter | Meaning               |
+|-----------|-----------------------|
+| X1        | Strength at the start |
+| X2        | Strength at the end   |
+| X3        | Number of frames      |
+
 ![Opcode 96: the whole picture jumps up, then down two frames later; the red line stays in place]({{site.baseurl}}/assets/animseq/op_96.jpg)
+
+<video controls muted loop playsinline preload="none" width="520" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_96.jpg" src="{{site.baseurl}}/assets/animseq/vid_96.mp4"></video>
 
 The red line does not move: the picture jumps above and below it. With `96 00 C8 1E` the jumps grow from nothing to strength 200 in 30 frames.
 
@@ -751,7 +896,15 @@ The red line does not move: the picture jumps above and below it. With `96 00 C8
 
 Footsteps of bone XX: a puff of dust and a sound. Each byte YY is one step: bits 0-5 = frames to wait, bit 6 = no dust, bit 7 = no sound.
 
+| Parameter | Meaning                                                                         |
+|-----------|---------------------------------------------------------------------------------|
+| XX        | Bone of the foot                                                                |
+| YY...     | One byte per step: bits 0-5 = frames to wait, bit 6 = no dust, bit 7 = no sound |
+| FF        | End of the list                                                                 |
+
 ![Opcode 99: a puff of dust under Raijin's foot]({{site.baseurl}}/assets/animseq/op_99_dust.jpg)
+
+<video controls loop playsinline preload="none" width="440" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_99.jpg" src="{{site.baseurl}}/assets/animseq/vid_99.mp4"></video>
 
 <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_99.mp3"></audio>
 
@@ -762,15 +915,21 @@ Footsteps of bone XX: a puff of dust and a sound. Each byte YY is one step: bits
 
 The same as `99` with another sound, for the other foot.
 
+| Parameter | Meaning                        |
+|-----------|--------------------------------|
+| XX        | Bone of the foot               |
+| YY...     | One byte per step, as for `99` |
+| FF        | End of the list                |
+
 ![Opcode B1: a puff of dust under Raijin's other foot]({{site.baseurl}}/assets/animseq/op_b1.jpg)
+
+<video controls loop playsinline preload="none" width="440" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_b1.jpg" src="{{site.baseurl}}/assets/animseq/vid_b1.mp4"></video>
 
 <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b1.mp3"></audio>
 
 **Example** (Base Leader, sequence 12): `B1 16 1F 23 FF`. Two steps of bone 22: after 31 frames, then 35 frames later.
 
 ## Sounds and texts
-
-**In this section:**
 
 - [`B5 X1 X2 (X3)`: sound of the entity](#op-b5)
 - [`B6 X1 X2 (X3)`: sound of the entity](#op-b6)
@@ -796,6 +955,12 @@ In the clips, sound 2 of the Bite Bug is its bite.
 
 Sound X1 (0 to 6) of this entity, from the [battle actor sound table](../../battle-actor-sounds/).
 
+| Parameter | Meaning                                         |
+|-----------|-------------------------------------------------|
+| X1        | Number of the sound of this entity, 0 to 6      |
+| X2        | Flags: see [the table above](#sounds-and-texts) |
+| X3        | Sound channels, only if X2 has flag 0x02        |
+
 | Bytes      | From where                                    | Sound                                                                                           |
 |------------|-----------------------------------------------|-------------------------------------------------------------------------------------------------|
 | `B5 02 00` | Its own side: a monster is louder on the left | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b5_own.mp3"></audio>    |
@@ -809,6 +974,12 @@ Sound X1 (0 to 6) of this entity, from the [battle actor sound table](../../batt
 
 The same as `B5`: both run the same code.
 
+| Parameter | Meaning                                         |
+|-----------|-------------------------------------------------|
+| X1        | Number of the sound of this entity, 0 to 6      |
+| X2        | Flags: see [the table above](#sounds-and-texts) |
+| X3        | Sound channels, only if X2 has flag 0x02        |
+
 | Bytes      | Sound                                                                                    |
 |------------|------------------------------------------------------------------------------------------|
 | `B6 02 04` | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b6.mp3"></audio> |
@@ -819,6 +990,12 @@ The same as `B5`: both run the same code.
 {: #op-b8 .no_toc }
 
 Sound X1 of the general [audio list]({{site.baseurl}}/technical-reference/miscellaneous/audio-audiodataudiofmt/).
+
+| Parameter | Meaning                                         |
+|-----------|-------------------------------------------------|
+| X1        | Number of the sound in the audio list           |
+| X2        | Flags: see [the table above](#sounds-and-texts) |
+| X3        | Sound channels, only if X2 has flag 0x02        |
 
 | Bytes      | What                           | Sound                                                                                       |
 |------------|--------------------------------|---------------------------------------------------------------------------------------------|
@@ -832,6 +1009,12 @@ Sound X1 of the general [audio list]({{site.baseurl}}/technical-reference/miscel
 
 Like `B5`, but plays the miss sound (31) instead when the attack missed.
 
+| Parameter | Meaning                                         |
+|-----------|-------------------------------------------------|
+| X1        | Number of the sound of this entity, 0 to 6      |
+| X2        | Flags: see [the table above](#sounds-and-texts) |
+| X3        | Sound channels, only if X2 has flag 0x02        |
+
 | Bytes      | The attack     | Sound                                                                                         |
 |------------|----------------|-----------------------------------------------------------------------------------------------|
 | `97 02 04` | Hits: the bite | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_97_hit.mp3"></audio>  |
@@ -843,6 +1026,12 @@ Like `B5`, but plays the miss sound (31) instead when the attack missed.
 {: #op-98 .no_toc }
 
 Like `B8`, but plays the miss sound (31) instead when the attack missed.
+
+| Parameter | Meaning                                         |
+|-----------|-------------------------------------------------|
+| X1        | Number of the sound in the audio list           |
+| X2        | Flags: see [the table above](#sounds-and-texts) |
+| X3        | Sound channels, only if X2 has flag 0x02        |
 
 | Bytes      | The attack             | Sound                                                                                         |
 |------------|------------------------|-----------------------------------------------------------------------------------------------|
@@ -863,13 +1052,16 @@ Print the name of the attack, if there is one to print. Nearly all attacks start
 
 Print text XX of the monster for YY frames.
 
+| Parameter | Meaning                                  |
+|-----------|------------------------------------------|
+| XX        | Number of the text in the monster's file |
+| YY        | Number of frames, 15 per second          |
+
 ![Opcode 91 03 2D: the text window over the battle]({{site.baseurl}}/assets/animseq/op_91.jpg)
 
 **Example** (Ifrit, sequence 13): `91 02 1E`. Print his text 2 for 30 frames (2 s).
 
 ## Other opcodes
-
-**In this section:**
 
 - [`AB XX .. A1`: Renzokuken and gunblade triggers](#op-ab)
 - [`9D`: mark as dead](#op-9d)
@@ -881,7 +1073,15 @@ Print text XX of the monster for YY frames.
 
 Reads the opcodes that follow, up to `A1`, without running them, and adds the lengths of their animations: that gives the moments of the R1 trigger. `A0` separates two windows. XX = 1 shows the trigger bar. The same opcodes then run normally.
 
+| Parameter | Meaning                                             |
+|-----------|-----------------------------------------------------|
+| XX        | 00 = no bar, 01 = show the trigger bar              |
+| then      | Numbers of the animations, `A0` between two windows |
+| `A1`      | End of the list                                     |
+
 ![Opcode AB with 01: the trigger bar of Renzokuken, empty, with a window coming, then hit in time]({{site.baseurl}}/assets/animseq/op_ab.jpg)
+
+<video controls loop playsinline preload="none" width="520" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ab.jpg" src="{{site.baseurl}}/assets/animseq/vid_ab.mp4"></video>
 
 Renzokuken uses `AB 01`, from its own files. The normal attacks of Squall and Seifer use `AB 00`: the same windows, without the bar.
 
@@ -909,8 +1109,6 @@ They are skipped, and the next opcode runs on the same frame. `BC` has one param
 The original game never uses it; this was run in the game with a test sequence.
 
 ## Calculations
-
-**In this section:**
 
 - [`C0` to `C3`: set the value](#op-c0)
 - [`C4` to `C7`: add](#op-c4)
@@ -1041,8 +1239,6 @@ Tested in the game: it stopped responding at this opcode.
 
 ## Jumps
 
-**In this section:**
-
 - [`E6 XX`, `ED XX XX`: jump always](#op-e6)
 - [`E7 XX`, `EE XX XX`: jump if value > 0](#op-e7)
 - [`E8 XX`, `EF XX XX`: jump if value >= 0](#op-e8)
@@ -1131,8 +1327,6 @@ The original game never uses `F2`; it was run in the game.
 The original game uses neither of them; both were run in the game.
 
 ## Variables
-
-**In this section:**
 
 - [`E5 XX`: write a variable](#op-e5)
 - [List of the variables](#list-of-the-variables)
@@ -1235,6 +1429,8 @@ writes a growing part of it, negated, to 0x0F on each frame. See the [example](#
 
 ![Raijin goes up and down along an arc, his shadow stays on the ground]({{site.baseurl}}/assets/animseq/var_12.jpg)
 
+<video controls muted loop playsinline preload="none" width="320" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_12.jpg" src="{{site.baseurl}}/assets/animseq/vid_12.mp4"></video>
+
 On each frame, 0x12 receives an angle that grows from 0 to 2048 (half a turn). The sine read back goes from 0 to 4096 and back to 0:
 multiplied by the height and divided by 4096, it goes to 0x0E.
 
@@ -1248,6 +1444,8 @@ sequences never do it. Not in the picture: 0x16, forward and backward.
 ### Walking on the stage (0x2C)
 
 ![Tonberry walks toward Squall with E5 0x2C, 12 units on each frame]({{site.baseurl}}/assets/animseq/var_2c.jpg)
+
+<video controls muted loop playsinline preload="none" width="560" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_2c.jpg" src="{{site.baseurl}}/assets/animseq/vid_2c.mp4"></video>
 
 `C3 2C C5 0C E5 2C`, once per frame: Tonberry's slow walk. Only the Tonberries use this variable. A monster comes closer when it grows, as the
 party stands on the positive side of Z.
@@ -1334,11 +1532,17 @@ for a monster that opens or lies down. Add 0x80 to the bone number for its tip i
 ### `90 XX`: link two entities
 {: #op-90 .no_toc }
 
+| Parameter | Meaning                                                                                                             |
+|-----------|---------------------------------------------------------------------------------------------------------------------|
+| XX        | Less than 3: break the chain. 03 to 0F: link to this slot. 10 and more: link to the loaded monster with this com_id |
+
 `90 XX` links the entity to another one: XX < 3 breaks the whole chain, 3 to 0x0F = a slot, 0x10 and above = the loaded monster with this
 com_id. Two effects: a sequence started on one of them starts **with the same number on every part**, and every part takes the position and
 the direction of the first one.
 
 ![With opcode 90 the gunblade follows Seifer's moves; without it, it stays where it was]({{site.baseurl}}/assets/animseq/op_90.jpg)
+
+<video controls muted loop playsinline preload="none" width="656" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_90.jpg" src="{{site.baseurl}}/assets/animseq/vid_90.mp4"></video>
 
 The second line is a test with `90` removed from both files.
 
@@ -1398,6 +1602,8 @@ in their idle (sequence 1) or at the end of their entrance (8).
 Its normal attack: it flies to the target, bites three times and flies back.
 
 ![The Bite Bug flies to Squall, bites him, the damage shows, and it flies back]({{site.baseurl}}/assets/animseq/ex_bite_bug.jpg)
+
+<video controls loop playsinline preload="none" width="520" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_bite.jpg" src="{{site.baseurl}}/assets/animseq/vid_bite.mp4"></video>
 
 **Fly to the target**
 

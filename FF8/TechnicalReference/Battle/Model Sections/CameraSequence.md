@@ -95,7 +95,13 @@ Shots are stored in sets of 8. In a shot number, the first hexadecimal digit is 
 
 Start shot XX and go on at once. Also sets flag 0x8000, unless the attacker's opening shot was allowed. See [shot numbers](#shot-numbers).
 
+| Parameter | Meaning                                                                  |
+|-----------|--------------------------------------------------------------------------|
+| XX        | Shot number: first digit = set, second digit = shot in this set (0 to 7) |
+
 ![Three shots of set 0 on the same stage: start, after 2 seconds, end]({{site.baseurl}}/assets/animseq/cam_shots.jpg)
+
+<video controls muted loop playsinline preload="none" width="924" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_cam_shots.jpg" src="{{site.baseurl}}/assets/animseq/vid_cam_shots.mp4"></video>
 
 Used by 69 effects.
 
@@ -125,7 +131,13 @@ Used by the stages, after their opening shot, and 2 effects.
 
 Go back to the return view in XX frames, fast at first and slower at the end.
 
+| Parameter | Meaning                         |
+|-----------|---------------------------------|
+| XX        | Number of frames, 15 per second |
+
 ![Back to the return view: at once with 08, in 10 or 30 frames with 04, and 04 during a shot]({{site.baseurl}}/assets/animseq/cam_return.jpg)
+
+<video controls muted loop playsinline preload="none" width="896" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_cam_04.jpg" src="{{site.baseurl}}/assets/animseq/vid_cam_04.mp4"></video>
 
 **Wait for the end of the shot before `04`.** If the shot is still running, the camera glides to the return view, then jumps back to the shot (last row).
 
@@ -135,6 +147,10 @@ No original script uses it; it was run in the game from a test stage script.
 {: #op-05 .no_toc }
 
 Like `00`, but the shot number is read from [variable](#variables) XX.
+
+| Parameter | Meaning                                           |
+|-----------|---------------------------------------------------|
+| XX        | Number of the variable that holds the shot number |
 
 **Example** (Laser Eye and 9 other effects): `05 15` `02`. The shot follows the [size of the target](#size-of-the-target).
 
@@ -161,10 +177,16 @@ In the game, only the flag changes. No original script uses it; it was run in th
 
 Stops the shot and goes back to the return view at once: it works at any time. See the first row of the picture of `04`.
 
+<video controls muted loop playsinline preload="none" width="480" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_cam_08.jpg" src="{{site.baseurl}}/assets/animseq/vid_cam_08.mp4"></video>
+
 Used by 62 effects, for example for Double and Triple.
 
 ### `09 XX`: nothing
 {: #op-09 .no_toc }
+
+| Parameter | Meaning            |
+|-----------|--------------------|
+| XX        | Any byte, not used |
 
 XX is skipped, and the next opcode runs on the same frame.
 
