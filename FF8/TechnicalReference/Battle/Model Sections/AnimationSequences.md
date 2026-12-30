@@ -859,12 +859,15 @@ The original game only uses `64` to `67`, in the final fight.
 | `02` | Start its camera and its tasks                                                 |
 | `64` | Stage 142: the clouds move 7 times faster and the picture shakes on each frame |
 | `65` | Stage 142: stop it                                                             |
-| `66` | Stage 142: the clouds move 50 times faster                                     |
+| `66` | Stage 142: the clouds move 50 times faster and the picture shakes harder       |
 | `67` | Stage 142: stop it                                                             |
 
 <video controls muted loop playsinline preload="none" width="984" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_83.jpg" src="{{site.baseurl}}/assets/animseq/vid_83.mp4"></video>
 
-Stage 142 is the one of the final fight. The code of `64` also changes the colours, and the one of `66` leaves a trail: neither shows with FFNx.
+Stage 142 is the one of the final fight. Two more things are in the code but do not show:
+
+- `66` leaves a trail behind what moves. The original game copies the picture shown on the screen over the new one; FFNx copies the new one over itself.
+- `64` changes the colours of the stage, by drawing over its palettes in the PlayStation video memory. The PC version cannot do it.
 
 **Example** (Griever, c0m122, sequence 18): `83 64`. Start the fast clouds and the shake.
 
