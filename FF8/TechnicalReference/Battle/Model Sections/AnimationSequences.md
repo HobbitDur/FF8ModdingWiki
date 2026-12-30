@@ -125,7 +125,7 @@ Each opcode has its own subsection, with what it does and an example.
 | [`A2`](#op-a2)             | End of the sequence                       | [Sequence flow](#sequence-flow)                        |
 | [`A3`](#op-a3)             | Make this sequence the base one           | [Sequence flow](#sequence-flow)                        |
 | [`A4`](#op-a4)             | Mark the animation as finished            | [Animations](#animations)                              |
-| [`A5`](#op-a5)             | Start the magic, GF or limit effect       | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`A5`](#op-a5)             | Light around the caster                   | [Stage, camera and effects](#stage-camera-and-effects) |
 | [`A6`](#op-a6)             | Throw a model part away                   | [Look of the model](#look-of-the-model)                |
 | [`A7`](#op-a7)             | Go to another sequence                    | [Sequence flow](#sequence-flow)                        |
 | [`A8`](#op-a8)             | Fade the whole model                      | [Look of the model](#look-of-the-model)                |
@@ -539,21 +539,23 @@ lose a part this way.
 ### `A8 <mode>`: fade the whole model
 {: #op-a8 .no_toc }
 
-| `mode` | Effect                                           | Used by the original game                                  |
-|--------|--------------------------------------------------|------------------------------------------------------------|
-| `01`   | Appear: from invisible to normal                 | 217 times, nearly all in the entrances (sequence 8)        |
-| `02`   | Appear again after `03`                          | 49 times                                                   |
-| `03`   | Disappear and stay invisible                     | 75 times                                                   |
-| `04`   | Disappear, fading to black                       | no                                                         |
-| `05`   | Leave the battle at once                         | once (Tonberry)                                            |
-| `06`   | Disappear, then leave the battle                 | 149 times, nearly all in the deaths (sequence 3)           |
-| `07`   | `04`, then leave the battle                      | no                                                         |
-| `08`   | White flicker                                    | no                                                         |
-| `09`   | Step back, then hop to its place after 15 frames | by the game itself, on a [covered ally](#covering-an-ally) |
-| `0C`   | Appear again at an even pace                     | twice (sorceresses)                                        |
-| `0D`   | Disappear at an even pace, then leave the battle | 4 times (Propagators' deaths)                              |
+| `mode` | Effect                                                                               | Used by the original game                                  |
+|--------|--------------------------------------------------------------------------------------|------------------------------------------------------------|
+| `01`   | Appear: from invisible to normal. Does not bring back a model hidden by `03` or `04` | 217 times, nearly all in the entrances (sequence 8)        |
+| `02`   | Appear again after `03` or `04`                                                      | 49 times                                                   |
+| `03`   | Disappear and stay invisible                                                         | 75 times                                                   |
+| `04`   | Turn red, then disappear                                                             | no                                                         |
+| `05`   | Leave the battle at once                                                             | once (Tonberry)                                            |
+| `06`   | Disappear, then leave the battle                                                     | 149 times, nearly all in the deaths (sequence 3)           |
+| `07`   | `04`, then leave the battle                                                          | no                                                         |
+| `08`   | White flicker, not visible on PC when the model is already at full brightness        | no                                                         |
+| `09`   | Step back, then hop to its place after 15 frames                                     | by the game itself, on a [covered ally](#covering-an-ally) |
+| `0C`   | Appear again at an even pace                                                         | twice (sorceresses)                                        |
+| `0D`   | Disappear at an even pace, then leave the battle                                     | 4 times (Propagators' deaths)                              |
 
 An invincible entity gets the even-paced version of `01` and `03` by itself (`0A` and `0B`).
+
+![A8 04: Raijin turns red then disappears. A8 0A: he appears at an even pace]({{site.baseurl}}/assets/animseq/op_a8_fades.jpg)
 
 ![A8 01, A8 03 and A8 02 on Raijin over one second]({{site.baseurl}}/assets/animseq/op_a8.jpg)
 
@@ -650,7 +652,7 @@ The current target sticks to a bone of this entity, or midway between two bones 
 - [Flags of the hit effects (`B0` and `B4`)](#hit-effects-b0-and-b4)
 
 The game has already computed the attack when the sequence starts: who is hit, for how much, with which status. The sequence
-only chooses **when** each thing shows. When an attack plays a magic effect (`A5`), the effect applies the results itself: the sequence
+only chooses **when** each thing shows. When an attack launches a magic, the effect applies the results itself: the sequence
 must not use `AA`.
 
 **Two "current targets".** `B2` moves the one used by `B4`, `B7`, `BF`'s check and variable 0x19. `BF`, `AD`, `AE` and `AF` act on
@@ -823,7 +825,7 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 | 0x01                   | One more byte: `angle`. `00` to `FF` = a full turn, clockwise                                                                                                                                                        |
 | 0x02                   | One more byte: `size`. `10` = normal (without this flag), `08` = half, `20` = double, `7F` at most. Its bit 7 is set by the game, to mirror the effect when the camera is on the other side                          |
 | 0x04                   | One more byte: `palette`, the set of colours of the effect. 0x80 + the number of a palette: 26 exist, `80` to `99`. **Without the 0x80 it does nothing**: that is the case of the few original sequences that use it |
-| 0x08                   | One more byte: the bone where it appears. **Warning**: when `B4` misses, this byte is not skipped and would run as the next opcode. The original game avoids this case                                               |
+| 0x08                   | One more byte: the bone where it appears. **Warning**: when `B4` misses, this byte is not skipped and runs as the next opcode (tested: bone 05 plays animation 05). The original game avoids this case               |
 | 0x10                   | On a random bone                                                                                                                                                                                                     |
 | 0x20                   | On the ground, under the bone of 0x08 or 0x10                                                                                                                                                                        |
 | 0x40                   | Three more `int16`: its place around the entity (x, y, z)                                                                                                                                                            |
@@ -841,32 +843,39 @@ An effect can use up to four palettes for its parts, and `palette` only replaces
 
 ## Stage, camera and effects
 
-- [`A5 <kind>`: start the magic, GF or limit effect](#op-a5)
+- [`A5 <kind>`: light around the caster](#op-a5)
 - [`84 <frames>`: stage from black](#op-84)
 - [`83 <command>`: command for the battle stage](#op-83)
 - [`96 <start> <end> <frames>`: shake the camera](#op-96)
 - [`99 <bone> <step> .. FF`: footsteps](#op-99)
 - [`B1 <bone> <step> .. FF`: footsteps, other sound](#op-b1)
 
-### `A5 <kind>`: start the magic, GF or limit effect
+### `A5 <kind>`: light around the caster
 {: #op-a5 .no_toc }
 
-Start the effect of the action.
+The light and the sound of an entity that casts. **It does not start the magic**: see [launching a magic](#launching-a-magic).
 
-| `kind` | Effect                                                               |
+| `kind` | Light                                                                |
 |--------|----------------------------------------------------------------------|
 | `00`   | Magic of a character or a boss                                       |
 | `01`   | GF. Forced for the summons played like a spell (abilities 15 and 70) |
 | `02`   | Limit break                                                          |
-| `03`   | Finisher of a limit break                                            |
-| `04`   | Magic of a monster                                                   |
-| `05`   | Like `04`                                                            |
+| `03`   | Blue beams. Only Zell, before the end of his Duel (sequence 28)      |
+| `04`   | Green sparkles on the bones of a monster                             |
+| `05`   | The same as `04`, twice as big. Never used by the original game      |
 
-![A5 00: Fire. A5 01: Brothers. A5 02: Renzokuken]({{site.baseurl}}/assets/animseq/op_a5.jpg)
+![A5 03: blue beams. A5 04: green sparkles. A5 05: the same, twice as big]({{site.baseurl}}/assets/animseq/op_a5_lights.jpg)
 
-**Keep it when you rewrite the sequence of a magic attack:** the effect deals the damage and ends the action. Without `A5`, the battle waits for it forever.
+**Example** (GIM52A, sequence 11): `A5 04`. Sparkles while the monster casts.
 
-**Example** (GIM52A, sequence 11): `A5 04`. Start the magic effect of a monster.
+#### Launching a magic
+
+The sequence and the game wait for each other with two [state flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some) of variable 0x08:
+
+1. The game sets flag 0x10 when the effect is loaded. The sequence waits for it in a loop.
+2. The sequence sets flag 0x20, "fire", with `C3 08 D9 20 E5 08`: the game launches the effect, which applies the damage itself.
+
+**Never remove this `D9 20` from the sequence of a magic attack:** the effect never starts and the battle stays blocked, nobody can act any more (tested).
 
 ### `84 <frames>`: stage from black
 {: #op-84 .no_toc }
