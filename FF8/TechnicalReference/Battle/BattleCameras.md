@@ -348,7 +348,7 @@ See [Camera category](../model-sections/information-stats/#byte-246-camera-categ
 The engine saves a return pose through `BS_Camera_CaptureReturnView`. When an effect ends,
 `Magic_EffectEnd_ResetCameraAndEntityFlags` requests a return if the internal camera mode
 is not 3 and either `g_BattleCam_ScriptShotActive` is nonzero or `CAMERA_FLAG_RELATED & 0x8000`
-is set. It clears the active marker and sets `Battle_Camera_ReturnViewBlend = 4096`.
+is set. It clears the active marker and sets `g_BattleCam_ReturnBlend = 4096`.
 
 `updateBattleCamera` snaps to the saved pose when that blend value is at least 4096;
 intermediate nonzero values blend toward it. The cleanup is conditional: do not assume

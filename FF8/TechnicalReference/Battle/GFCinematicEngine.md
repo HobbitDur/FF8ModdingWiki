@@ -198,8 +198,8 @@ without any per-bone work: this is what makes the held-frame redraw of the 30 fp
 camera moves.
 
 The camera itself is a bone. Its script sets velocities and waits like any other bone, and
-opcode 0x39 copies its `outPos` into `Battle_Camera_world`, another bone's `outPos` into
-`Battle_Camera_LookAt`, and its `outAngle` into the projection distance and roll. The battle camera
+opcode 0x39 copies its `outPos` into `g_BattleCam_Position`, another bone's `outPos` into
+`g_BattleCam_LookAt`, and its `outAngle` into the projection distance and roll. The battle camera
 module then builds the view matrix that the next tick copies into node 0.
 
 ## Draw handlers (Ifrit)
@@ -346,4 +346,4 @@ Ifrit module unless noted. The other six modules have the same functions at thei
 | `0x2797204` | node key table | 64 x u16 bone ids |
 | `0x27977A4` | `g_GfCinematic_BoneMatrixTable` | Light sets |
 | `0x1D96A9C` | `battle_to_update_flags` | Bit 0 = effects paused |
-| `0xB8B7F0` / `0xB8B7F8` | `Battle_Camera_world` / `Battle_Camera_LookAt` | Written by VM op 0x39 |
+| `0xB8B7F0` / `0xB8B7F8` | `g_BattleCam_Position` / `g_BattleCam_LookAt` | Written by VM op 0x39 |
