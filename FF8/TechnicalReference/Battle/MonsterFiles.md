@@ -36,7 +36,7 @@ Section Positions and the trailing End offset are byte offsets from the start of
 | 3 | [Model animation](../model-sections/model-animation/)    |
 | 4 | [Dynamic texture data](../model-sections/dynamic-texture-data/) |
 | 5 | [Animation sequences](../model-sections/animation-sequences/) |
-| 6 | Camera: the [shots](../battle-stage-x/#camera-animations-collection) that can open the monster's actions. There is no [script](../model-sections/camera-sequence/) here, the game's code chooses the shot ([which files have a script](../model-sections/camera-sequence/#which-files-have-one)) |
+| 6 | [List of camera shots available](../battle-stage-x/#camera-animations-collection) |
 | 7 | [Information & stats](../model-sections/information-stats/) |
 | 8 | [Battle scripts / AI](../model-sections/battle-scripts-ai/) |
 | 9 | [Sounds](../model-sections/sounds/)                       |

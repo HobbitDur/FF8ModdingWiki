@@ -179,8 +179,8 @@ A standard battle camera data blob (`BattleStageCameraData`), the same layout th
 | Offset | Type | Name                | Vanilla value            |
 | ------ | ---- | ------------------- | ------------------------ |
 | 0      | u16  | pointerCount        | 2                        |
-| 2      | u16  | offset to camera sequence (VM byte-code) | 8   |
-| 4      | u16  | offset to camera animation collection    | 0x60 |
+| 2      | u16  | offset to camera script                  | 8   |
+| 4      | u16  | offset to the list of camera shots       | 0x60 |
 | 6      | u16  | data size           | 2884 (the section size)  |
 
 So the blob has two halves, both relative to the section start:
