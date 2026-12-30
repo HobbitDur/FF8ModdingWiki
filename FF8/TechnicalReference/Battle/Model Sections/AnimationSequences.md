@@ -815,7 +815,7 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 
 **Example** (G-Soldier, c0m071, sequence 12): `B4 0B 01 A0`. One yellow slash on the hit bone of the target, turned by A0 (225 degrees).
 
-- **`22` to `25`: only for Irvine.** They are his gunshot, on the target. They need the data of his gun: on a monster, `B0 22` crashes the game. They also apply the result, like `B2`.
+- **`22` to `25`: only for Rinoa.** She throws her Blaster Edge: it flies past the target in a loop, hits it, and comes back to her hand. They draw her weapon's model: on a monster, `B0 22` crashes the game. They also apply the result, like `B2`.
 - `08` and `09` also show broken squares: their picture is not complete.
 - `01` is the same as `00`, `29` the same as `20`, and `21` is `05` in another colour.
 - `00`, `04`, `06` to `0A`, `1F` and `23` to `29` are never used by the original game.
