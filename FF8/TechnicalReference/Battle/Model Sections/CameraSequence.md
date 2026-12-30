@@ -69,29 +69,120 @@ Shots are stored in sets of 8. In a shot number, the first hexadecimal digit is 
 - When a shot is over, the camera stays where it is, until another shot or a return to the battle's view.
 - The **return view** is the one the battle rests on between the actions. `03` saves it, `04` and `08` go back to it. A shot can also save it by itself:
   when bits 1 to 5 of its control word are 0x1E.
-- While the player is choosing a target on the models, the battle goes back to the return view, unless [flag 0x8000](#opcodes) is set.
+- While the player is choosing a target on the models, the battle goes back to the return view, unless [flag 0x8000](#op-06) is set.
 
 ## Opcodes
 
-| Opcode       | Description                                                                                                                                              | Used by             |
-|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
-| `00 XX`      | Play shot XX                                                                                                                                             | 69 effects          |
-| `01`         | Wait for the next frame                                                                                                                                  | Stages, 2 effects   |
-| `02`         | End of the script. The shot goes on                                                                                                                      | All                 |
-| `03`         | Save the current view as the return view, and clear flag 0x8000                                                                                          | Stages, 2 effects   |
-| `04 XX`      | Glide back to the return view in XX frames, fast at first and slower at the end                                                                          | *never used*        |
-| `05 XX`      | Play the shot whose number is in [variable](#variables) XX                                                                                               | Stages, 152 effects |
-| `06`         | Set flag 0x8000: the camera goes back to the return view when the effect ends. `00` and `05` also set it, unless the attacker's opening shot was allowed | 3 effects           |
-| `07`         | Clear flag 0x8000                                                                                                                                        | *never used*        |
-| `08`         | Back to the return view at once                                                                                                                          | 62 effects          |
-| `09 XX`      | Nothing. XX is skipped                                                                                                                                   | *never used*        |
-| `0A` to `BF` | Like `08` then `02`                                                                                                                                      | *never used*        |
-| `C0` to `F3` | [Calculations and jumps](../animation-sequences/#calculations), as in the animation sequences. `E4` hangs the game                                       | All                 |
+### List of the opcodes
+
+| Opcode                | What for                           |
+|-----------------------|------------------------------------|
+| [`00`](#op-00)        | Play a shot                        |
+| [`01`](#op-01)        | Wait for the next frame            |
+| [`02`](#op-02)        | End of the script                  |
+| [`03`](#op-03)        | Save the return view               |
+| [`04`](#op-04)        | Glide back to the return view      |
+| [`05`](#op-05)        | Play the shot of a variable        |
+| [`06`](#op-06)        | Come back at the end of the effect |
+| [`07`](#op-07)        | Undo 06                            |
+| [`08`](#op-08)        | Back to the return view at once    |
+| [`09`](#op-09)        | Nothing                            |
+| [`0A` - `BF`](#op-0a) | Back at once, then end             |
+| [`C0` - `F3`](#op-c0) | Calculations and jumps             |
+
+### `00 XX`: play a shot
+{: #op-00 .no_toc }
+
+Start shot XX and go on at once. Also sets flag 0x8000, unless the attacker's opening shot was allowed. See [shot numbers](#shot-numbers).
+
+![Three shots of set 0 on the same stage: start, after 2 seconds, end]({{site.baseurl}}/assets/animseq/cam_shots.jpg)
+
+Used by 69 effects.
+
+### `01`: wait for the next frame
+{: #op-01 .no_toc }
+
+Stop for this frame, go on at the next opcode on the next one. The script of the stages waits this way for the end of a shot: `01` `E6 F1`.
+
+Used by the stages and 2 effects.
+
+### `02`: end of the script
+{: #op-02 .no_toc }
+
+The script ends for good. The shot goes on until its own end.
+
+Used by all the scripts.
+
+### `03`: save the return view
+{: #op-03 .no_toc }
+
+The current view becomes the return view, the one the battle rests on between the actions. Clears flag 0x8000.
+
+Used by the stages, after their opening shot, and 2 effects.
+
+### `04 XX`: glide back to the return view
+{: #op-04 .no_toc }
+
+Go back to the return view in XX frames, fast at first and slower at the end.
 
 ![Back to the return view: at once with 08, in 10 or 30 frames with 04, and 04 during a shot]({{site.baseurl}}/assets/animseq/cam_return.jpg)
 
 **Wait for the end of the shot before `04`.** If the shot is still running, the camera glides to the return view, then jumps back to the shot (last row).
-`08` stops the shot, so it works at any time.
+
+No original script uses it; it was run in the game from a test stage script.
+
+### `05 XX`: play the shot of a variable
+{: #op-05 .no_toc }
+
+Like `00`, but the shot number is read from [variable](#variables) XX.
+
+**Example** (Laser Eye and 9 other effects): `05 15` `02`. The shot follows the [size of the target](#size-of-the-target).
+
+![Laser Eye on five monsters: the shot changes with their size]({{site.baseurl}}/assets/animseq/cam_size.jpg)
+
+Used by the stages and 152 effects.
+
+### `06`: come back at the end of the effect
+{: #op-06 .no_toc }
+
+Set flag 0x8000: the camera goes back to the return view when the effect ends. While the player is choosing a target on the models, the battle goes back to the return view, unless this flag is set.
+
+In the game, only the flag changes: nothing moves at that moment. Used by 3 effects.
+
+### `07`: undo 06
+{: #op-07 .no_toc }
+
+Clear flag 0x8000.
+
+In the game, only the flag changes. No original script uses it; it was run in the game from a test stage script.
+
+### `08`: back to the return view at once
+{: #op-08 .no_toc }
+
+Stops the shot and goes back to the return view at once: it works at any time. See the first row of the picture of `04`.
+
+Used by 62 effects, for example for Double and Triple.
+
+### `09 XX`: nothing
+{: #op-09 .no_toc }
+
+XX is skipped, and the next opcode runs on the same frame.
+
+No original script uses it; it was run in the game from a test stage script.
+
+### `0A` to `BF`: back at once, then end
+{: #op-0a .no_toc }
+
+Like `08` then `02`: they all run the same code.
+
+![Shot 1 plays, stays at its end, and 0A brings the return view back at once]({{site.baseurl}}/assets/animseq/cam_0a.jpg)
+
+`0A` was run in the game from a test stage script: the opcodes after it never ran. No original script uses them.
+
+### `C0` to `F3`: calculations and jumps
+{: #op-c0 .no_toc }
+
+The same as in the animation sequences: [calculations](../animation-sequences/#calculations), [jumps](../animation-sequences/#jumps) and `E5` to write a [variable](#variables). `E4` hangs the game.
 
 ## Variables
 

@@ -36,7 +36,7 @@ Section Positions and the trailing End offset are byte offsets from the start of
 | 3 | [Model animation](../model-sections/model-animation/)    |
 | 4 | [Dynamic texture data](../model-sections/dynamic-texture-data/) |
 | 5 | [Animation sequences](../model-sections/animation-sequences/) |
-| 6 | [Camera sequence](../model-sections/camera-sequence/) — a **bare** [camera animation collection](../battle-stage-x/#camera-animations-collection) (no blob header, no byte-code; see the [container-forms note](../model-sections/camera-sequence/#two-container-forms-important)) |
+| 6 | [Camera sequence](../model-sections/camera-sequence/) — a **bare** [camera animation collection](../battle-stage-x/#camera-animations-collection) (no blob header, no byte-code; see the [container-forms note](../model-sections/camera-sequence/#which-files-have-one)) |
 | 7 | [Information & stats](../model-sections/information-stats/) |
 | 8 | [Battle scripts / AI](../model-sections/battle-scripts-ai/) |
 | 9 | [Sounds](../model-sections/sounds/)                       |
