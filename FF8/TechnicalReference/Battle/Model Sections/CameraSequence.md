@@ -77,8 +77,8 @@ This is the script of **every** battle stage. It plays the opening of the battle
 
 - The script runs until `01` (goes on at the next frame) or `02` (ends for good).
 - `00` and `05` **start** a shot and go on at once. To wait for its end, test [variable 0x10](#variables).
-- **Two shots at most** can run at the same time, the last one started is on screen. A third one overwrites other data of the battle: wait for the end of a shot
-  before starting many.
+- **Two shots at most** can run at the same time, the last one started is on screen. A third one is ignored: wait for the end of a shot before starting
+  another.
 - When a shot is over, the camera stays where it is, until another shot or a return to the battle's view.
 - The **return view** is the one the battle rests on between the actions. `03` saves it, `04` and `08` go back to it. A shot can also save it by itself:
   see the [speed curve](#shot-curve) 15.
