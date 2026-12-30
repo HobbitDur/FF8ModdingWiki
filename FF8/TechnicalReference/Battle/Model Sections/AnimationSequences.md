@@ -98,7 +98,7 @@ and their own variables.
 | `A6`        | Throw a model part away                               | [Look of the model](#look-of-the-model)                |
 | `A7`        | Go to another sequence                                | [Sequence flow](#sequence-flow)                        |
 | `A8`        | Fade the whole model                                  | [Look of the model](#look-of-the-model)                |
-| `A9`        | Yield and keep the pose                               | [Sequence flow](#sequence-flow)                        |
+| `A9`        | Yield, model recalculated                               | [Sequence flow](#sequence-flow)                        |
 | `AA`        | Apply the result to every target                      | [Hits and targets](#hits-and-targets)                  |
 | `AB`        | Renzokuken trigger windows                            | [Other opcodes](#other-opcodes)                        |
 | `AC`        | Restore the base model                                | [Sequence flow](#sequence-flow)                        |
@@ -136,6 +136,14 @@ The others (`87` - `8F`, `B3`) do nothing and have no parameter. The original ga
 
 The flags are the [battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag).
 
+In the pictures below, "hide" is `C1 FE E5 20`, which hides his staff, and 03 is his fall.
+
+![03 then hide: the staff disappears after the fall. A0 03 then hide: it disappears at once]({{site.baseurl}}/assets/animseq/op_a0.jpg)
+
+![A second A0 03 changes nothing while the animation plays; with A4 before it, the fall starts again]({{site.baseurl}}/assets/animseq/op_a4.jpg)
+
+![With BA in the loop, the animation goes twice as fast]({{site.baseurl}}/assets/animseq/op_ba.jpg)
+
 ## Sequence flow
 
 | Opcode  | Description                                                                                                                                                                                                                                                                    |
@@ -143,11 +151,19 @@ The flags are the [battle state controller flags]({{site.baseurl}}/technical-ref
 | `A1`    | Stop for this frame, go on at the next opcode on the next one                                                                                                                                                                                                                  |
 | `B9 XX` | Wait: the next opcode runs XX frames later. `B9 01` is the same as `A1`; `B9 00` waits 256 frames                                                                                                                                                                              |
 | `A2`    | **End.** Puts the rotation back to neutral, then starts the next sequence on the same frame: the queued one, else the base one                                                                                                                                                 |
-| `A9`    | Same as `A1`, and keeps the model in its pose. The deaths end with `A9 E6 FF`: the body stays on its last pose for ever                                                                                                                                                        |
+| `A9`    | Same as `A1`, but recalculates the model from its current pose first. The deaths end with `A9 E6 FF`: the body stays on its last pose for ever |
 | `A3`    | This sequence becomes the base one. If another one is queued it starts at once, else the entity is marked as free: it can be interrupted (flag 0x040)                                                                                                                          |
 | `A7 XX` | Go to sequence XX. There is no way back: it is a *goto*                                                                                                                                                                                                                        |
 | `AC XX` | Put the original model back (after a model swap, weapon included) and the rotation to neutral, then start sequence XX on the same frame. 0 = the next one, as `A2` chooses it                                                                                                  |
 | `9A XX` | **Background sequence**: XX runs from its first byte on every frame, before the main one. It should only calculate (keep facing the target, animate a texture...) and end quickly, without playing an animation nor waiting. 0 stops it. Skipped while combat flag 0x08 is set |
+
+![What plays after A2, A7, AC, A3 and 9A]({{site.baseurl}}/assets/animseq/flow_next.jpg)
+
+![The same loop, which turns Raijin 16 times by a little: with A1, one step per frame; with B9 04, one step every 4 frames]({{site.baseurl}}/assets/animseq/op_a1_b9.jpg)
+
+![9A 53: sequence 83 turns Raijin on every frame while his own sequence plays an animation, until 9A 00]({{site.baseurl}}/assets/animseq/op_9a.jpg)
+
+Sequence 83 (0x53) is only `C3 17 C4 60 00 E5 17 A1`: turn a little more.
 
 ## Look of the model
 
@@ -158,7 +174,7 @@ The flags are the [battle state controller flags]({{site.baseurl}}/technical-ref
 | `A8 XX`           | Fade the whole model, see [below](#fading-the-model-a8)                                                                                                                            |
 | `94`              | Shadow off, or on again                                                                                                                                                            |
 | `9C`              | Keep the model in profile to the camera, wherever the camera goes. Only Cactuar uses it, from its entrance                                                                         |
-| `86` / `85`       | `86` hides the selection cursor on this entity (target cursor and turn marker), `85` shows it again. The model stays drawn. Only Griever uses them, `86` when he dies              |
+| `86` / `85`       | `86` hides the selection cursor on this entity (target cursor and turn marker), `85` shows it again. The model stays drawn. Only Ultimecia junctioned with Griever (c0m124) uses them, `86` when he dies              |
 | `80 XX`           | Move [dynamic texture](../dynamic-texture-data/) XX on by one step, at its own speed. If it has no other sprite, its area scrolls instead                                          |
 | `BD XX YY`        | Show sprite YY of dynamic texture XX                                                                                                                                               |
 | `9B XX YY`        | Same, the sprite number is read from [variable](#variables) YY                                                                                                                     |
@@ -259,6 +275,16 @@ When an attack plays a magic effect (`A5`), the effect applies the results itsel
 the entity of variable 0x18, which only `92` changes. To hit several targets one after the other: `B4 .. B2 .. B4 .. B7`, without
 `AA`, and check the number of targets first (variable 0x29).
 
+![92 00 turns Raijin toward slot 0, 92 01 toward slot 1]({{site.baseurl}}/assets/animseq/op_92.jpg)
+
+With a slot number, `92` keeps the attacker of the current action: use 7 or more in a sequence started by `93` or `AF`.
+
+![AF 04: Quistis, the target, plays her sequence 4. 93 01 04: Squall, slot 1, plays his]({{site.baseurl}}/assets/animseq/op_93_af.jpg)
+
+![The HP after each B2: Quistis is hit first, Squall 20 frames later]({{site.baseurl}}/assets/animseq/op_b2.jpg)
+
+This is a test: Sand Shake of the Abyss Worm with `B9 14` added after each `B2`. The five original attacks that use `B2` have no pause in their loop: everybody is hit on the same frame.
+
 ### Covering an ally
 
 When a party member takes the hit for another one (the *Cover* ability), `B4` or `BF` moves the target to the place of that ally and starts its
@@ -289,10 +315,12 @@ First byte: the effect. Second byte: flags that say where it appears and which b
 |------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `A5 XX`          | Start the magic, GF or limit effect of the action. 00 = character or boss magic, 01 = GF, 02 = limit break, 03 = limit break finisher, 04 = monster magic, 05 = like 04. 01 is forced for the summons played like a spell (abilities 15 and 70) |
 | `84 XX`          | The battle stage turns black at once, then comes back in XX frames. The models stay lit. Used by the characters (their sequence 25)                                                                                                             |
-| `83 XX`          | Command for the battle stage. 0 = read its geometry, 1 = its textures, 2 = start its camera and tasks, others = own to the stage. The original game only uses 0x64 to 0x67, in the final fight                                                  |
+| `83 XX`          | Command for the battle stage. 0 = read its geometry, 1 = its textures, 2 = start its camera and tasks, others = own to the stage. The original game only uses 0x64 to 0x67, in the final fight (stage 142): 0x64 changes the colours, shakes the picture and makes the sky turn faster, 0x65 stops it; 0x66 adds a trail, with an even faster sky, 0x67 stops it. This is read in the code: a test on Ultimecia junctioned with Griever showed no difference                                                  |
 | `96 X1 X2 X3`    | Shake the camera up and down for X3 frames, from strength X1 to strength X2 (Ifrit: `96 64 00 05`)                                                                                                                                              |
 | `99 XX YY .. FF` | Footsteps of bone XX: a puff of dust and a sound. Each byte is one step: bits 0-5 = frames to wait, bit 6 = no dust, bit 7 = no sound                                                                                                           |
 | `B1 XX YY .. FF` | The same with another sound                                                                                                                                                                                                                     |
+
+![A5 00: Fire. A5 01: Brothers. A5 02: Renzokuken]({{site.baseurl}}/assets/animseq/op_a5.jpg)
 
 ![Opcode 84 with 0A and 1E: the stage is back after 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_84.jpg)
 
@@ -301,6 +329,11 @@ First byte: the effect. Second byte: flags that say where it appears and which b
 The red line does not move: the picture jumps above and below it. With `96 00 C8 1E` the jumps grow from nothing to strength 200 in 30 frames.
 
 ![Opcodes 99 and B1: a puff of dust under each of Raijin's feet]({{site.baseurl}}/assets/animseq/op_99.jpg)
+
+| Footstep of Raijin | Sound                                                                                    |
+|--------------------|------------------------------------------------------------------------------------------|
+| `99`               | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_99.mp3"></audio> |
+| `B1`               | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b1.mp3"></audio> |
 
 ## Sounds and texts
 
@@ -313,6 +346,8 @@ The red line does not move: the picture jumps above and below it. With `96 00 C8
 | `BB`            | Print the name of the attack, if there is one to print                                                              |
 | `91 XX YY`      | Print text XX of the monster for YY frames                                                                          |
 
+![BB prints the name of the attack at the top of the screen: Sand Shake]({{site.baseurl}}/assets/animseq/op_bb.jpg)
+
 ![Opcode 91 03 2D: the text window over the battle]({{site.baseurl}}/assets/animseq/op_91.jpg)
 
 X2 is made of flags. The sound comes from the side of the screen where its source is:
@@ -322,6 +357,22 @@ X2 is made of flags. The sound comes from the side of the screen where its sourc
 | 0x01 | The source is the target. Without it, the entity itself |
 | 0x04 | Centred, no source                                      |
 | 0x02 | One more byte X3: the sound channels it may use         |
+
+### Listen
+
+Recorded in the game, without the music. Sound 2 is the bite of the Bite Bug; use headphones to hear the sides.
+
+| Bytes      | What                                               | Sound                                                                                           |
+|------------|----------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| `B5 02 00` | From its own side: a monster is louder on the left | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b5_own.mp3"></audio>    |
+| `B5 02 01` | From the target's side: louder on the right        | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b5_target.mp3"></audio> |
+| `B5 02 04` | Centred. `B6 02 04` is the same                    | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b5_centre.mp3"></audio> |
+| `B8 0D 04` | General sound 13, heard in many deaths             | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b8_0d.mp3"></audio>     |
+| `B8 11 04` | General sound 17, a common hit                     | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b8_11.mp3"></audio>     |
+| `97 02 04` | The attack hits: the bite                          | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_97_hit.mp3"></audio>    |
+| `97 02 04` | The attack misses: the miss sound instead          | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_97_miss.mp3"></audio>   |
+| `98 11 04` | The attack hits: general sound 17                  | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_98_hit.mp3"></audio>    |
+| `98 11 04` | The attack misses: the miss sound instead          | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_98_miss.mp3"></audio>   |
 
 ## Other opcodes
 
@@ -373,6 +424,8 @@ parameter.
 | value != 0 | `EA`        | `F1`         |
 | value <= 0 | `EB`        | `F2`         |
 | value < 0  | `EC`        | `F3`         |
+
+![A loop: E7 F9 jumps 7 bytes back while the counter is above 0. A condition: EA 04 jumps over AC 00 when the value is not 0]({{site.baseurl}}/assets/animseq/flow_jumps.jpg)
 
 ## Variables
 
@@ -431,6 +484,10 @@ Read them with `C3` (and `C7`, `CB`... the last column of the table above), writ
 **Do not write 0x80 to 0xEF**: only the last 16 have room, the others overwrite the memory of the interpreter itself and can crash the
 game. The original game only uses 0xFB to 0xFF.
 
+### Distances (0x10, 0x11 and 0x2A)
+
+![0x10 goes from centre to centre, 0x11 from edge to edge, 0x2A is the radius of the attacker]({{site.baseurl}}/assets/animseq/var_10_11.jpg)
+
 ### Showing and hiding parts (E5 0x20)
 
 A positive value N **shows** part N - 1, a negative value -N **hides** it. Everything is shown when the battle starts.
@@ -447,6 +504,13 @@ The three offsets follow the direction the entity faces, not the stage.
 
 This is how an attacker runs or jumps to its target: `92` turns it to face the target, the sequence reads the distance (0x11), then
 writes a growing part of it, negated, to 0x0F on each frame. See the [example](#example-the-attack-of-the-bite-bug).
+
+### Jumping in an arc (0x12)
+
+![Raijin goes up and down along an arc, his shadow stays on the ground]({{site.baseurl}}/assets/animseq/var_12.jpg)
+
+On each frame, 0x12 receives an angle that grows from 0 to 2048 (half a turn). The sine read back goes from 0 to 4096 and back to 0:
+multiplied by the height and divided by 4096, it goes to 0x0E.
 
 ### Moving the weapon (0x14 to 0x16)
 
@@ -498,6 +562,10 @@ for a monster that opens or lies down. Add 0x80 to the bone number for its tip i
 com_id. Two effects: a sequence started on one of them starts **with the same number on every part**, and every part takes the position and
 the direction of the first one.
 
+![With opcode 90 the gunblade follows Seifer's moves; without it, it stays where it was]({{site.baseurl}}/assets/animseq/op_90.jpg)
+
+The second line is a test with `90` removed from both files.
+
 Some monsters are drawn as several monsters of the same encounter, tied together by opcode `90`.
 Seifer is one: his files (c0m085-c0m087, c0m128) hold his body only, the same mesh as his character
 file `d6c014`. His gunblade is a separate monster named **Gunblade** (c0m082, or c0m142 with c0m087),
@@ -537,9 +605,9 @@ All of them come from the original files. The number after the name is the seque
 | `06`                                          | GIM52A, 11             | Play animation 06 and wait for its end                                                                   |
 | `80 02`                                       | PuPu, 4                | In a loop, once per frame: dynamic texture 2 moves during 22 frames                                      |
 | `82`                                          | Abadon (c0m103), 8     | In its entrance                                                                                          |
-| `83 64`                                       | c0m122, 18             | Final fight: command 0x64 of its stage                                                                   |
+| `83 64`                                       | Griever (c0m122), 18             | Final fight: start the colour effect of its stage                                                                   |
 | `84 0A`                                       | Squall, 25             | The stage comes back from black in 10 frames                                                             |
-| `85` `22` `A7 01`                             | Griever (c0m124), 26   | Cursor shown again, play animation 22, then go to sequence 1                                             |
+| `85` `22` `A7 01`                             | Ultimecia (c0m124), 26   | Cursor shown again, play animation 22, then go to sequence 1                                             |
 | `90 04`                                       | Seifer (c0m085), 8     | In his entrance: tied to slot 4, his gunblade                                                            |
 | `91 02 1E`                                    | Ifrit, 13              | Print his text 2 for 30 frames (2 s)                                                                     |
 | `92 FF`                                       | Lefty, 17              | Started by Vysage: Lefty becomes the attacker                                                            |
