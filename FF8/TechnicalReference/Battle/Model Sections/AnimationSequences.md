@@ -855,16 +855,16 @@ An effect can use up to four palettes for its parts, and `palette` only replaces
 
 The light and the sound of an entity that casts. **It does not start the magic**: see [launching a magic](#launching-a-magic).
 
-| `kind` | Light                                                                |
-|--------|----------------------------------------------------------------------|
-| `00`   | Magic of a character or a boss                                       |
-| `01`   | GF. Forced for the summons played like a spell (abilities 15 and 70) |
-| `02`   | Limit break                                                          |
-| `03`   | Blue beams. Only Zell, before the end of his Duel (sequence 28)      |
-| `04`   | Green sparkles on the bones of a monster                             |
-| `05`   | The same as `04`, twice as big. Never used by the original game      |
+| `kind` | Light                                                                         |
+|--------|-------------------------------------------------------------------------------|
+| `00`   | Magic of a character or a boss: blue stars, green flames                      |
+| `01`   | GF: bubbles. Forced for the summons played like a spell (abilities 15 and 70) |
+| `02`   | Limit break: golden beams                                                     |
+| `03`   | Blue beams. Only Zell, before the end of his Duel (sequence 28)               |
+| `04`   | Magic of a monster: green sparkles on its bones                               |
+| `05`   | The same as `04`, twice as big. Never used by the original game               |
 
-![A5 03: blue beams. A5 04: green sparkles. A5 05: the same, twice as big]({{site.baseurl}}/assets/animseq/op_a5_lights.jpg)
+![The six lights of A5, 00 to 05, on Raijin]({{site.baseurl}}/assets/animseq/op_a5_lights.jpg)
 
 **Example** (GIM52A, sequence 11): `A5 04`. Sparkles while the monster casts.
 
