@@ -10,8 +10,7 @@ This page documents how FF8's eight elements are represented, stored, consumed a
 end to end — kernel data, battle runtime, enemy AI, junction and UI — and records where the
 hard limits sit for anyone considering adding a ninth element.
 
-Function and field names used here are the real names in the IDA database (verified 2026-09,
-FF8_EN.exe 2013). An address table is at the [bottom of this page](#function-address-reference).
+Function and field names used here are the real names in the IDA database (FF8_EN.exe 2013). An address table is at the [bottom of this page](#function-address-reference).
 
 1. TOC
 {:toc}
@@ -36,8 +35,7 @@ there is no spare bit.
 bitfield is converted to a list of set-bit indices by `GetFlaggedBitIndexList`, and every
 resistance lookup is indexed, not masked.
 
-> `GetFlaggedBitIndexList` was previously named `GetElementFlagged`. It is **not**
-> element-specific — two of its four callers pass `BATTLE_SLOT_DATA.target_info_mask` and
+> `GetFlaggedBitIndexList` is **not** element-specific — two of its four callers pass `BATTLE_SLOT_DATA.target_info_mask` and
 > use the result as a list of target slot indices. That is why its loop is 16 bits wide.
 
 ### Only the first element counts

@@ -79,7 +79,7 @@ bytes; the map is not a license to discard them or to infer a resource's exact s
 The root program uses the cinematic VM: little-endian 16-bit words, low nine bits for the opcode,
 remaining bits for opcode-specific modifiers. Operands and inline data determine instruction length.
 The script region ends at the next section, which may be an embedded camera **before** the sound table.
-See [Cinematic script and mag files](GFCinematicScript.md) for instructions, control flow and resources.
+See [Cinematic script and mag files]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/) for instructions, control flow and resources.
 
 Objects are polymorphic: the using opcode decides whether an object is a mesh, model, sprite list
 or another structure. Recognized layouts include:
@@ -95,7 +95,7 @@ or another structure. Recognized layouts include:
 - **Sprite frame list:** eight-byte entries `{s32 relativeFrame,s16 duration,s8 control,pad}`;
   control 0 continues, 1 ends, 2 loops. Frame references are relative to the object directory.
 
-Detailed primitive layouts are retained in [the object reference](GFCinematicScript.md#objects).
+Detailed primitive layouts are retained in [the object reference]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/#objects).
 There is no general twelve-object limit: the audited corpus contains 712 packed object entries,
 including containers with more than twelve objects.
 
@@ -176,6 +176,6 @@ Validation covers complete non-overlapping byte-span coverage, all-file unchange
 fixed-size edits/undo and preservation of bytes outside an edited camera. Original game assets are
 required to reproduce the full corpus tests and are not included in the repository.
 
-For conventional procedural spell dispatch and resources, see [Magic Spell Effect Runtime](MagicSpellEffectRuntime.md)
-and [Magic Effect Anatomy](MagicEffectAnatomy.md). For the seven GF examples and streamed file slots,
-see [Cinematic script and mag files](GFCinematicScript.md).
+For conventional procedural spell dispatch and resources, see [Magic Spell Effect Runtime]({{site.baseurl}}/technical-reference/battle/magic-spell-effect-runtime/)
+and [Magic Effect Anatomy]({{site.baseurl}}/technical-reference/battle/magic-effect-anatomy/). For the seven GF examples and streamed file slots,
+see [Cinematic script and mag files]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/).

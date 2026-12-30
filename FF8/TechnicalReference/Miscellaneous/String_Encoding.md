@@ -15,7 +15,7 @@ FF8 strings are converted to byte arrays.[Char Table](https://sourceforge.net/p/
 These bytes are points where things are inserted or a change in formatting. Some just say to ignore this string unless the player unlocked something.
 
 The full, up-to-date opcode map (including the recovered meanings of `0x07`, `0x08`, `0x0A`, `0x0D`
-and `0x0F`) lives in [FF8 Char - Control opcode overview]({{site.baseurl}}/FF8/TechnicalReference/Miscellaneous/FF8Char#control-opcode-overview).
+and `0x0F`) lives in [FF8 Char - Control opcode overview]({{site.baseurl}}/technical-reference/miscellaneous/ff8-char/#control-opcode-overview).
 A summary follows.
 
 | Starting byte | Size | Name | Description |

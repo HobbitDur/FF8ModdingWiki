@@ -32,7 +32,7 @@ More info on [OpenVIII](https://github.com/MaKiPL/OpenVIII/blob/4ac151daad7cd147
 
 **Anchor bones** (offsets 4-7): `GetEffectSpawnPosition` turns a bone selector of 0xF0 or more into the byte at offset selector - 0xEC. Its low 7 bits are a bone index and bit 0x80 selects the end of that bone instead of the point the caller asks for. Offset 5 (selector 0xF1) is the model's centre: [Scan]({{site.baseurl}}/technical-reference/exedata/scan/) aims its camera at it.
 
-**Root translation X/Y/Z** (offsets 8/10/12, previously documented as "scale x / -z / y"): the model's world-space root offset. Each animation frame *adds* its location-vector deltas to these three fields, and the transform code consumes them as the root position (multiplied by the model scale). The file values are the starting offsets.
+**Root translation X/Y/Z** (offsets 8/10/12): the model's world-space root offset. Each animation frame *adds* its location-vector deltas to these three fields, and the transform code consumes them as the root position (multiplied by the model scale). The file values are the starting offsets.
 
 ### Bone struct
 
@@ -49,7 +49,7 @@ More info on [OpenVIII](https://github.com/MaKiPL/OpenVIII/blob/4ac151daad7cd147
 | 16     | 20 bytes               | Runtime bone matrix (see below)                          |
 | 36     | 12 bytes               | Runtime scratch                                          |
 
-The bone **scale** fields (offsets 10/12/14, previously `someX/someY/someZ`) are the per-bone squash-and-stretch factors, base 1024 = 1.0, hierarchical (a child's effective scale is multiplied by its parent's). They are only consumed on frames whose mode bit sets the per-bone-scale flag, and their values come from the animation stream's [scale channels](../model-animation/#scale-channel-formerly-unk1unk2unk3) — the rest-pose values in the file are never read (a few big models even carry garbage there).
+The bone **scale** fields (offsets 10/12/14) are the per-bone squash-and-stretch factors, base 1024 = 1.0, hierarchical (a child's effective scale is multiplied by its parent's). They are only consumed on frames whose mode bit sets the per-bone-scale flag, and their values come from the animation stream's [scale channels](../model-animation/#scale-channel) — the rest-pose values in the file are never read (a few big models even carry garbage there).
 
 If the entity is slowed, the RotX, RotY and RotZ are divided by 2.
 The 3 rotation are added to the animation, so it's a fix bone change applied to all animation.

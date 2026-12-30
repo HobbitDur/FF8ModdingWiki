@@ -166,7 +166,7 @@ Key functions: `Damage_DispatchByAttackType` · `Damage_ComputePhysicalWithHitCr
 
 An action carries two independent IDs, easy to confuse:
 
-* **Command type** (`commandType`, byte +1 of each [`BattleTask68Data`]({{ site.baseurl }}/technical-reference/battle/tasks-effects/) action slot; the live copy is `CURRENT_COMMAND_TYPE_ID`). This is the *command* — Attack, Magic, GF, Item, Mug, Darkside, and the synthetic gunblade/Renzokuken variants. It selects animation, on-hit text and recoil behaviour, **not** the damage formula. (This field was mislabelled `commandTypeWIthGunblade` in an earlier pass — it holds the plain command type; the gunblade logic only *reads* it.)
+* **Command type** (`commandType`, byte +1 of each [`BattleTask68Data`]({{ site.baseurl }}/technical-reference/battle/tasks-effects/) action slot; the live copy is `CURRENT_COMMAND_TYPE_ID`). This is the *command* — Attack, Magic, GF, Item, Mug, Darkside, and the synthetic gunblade/Renzokuken variants. It selects animation, on-hit text and recoil behaviour, **not** the damage formula. (It holds the plain command type; the gunblade logic only *reads* it.)
 * **Attack type** (`p_attack_type`, from the kernel Attack Type field of the magic/ability). This is what `Damage_DispatchByAttackType` switches on to pick the damage formula.
 
 ### Attack-type → formula dispatch (`Damage_DispatchByAttackType`)

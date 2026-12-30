@@ -31,7 +31,7 @@ permalink: /technical-reference/main/kernel/temporary-characters-limit-breaks/
 | 0x0004 | 2 bytes | Attack animation — effect ID (`AttackAnimationID`), not a Magic-section entry ID                    |
 | 0x0006 | 1 byte  | Attack Type                 |
 | 0x0007 | 1 byte  | Attack Power                |
-| 0x0008 | 1 byte  | Target hit/reaction animation index (`HIT_TYPE_TARGET_ANIMATION_TO_PLAY`) played on the target when the ability lands — retail entries use `4`/`5`. (This byte and 0x09 were previously documented as one WORD holding `0x8004`/`0x8005` with an "inert" high byte — the high byte is actually the separate field below) |
+| 0x0008 | 1 byte  | Target hit/reaction animation index (`HIT_TYPE_TARGET_ANIMATION_TO_PLAY`) played on the target when the ability lands — retail entries use `4`/`5`. |
 | 0x0009 | 1 byte  | [Status window flags]({{site.baseurl}}/technical-reference/list/battle/#status-window-flags) — all retail entries use `0x80` (ally status panel hidden while targeting); `BuildLimitCommandMenu` reads it (as `HIBYTE` of the old WORD) into the Seifer/Edea limit list entry's status-window slot |
 | 0x000A | 1 byte  | Target Info                 |
 | 0x000B | 1 byte  | Attack Flags                |

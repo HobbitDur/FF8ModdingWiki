@@ -15,16 +15,16 @@ its half-way pose, while the game's logic does not advance. Battle timing, damag
 sequencing are unaffected — only visual frames are added.
 
 This page describes how **magic effects** are interpolated. It builds on
-[Magic effect anatomy](MagicEffectAnatomy.md), which documents the draw engines and each spell's data.
+[Magic effect anatomy]({{site.baseurl}}/technical-reference/battle/magic-effect-anatomy/), which documents the draw engines and each spell's data.
 The sibling problem for character and monster models is covered in
-[Animation frame-rate conversion](AnimationFrameRateConversion.md). The overview of every effect family and
+[Animation frame-rate conversion]({{site.baseurl}}/technical-reference/battle/animation-frame-rate-conversion/). The overview of every effect family and
 of the FFNx True30FPS implementation (native effect code, verification, in-between frames) is
-[Battle effects and true 30 fps](BattleEffects30fps.md).
+[Battle effects and true 30 fps]({{site.baseurl}}/technical-reference/battle/battle-effects-30fps/).
 
 ## The mechanism
 
 Each spell's task routines have a native copy in FFNx, verified tick by tick against the original (see
-[Battle effects and true 30 fps](BattleEffects30fps.md)). On a real tick the copy runs exactly like the
+[Battle effects and true 30 fps]({{site.baseurl}}/technical-reference/battle/battle-effects-30fps/)). On a real tick the copy runs exactly like the
 original and additionally remembers what it drew: each part's position, size, spin, colour and the
 packet it built. On the in-between frame the copy **only draws**: every part is drawn from that memory,
 moved half way to the state its own update computes for the next tick. The in-between frame never
@@ -70,7 +70,7 @@ The Fire (Fire, Fira, Firaga), Thunder (Thunder, Thundara, Thundaga) and Ice (Bl
 families have native copies with in-between frames; the other spells follow family by family. A spell
 without a native copy uses the generic in-between frame: the packets of the last tick are redrawn with a
 position correction. The per-family status is kept on
-[Battle effects and true 30 fps](BattleEffects30fps.md#status-ffnx-true30fps).
+[Battle effects and true 30 fps]({{site.baseurl}}/technical-reference/battle/battle-effects-30fps/#status-ffnx-true30fps).
 
 Per family, the in-between frame of the covered spells is:
 

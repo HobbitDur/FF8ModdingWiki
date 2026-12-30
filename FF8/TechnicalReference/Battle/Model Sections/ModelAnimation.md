@@ -60,7 +60,7 @@ The **mode bit** is stored into the skeleton's per-bone-scale flag each frame (t
 | Varies | ScaleChannel                  | Bone scale Y — idem                            |
 | Varies | ScaleChannel                  | Bone scale Z — idem                            |
 
-### Scale channel (formerly Unk1/Unk2/Unk3)
+### Scale channel
 
 The three optional 16-bit payloads are **per-bone scale factors** — FF8's squash-and-stretch animation system. Each channel is:
 

@@ -7,7 +7,7 @@ permalink: /technical-reference/worldmap/worldmap-wmset-file-format/
 
 ## File general info
 
-Please reefer to [WmsetXX.obj](WorldMap_wmsetxx) for more specific info.
+Please reefer to [WmsetXX.obj]({{site.baseurl}}/technical-reference/worldmap/worldmap-wmsetxx-file-format/) for more specific info.
 
 ## Models section
 

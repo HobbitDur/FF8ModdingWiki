@@ -40,10 +40,6 @@ The target position is read again every frame.
 
 Those starting with `R` ([RMOVE](../078-rmove/), [RMOVEA](../079-rmovea/), [RPMOVEA](../07a-rpmovea/), [RCMOVE](../07b-rcmove/), [RFMOVE](../07c-rfmove/)) do the same without waiting.
 
-## Notes
-
--   The stop distance was documented as a movement angle. The engine only uses it as a distance.
-
 ## See also
 
 [MSPEED](../03d-mspeed/), [MOVESYNC](../07d-movesync/), [MOVECANCEL](../12b-movecancel/)

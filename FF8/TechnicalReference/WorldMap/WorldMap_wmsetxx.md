@@ -335,7 +335,7 @@ A 16-entry header pointing into 16 formation groups. Each group is itself an off
 
 Used to organise encounter formations by type/tier.
 
-At runtime, `WM_Encounter_wm123456` selects from the wmset encounter tables by region/terrain. There are 8 formations per terrain; if the selected formation matches `WM_LAST_FORMATION_ID`, the game can re-roll up to two times before handing the scene id to the battle module. See [World Map Encounters](worldmap_encounters) and [Encounter Trigger Runtime](../../battle/encounter-trigger-runtime/).
+At runtime, `WM_Encounter_wm123456` selects from the wmset encounter tables by region/terrain. There are 8 formations per terrain; if the selected formation matches `WM_LAST_FORMATION_ID`, the game can re-roll up to two times before handing the scene id to the battle module. See [World Map Encounters]({{site.baseurl}}/technical-reference/worldmap/world-map-encounters/) and [Encounter Trigger Runtime](../../battle/encounter-trigger-runtime/).
 
 ---
 
@@ -462,7 +462,7 @@ Compact token streams used to assemble dynamic dialog. Each template is a sequen
 
 The world-map draw-point table. It holds the **trigger position** of each world draw point — **not** its magic. When the player presses the action button near a draw point, the world map uses this section to work out *which* draw-point index the player is standing on, then reads that index's magic / refill / high-yield byte from the EXE `DrawPointData` table (see [Draw point]({{site.baseurl}}/technical-reference/exedata/draw-point/)). So this section answers "*where* is world draw point N", while the EXE answers "*what* does it give".
 
-> **Correction:** earlier notes described byte 2 of each record as a `magic_id` (with a `+0x80` offset) and reproduced a magic table. That is wrong. Byte 2 is a location discriminator, and world draw-point magic is stored in the EXE, not here. The old magic table is dropped.
+> Byte 2 of each record is a location discriminator, not a `magic_id`: the magic of a world draw point is stored in the EXE.
 
 ### Layout
 
@@ -698,7 +698,7 @@ All return `1` (pass) or `−1` (fail). On fail the interpreter skips to the mat
 | −249 | `0xFF07` | `CHECK_TILE_POSITION`         | `param == tile_x + 128 × tile_y` (wrapping). |
 | −247 | `0xFF09` | `CHECK_VEHICLE_TYPE`          | Current vehicle equals `param`. Known values: 33 = the yellow car with tail fins, **48 = the mobile Balamb Garden**, **49 = the chocobo**, **50 = the Ragnarok**, 128 = on foot, 129 = the walking party, 130 = Galbadia aircraft, 131 = trains, 132/133 = cars. Fails if `dword_2040A2C` (override) is set. |
 
-> **48 vs 50, settled.** The two have long been reported both ways round, and the IDB's model tables disagreed with these notes. The scripts decide it once `wm2field.tbl` is read alongside them: in `wmsetus.obj`, section 36 script 7 checks vehicle **48** and warps to entrance 64, whose `wm2field` record names field `bgsido_4` — inside Balamb Garden; script 11 checks vehicle **50** and warps to entrance 66 = `rgcock4`, the Ragnarok cockpit; script 10 boards on `FF18 50` and warps to `rgcock2`. So `Wm_ModelIdToVehicleCode` maps world model 1 to the **Ragnarok's** code and models 64/65 to **Balamb Garden's** — the opposite of how the `world_objslot_*` globals were named (now corrected in the community IDB). It follows that `world_docking_state` 5/6 are the Ragnarok active/approaching and 8/9 are the Garden's, as documented for `CHECK_WORLD_MAP_STATE`.
+> **48 is the Garden, 50 the Ragnarok.** The scripts show it with `wm2field.tbl`: in `wmsetus.obj`, section 36 script 7 checks vehicle **48** and warps to entrance 64, whose `wm2field` record names field `bgsido_4` — inside Balamb Garden; script 11 checks vehicle **50** and warps to entrance 66 = `rgcock4`, the Ragnarok cockpit; script 10 boards on `FF18 50` and warps to `rgcock2`. So `Wm_ModelIdToVehicleCode` maps world model 1 to the **Ragnarok's** code and models 64/65 to **Balamb Garden's**. It follows that `world_docking_state` 5/6 are the Ragnarok active/approaching and 8/9 are the Garden's, as documented for `CHECK_WORLD_MAP_STATE`.
 | −241 | `0xFF0F` | `X_GREATER_THAN`              | `param > (WORLD_MAP_COORD_X & 0x1FFF)`; tile mode uses `(dword_2040A24 % 4) << 11`. |
 | −240 | `0xFF10` | `Y_GREATER_THAN`              | `param > (WORLD_MAP_COORD_Y & 0x1FFF)`; tile mode similar. |
 | −239 | `0xFF11` | `X_LESS_THAN`                 | `param < (WORLD_MAP_COORD_X & 0x1FFF)`. |
@@ -726,7 +726,7 @@ All return `1` (pass) or `−1` (fail). On fail the interpreter skips to the mat
 | −206 | `0xFF32` | `CHECK_LOCATION_FLAG`         | Inverted bit-3 check on location-block flags byte (offset +14). |
 | −205 | `0xFF33` | `COMPARE_LOCATION_BYTE`       | Per-location byte at offset +13 equals `param1`. |
 | −204 | `0xFF34` | `CHECK_COMBAT_SCENE_ID`       | `param == COMBAT_SCENE_ID`. |
-| −203 | `0xFF35` | `CHECK_BATTLE_RESULT`         | `param == (byte_1CFF6E7 == 4)`, i.e. whether the last battle was escaped equals `param`. **The parameter is read**, contrary to earlier notes: `wm_scriptCheckCondition` falls through to the same compare every other condition uses. One script in `wmsetus.obj` section 36 passes `1`, so a tool that drops the parameter corrupts it. |
+| −203 | `0xFF35` | `CHECK_BATTLE_RESULT`         | `param == (byte_1CFF6E7 == 4)`, i.e. whether the last battle was escaped equals `param`. **The parameter is read**: `wm_scriptCheckCondition` falls through to the same compare every other condition uses. One script in `wmsetus.obj` section 36 passes `1`, so a tool that drops the parameter corrupts it. |
 | −200 | `0xFF38` | `CHECK_MOVEMENT`              | `(isStateOfMovement != 0) == param` (1 = moving, 0 = standing still). |
 | −199 | `0xFF39` | `CHECK_BATTLEVAR`             | `param == SG_UNKNOWN_BATTLE_VAR`. |
 

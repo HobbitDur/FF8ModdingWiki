@@ -18,11 +18,11 @@ Both field and world-map random encounter systems ultimately select a battle sce
 |--------|------------------|----------------|---------------|
 | Field random battle | `MenuState_opcode_menu_id` (`0x1CE4762`) | `globalFieldNextModuleID = 3` | `Field_Encounter_RollAndSelectScene` (`0x47CA90`) |
 | Field scripted battle | `MenuState_opcode_menu_id` (`0x1CE4762`) | `globalFieldNextModuleID = 3` | `SCRIPT_BATTLE` (`0x523270`) |
-| World map random battle | `WM_PENDING_SCENE_LO/HI` (`0x2036B4E/0x2036B4F`) | `WM_PENDING_MODULE_ID = 3` | `WM_Encounter_wm123456` (`0x541C80`, formerly documented as `WM_Encounter_RollAndSelectScene`) |
+| World map random battle | `WM_PENDING_SCENE_LO/HI` (`0x2036B4E/0x2036B4F`) | `WM_PENDING_MODULE_ID = 3` | `WM_Encounter_wm123456` (`0x541C80`) |
 
 ## Field random encounters
 
-`Field_Encounter_RollAndSelectScene` is called each frame from the field state machine (`Field_Chara_UpdateEntitiesMotion`, previously documented on this page as `Field_MainStateMachineTick`). See [Function addresses](#function-addresses).
+`Field_Encounter_RollAndSelectScene` is called each frame from the field state machine (`Field_Chara_UpdateEntitiesMotion`). See [Function addresses](#function-addresses).
 
 ### Guard conditions
 
@@ -177,13 +177,13 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 | Function | Address | Description |
 |---|---|---|
 | `Field_Encounter_RollAndSelectScene` | 0x47CA90 | Field encounter tick: increment, check, select and trigger (named `Field_RandomEncounterStep` in IDA) |
-| `Field_Chara_UpdateEntitiesMotion` (previously documented on this page as `Field_MainStateMachineTick`) | 0x4789A0 | Field per-frame state machine that calls the encounter tick (verified IDA function) |
+| `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Field per-frame state machine that calls the encounter tick (verified IDA function) |
 | `FIELD_FORMATION_TABLE_PTR` | 0x1CF3D78 | Global variable/data, not a function |
 | `WM_Encounter_wm123456` | 0x541C80 | World-map encounter tick (verified IDA function) |
 | `World_HandleVehicleBoardInput` | 0x54A7F0 | World-map encounter orchestrator (verified IDA function) |
-| `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode; `0x523294` previously cited on this page is an interior offset of this same function (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
+| `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
 | `computeBattleSurpriseAttack` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
 | `doesMonsterPartyReduceSurpriseRng` | 0x48B260 | Party ability modifier to the surprise RNG (verified IDA function) |
 | `Field_IsMoviePlaying` | 0x52B3A0 | Cutscene gate: 1 while a movie is playing |
-| `FFWorldInit` | 0x53F310 | World-map state machine; `0x53F4B0` previously cited on this page is an interior offset of this function (verified IDA function) |
+| `FFWorldInit` | 0x53F310 | World-map state machine (verified IDA function) |
 | `FFModuleHandler_main_loop` | 0x4706B0 | Module dispatcher and battle handoff (verified IDA function) |

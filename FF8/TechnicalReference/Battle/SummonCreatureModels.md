@@ -7,9 +7,9 @@ permalink: /technical-reference/battle/summon-creature-models/
 
 Timeline-family summon and effect creatures (see [GF Summon Runtime](../gf-summon-runtime/)) are drawn from **standard 4-section battle-model containers** — the exact same layout as sections 1–3 of a `c0mXXX.dat` monster: `[nb_sections=4][offsets][file_size]` followed by skeleton, geometry, animation and a (usually empty) trailer section. They animate through `Battle_ReadAnimation`, the same keyframe machinery as monsters and characters. This page is the census of where every such creature model and its texture live.
 
-The shared-cinematic GFs (Ifrit, Bahamut, Cerberus, Alexander, Brothers, Eden, Leviathan) are **not** covered by this source census: their `MAGxxx_B.00/.01` packs drive choreography with the cinematic VM and can nest creature models with skeleton/geometry/keyframe-animation sections. The cinematic VM and the creature's skeletal animation are separate layers. See [GF cinematic script](GFCinematicScript.md).
+The shared-cinematic GFs (Ifrit, Bahamut, Cerberus, Alexander, Brothers, Eden, Leviathan) are **not** covered by this source census: their `MAGxxx_B.00/.01` packs drive choreography with the cinematic VM and can nest creature models with skeleton/geometry/keyframe-animation sections. The cinematic VM and the creature's skeletal animation are separate layers. See [GF cinematic script]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/).
 
-The [effect workspace/source guide](BattleEffectWorkspace.md) describes mixed storage, validated executable editing and Carbuncle's procedural camera operands.
+The [effect workspace/source guide]({{site.baseurl}}/technical-reference/battle/effect-sources/) describes mixed storage, validated executable editing and Carbuncle's procedural camera operands.
 
 1. TOC
 {:toc}
@@ -59,7 +59,7 @@ Addresses are IDA virtual addresses (the IDB maps the image without the 0x400000
 
 Every per-effect copy is byte-identical to its siblings — each effect keeps its own self-contained data blob (model, body TIM, spawn helper), so Wishing Star, the four Angelo counters and the four chocobo spells each embed the same dog / bird again.
 
-Notable identifications settled by this census:
+Notable cases:
 
 - **Effect 96 "Moogle Dance" is the MiniMog command effect** — its creature is Mog, with the 77-frame dance as the main animation.
 - **Wishing Star (89) is Angelo's move**, not Boko's: its creature model and fur TIM are the Angelo set.

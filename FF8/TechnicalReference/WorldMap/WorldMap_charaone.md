@@ -5,7 +5,7 @@ title: WorldMap Character (chara.one)
 permalink: /technical-reference/worldmap/worldmap-character-charaone/
 ---
 
-by Maki file is different than field [\[ONE](../Field/Field%20File%20Format/FileFormat_ONE) and then again with argument 0x12 having pointer to data as in Wiki in EAX. It's like:
+by Maki file is different than field [\[ONE]({{site.baseurl}}/technical-reference/field/field-file-format/field-character-models-container/) and then again with argument 0x12 having pointer to data as in Wiki in EAX. It's like:
 
 `uint myPointer = charaOneFunction(pointer_to_Chara_section, 0x11...);`  
 `charaOneFunction(myPointer, 0x12...);`

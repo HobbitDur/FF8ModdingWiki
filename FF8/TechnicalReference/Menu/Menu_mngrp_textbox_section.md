@@ -15,7 +15,7 @@ They can be composed of:
 * An ID
 * A title
 * A parent TextBox ID (the one we used to get to the current TextBox)
-* Often different [cursor location id]({{site.baseurl}}/FF8/TechnicalReference/Miscellaneous/FF8Char#cursor-location-id)
+* Often different [cursor location id]({{site.baseurl}}/technical-reference/miscellaneous/ff8-char/#cursor-location-id)
 * Button info
 * And sometimes a left box id and/or a right box id to be able to move with the left or right cross.
 
@@ -54,8 +54,8 @@ Then each string complex section is composed of the following data:
 | UInt16                                                                             | 2                              | Left TextBox ID   | **0xFFFF** if no TextBox linked                                                                                  |
 | UInt16                                                                             | 2                              | Right TextBox ID  | **0xFFFF** if no TextBox linked                                                                                  |
 | UInt16                                                                             | 2                              | Entry\_Length     | Exact length of the entry in bytes, from the start of the entry, terminators included.                          |
-| [FF8 String]({{site.baseurl}}/FF8/TechnicalReference/Miscellaneous/FF8String) | Depends                        | Title             | The title of the TextBox, no offset specified to know the end. <br/>The **0x00** determines the end of the title |
-| [FF8 String]({{site.baseurl}}/FF8/TechnicalReference/Miscellaneous/FF8String) | Entry\_Length - 8 - Title_size | TextBox content   | The text in the TextBox, ends with **0x00**                                                                     |
+| [FF8 String]({{site.baseurl}}/technical-reference/miscellaneous/ff8-string/) | Depends                        | Title             | The title of the TextBox, no offset specified to know the end. <br/>The **0x00** determines the end of the title |
+| [FF8 String]({{site.baseurl}}/technical-reference/miscellaneous/ff8-string/) | Entry\_Length - 8 - Title_size | TextBox content   | The text in the TextBox, ends with **0x00**                                                                     |
 
 Entries start on a **4-byte boundary**: the next entry begins at `align4(entry_start + Entry_Length)`, so 0 to 3
 padding bytes (0x00) can follow an entry.
@@ -75,7 +75,7 @@ browser depends on, but tools should preserve them.
 
 ## Content control codes
 
-Besides the normal [FF8 String]({{site.baseurl}}/FF8/TechnicalReference/Miscellaneous/FF8String) codes, the
+Besides the normal [FF8 String]({{site.baseurl}}/technical-reference/miscellaneous/ff8-string/) codes, the
 Information browser interprets two extra codes inside the TextBox content:
 
 * **0x0A n** — visibility / dynamic value:

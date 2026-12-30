@@ -13,10 +13,10 @@ Leviathan (6), Bahamut (202), Cerberus (203), Alexander (204), Brothers (205) an
 copy has its own code addresses and its own data tables, but the structure, the runtime objects and
 the script language are identical. This page describes the engine with Ifrit as the worked example,
 then the design of its 30 fps rework. The other summon families (timeline and actor summons) are
-listed in [GF Summon Runtime](GFSummonRuntime.md).
+listed in [GF Summon Runtime]({{site.baseurl}}/technical-reference/battle/gf-summon-runtime/).
 
 The broader MAG sweep also identifies this VM/container family in monster attacks, Blue Magic and
-story effects. See [MAG file formats and census](FileFormat_magfiles.md) for the 58 per-effect
+story effects. See [MAG file formats and census]({{site.baseurl}}/technical-reference/battle/mag-file-format/) for the 58 per-effect
 opcode directories and embedded stage-camera tracks. This page's playback and handler discussion
 remains scoped to the seven documented GF summons; their opcode availability is not universal.
 
@@ -150,7 +150,7 @@ the GF (0x147 entries, numbering shared by the seven GFs); the high 7 bits carry
 modifiers (component mask, wait length, sub-operation). Opcodes read their operands through the
 global stream cursor `g_GfCinematic_StreamCursor` and advance it themselves. The full instruction
 set, the length rules and the file layout are on
-[GF cinematic script and mag files](GFCinematicScript.md).
+[GF cinematic script and mag files]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/).
 
 Each bone has three channels. A phase loops over the bone order list, then over the three channels
 of the bone: a channel whose wait counter is positive is decremented by the bone's wait speed;
@@ -312,7 +312,7 @@ In test on Ifrit: the summon runs to completion without faults (324 real ticks, 
 but the first build shows mesh triangles moving on held frames; F9 selects sub-modes (camera only /
 + node replay / + bone half-step) to isolate the faulty piece. F6 falls back to the generic 2D path.
 
-The full instruction set ([GF cinematic script](GFCinematicScript.md)) shows twelve node builders,
+The full instruction set ([GF cinematic script]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/)) shows twelve node builders,
 not six: the pilot does not log 0x7A, 0x84, 0xC4, 0x104, 0x105 and 0x116, so a bone placed by one
 of them keeps the node matrix of the real tick on a held frame. Opcode 0x89 also steps the
 creature's keyframe animation from the script, outside draw handler 3.
@@ -332,7 +332,7 @@ Ifrit module unless noted. The other six modules have the same functions at thei
 | `0xB2B750` | `GF_201Ifrit_VmOp39_CameraAndSound` | Camera / sound opcode |
 | `0xB2E7D0` / `0xB2E830` / `0xB2E950` / `0xB2E9E0` / `0xB2E8C0` / `0xB2ECE0` | VM ops 0x65 / 0x66 / 0x67 / 0x69 / 0x6A / 0xCB | Node builders |
 | `0xB2ECB0` | VM op 0x68 | Set parent node |
-| `0xB2F590` | `GF_Ifrit_BuildPoseMatrices` (VM op 0x93) | Light set builder (misnamed) |
+| `0xB2F590` | `GF_Ifrit_BuildPoseMatrices` (VM op 0x93) | Light set builder |
 | `0xB26FB0` / `0xB27050` / `0xB26B80` / `0xB26E20` / `0xB298D0` / `0xB29F20` / `0xB27220` / `0xB270A0` / `0xB266C0` / `0xB272D0` | Draw handlers 1 / 2 / 3 / 4 / 5 / 6 / 7 / 9 / 21 / 27 | See table |
 | `0xB27440` | `GF_201Ifrit_DrawMeshObject` | Shared mesh renderer |
 | `0xB65480` | node slot find-or-allocate | Keyed by bone id |

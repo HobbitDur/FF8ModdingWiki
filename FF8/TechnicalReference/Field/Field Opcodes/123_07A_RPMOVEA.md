@@ -50,10 +50,6 @@ PSHN_L 200  # Stop distance
 RPMOVEA
 ```
 
-## Notes
-
--   The stop distance was documented as a movement angle. The engine only uses it as a distance.
-
 ## See also
 
 [PMOVEA](../040-pmovea/), [MSPEED](../03d-mspeed/), [MOVESYNC](../07d-movesync/), [MOVECANCEL](../12b-movecancel/)

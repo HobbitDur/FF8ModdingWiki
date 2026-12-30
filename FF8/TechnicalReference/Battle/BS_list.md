@@ -2,7 +2,7 @@
 layout: default
 parent: Battle
 title: Battle Stage List
-author: kaspar01
+author: kaspar01, HobbitDur
 permalink: /technical-reference/battle/battle-stage-list/
 ---
 

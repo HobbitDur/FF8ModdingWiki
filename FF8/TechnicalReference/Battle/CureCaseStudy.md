@@ -39,10 +39,8 @@ kernel "Cure" magic entry +0x04 = 1
       MagicList_Logic[0]       = 0x8D6A00  MAG_001_CURE_Init
 ```
 
-> **The real Cure init is `0x8D6A00`.** The community IDB also has a function labelled
-> `MAG_001_CURE` at `0x88CF70`, but the dispatch table does **not** point there — `0x88CF70` is
-> only referenced from `MagicList_Logic + 0x5C` (slot 23 = effect_id 24), i.e. it is actually
-> **Esuna's** init, mislabelled. Always trust the table (`0xC81774 + 4·(id−1)`), not a name.
+> **The real Cure init is `0x8D6A00`.** `0x88CF70` is
+> **Esuna's** (`MagicList_Logic + 0x5C`, slot 23 = effect_id 24). To find the init of an effect, use the table (`0xC81774 + 4·(id−1)`), not a name.
 
 The loader:
 
@@ -293,13 +291,11 @@ primitive block: an `int` count (bit31 = "prepend a `0xE1` draw-mode packet"), t
 
 Two engine tricks hide in there. The high nibble of `flags` picks one of the four header/caller
 param bytes and adds it (×64) to the CLUT — **palette animation without touching the data**. And
-the drawing side (`EffectSprite_EmitFramePrims`, the function previously mislabelled
-`ProcessCameraFrames`) computes the OT bucket **once**, from the first visible prim, then layers the
+the drawing side (`EffectSprite_EmitFramePrims`) computes the OT bucket **once**, from the first visible prim, then layers the
 rest of the frame's prims with a small per-prim depth bias — so a frame's quads never z-fight.
 
 The caller-side contract of `InitEffectSequenceFromData` (the shared entry point for every
-billboard effect in battle) is documented in its IDB comment. One correction that came out of the
-decode: workspace offset **+28 is an RGB modulation dword** (default `0x00808080` = neutral), not a
+billboard effect in battle) is documented in its IDB comment. Its workspace offset **+28 is an RGB modulation dword** (default `0x00808080` = neutral), not a
 callback — see the trap below.
 
 > **IDA trap, the big one.** `0x808080` — neutral RGB — is a valid `.text` address, so IDA renders

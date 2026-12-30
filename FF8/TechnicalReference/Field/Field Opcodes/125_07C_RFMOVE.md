@@ -56,10 +56,6 @@ PSHN_L 120  # Stop distance
 RFMOVE
 ```
 
-## Notes
-
--   The stop distance was documented as a movement angle. The engine only uses it as a distance.
-
 ## See also
 
 [FMOVE](../042-fmove/), [MSPEED](../03d-mspeed/), [MOVESYNC](../07d-movesync/), [MOVECANCEL](../12b-movecancel/)

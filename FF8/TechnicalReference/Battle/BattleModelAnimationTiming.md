@@ -129,7 +129,7 @@ FFNx True30FPS keeps every battle animation exactly as vanilla plays it and only
 Compared with forcing SLOW (below), nothing about the animation's timing changes, so no byte
 call-counter limit applies and no animation needs splitting. Models drawn by GF summon effects follow
 the same principle inside the effect code; see
-[Battle effects and true 30 fps](BattleEffects30fps.md).
+[Battle effects and true 30 fps]({{site.baseurl}}/technical-reference/battle/battle-effects-30fps/).
 
 ## Alternative: smooth models by forcing SLOW
 

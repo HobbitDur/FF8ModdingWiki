@@ -8,12 +8,12 @@ nav_order: 7
 
 # GF cinematic script and mag files
 
-The seven documented summons of the [GF cinematic engine](GFCinematicEngine.md) (Ifrit, Leviathan, Bahamut,
+The seven documented summons of the [GF cinematic engine]({{site.baseurl}}/technical-reference/battle/gf-cinematic-engine/) (Ifrit, Leviathan, Bahamut,
 Cerberus, Alexander, the Brothers, Eden) keep their whole choreography as byte code in their mag
 files. This page is the file-format and instruction-set reference; the engine that runs it is on
 the engine page. The FF8UltimateEditor tool **Fujin** (and `cli.py fujin`) disassembles, simulates
 and patches these scripts with the tables below. The same container/VM family also appears in other
-monster, Blue Magic and story effects: the broader [MAG format census](FileFormat_magfiles.md) covers
+monster, Blue Magic and story effects: the broader [MAG format census]({{site.baseurl}}/technical-reference/battle/mag-file-format/) covers
 790 files, 58 root programs and their per-effect opcode profiles. An opcode unused by these seven
 GFs can be implemented in another effect.
 
@@ -333,7 +333,7 @@ table lists the implemented opcodes; the names are those of the IDA database.
 | `0x092` | SetField92And9A | `6` | value92, value9A | bone+0x92 (word after outAngleZ) = value92, bone+0x9A (tpage/uv base) = value9A. |
 | `0x093` | BuildLightMatrices *(Ifrit, Leviathan only)* | `10` | lightSlot, lightBoneA, lightBoneB, lightBoneC | Builds a light set in BoneMatrixTable[slot]: +0 light-direction matrix = M(cols = 16*outPos of bones A/B/C, zero when -1) * Rot(16*lowbyte(cur.outPos)); +0x20 light-colour matrix (16*outAngle of A/B/C); +0x40 back colour = 16*cur.outAngle. Used when drawing bones with matrixSlotId != 0. |
 | `0x095` | Nop4 | `4` | unused0 | No-op that just skips 4 bytes (stub in the Ifrit copy; probably a real opcode in another GF of the family). |
-| `0x096` | CaptureScreenToVram *(Cerberus, Eden only)* | `6` | vramX, vramY | workspace.altTexParamA = vramX, workspace+0xF4 = vramY, then inserts into the render list a MoveImage of the current display buffer (5 strips of 64 px = 320 wide) to VRAM (vramX, vramY): screen grab for later distortion effects. Cerberus sub 0xB0EB60 (renamed GF_203Cerberus_QueueScreenCaptureMoveImage) = Eden GF_206Eden_Draw26_QueueScreenCaptureMoveImage 0xAEA2F0. |
+| `0x096` | CaptureScreenToVram *(Cerberus, Eden only)* | `6` | vramX, vramY | workspace.altTexParamA = vramX, workspace+0xF4 = vramY, then inserts into the render list a MoveImage of the current display buffer (5 strips of 64 px = 320 wide) to VRAM (vramX, vramY): screen grab for later distortion effects. Cerberus sub 0xB0EB60 (GF_203Cerberus_QueueScreenCaptureMoveImage) = Eden GF_206Eden_Draw26_QueueScreenCaptureMoveImage 0xAEA2F0. |
 | `0x09B` | ClearOptionBits | `2` | - | bone+0xDE (option bits: OT bias/blending) &= ~((op>>9)&0x7F). Modifier: bits 9-15 = bits to clear in bone+0xDE |
 | `0x09C` | SpawnBoneChained | `4` | target | Same as op 0x32 (sub_B2D610): if the bone order list has room, take the first bone with chanStreamPtr[0]==0, append it to the bone order list and draw list, its chanStreamPtr[0] = opcodeAddr+target, clone accumPos/accumRot, handlerId, renderListOffset, +0x1B, +0xB0..0xB7, owner (+0x14/+0x16 = cur +0x12/+0x14), id = sceneHdr[0]++; run its bone handler; ws->parentMatrixPtr = new bone. 0x9C then overwrites new+0x14/+0x16 with id/+0x14 of the PREVIOUS bone in the array (chain). |
 | `0x09D` | RecenterModelOffsetBone *(Brothers only)* | `10` | modelId, scaleX, scaleY, scaleZ | Computes the bounding-box centre c of model modelId's vertices (count at model+0x18, verts at model+*(model+0x14), 8-byte stride); cur.accumPos += (c*scale/256)<<16 per axis; calls the current bone handler; then subtracts c from every vertex (mesh re-centred IN PLACE, so later calls see c ~ 0). |

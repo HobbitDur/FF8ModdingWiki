@@ -1386,7 +1386,7 @@ Shared with _Region ID 11_ (Ground ID 23 there, identical `group_id` 53).
 {: .no_toc }
 
 ## Visual region map
-![](./assets/images/worldmap_region_grid_labeled.png)
+![]({{site.baseurl}}/FF8/TechnicalReference/WorldMap/assets/images/worldmap_region_grid_labeled.png)
 
 ## Function addresses
 

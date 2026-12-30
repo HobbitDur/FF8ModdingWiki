@@ -226,7 +226,7 @@ Play this [animation](../model-animation/) and wait for its end: the next opcode
 
 <video controls muted loop playsinline preload="none" width="776" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
 
-**Example** (GIM52A, sequence 11): `06`. Play animation 06 and wait for its end.
+**Example** (GIM52A, c0m001, sequence 11): `06`. Play animation 06 and wait for its end.
 
 ### `A0 <animation>`: play an animation without waiting
 {: #op-a0 .no_toc }
@@ -243,7 +243,7 @@ Play an animation **without waiting**: the next opcodes run at once, so the sequ
 
 Second row: the opcodes after `A0 06` run at once, so the staff is already hidden while he spins it. With `06` alone (first row), they wait for the end of the animation.
 
-**Example** (Abyss Worm, sequence 14): `A0 10` `B9 13`. Play animation 10, and go on 19 frames later while it plays.
+**Example** (Abyss Worm, c0m044, sequence 14): `A0 10` `B9 13`. Play animation 10, and go on 19 frames later while it plays.
 
 ### `A4`: mark the animation as finished
 {: #op-a4 .no_toc }
@@ -263,7 +263,7 @@ Move the current animation on by one more frame.
 
 <video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ba.jpg" src="{{site.baseurl}}/assets/animseq/vid_ba.mp4"></video>
 
-**Example** (Blobra, sequence 8): `BA`. In a loop: start the idle at a random frame, see [useful pieces](#useful-pieces).
+**Example** (Blobra, c0m002, sequence 8): `BA`. In a loop: start the idle at a random frame, see [useful pieces](#useful-pieces).
 
 ## Sequence flow
 
@@ -285,7 +285,7 @@ Stop for this frame, go on at the next opcode on the next one.
 
 <video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a1_b9.jpg" src="{{site.baseurl}}/assets/animseq/vid_a1_b9.mp4"></video>
 
-**Example** (Squall, sequence 22): `A1` `C3 7F C5 FF E5 7F` `E7 F7`. The end of a loop that runs once per frame, see [useful pieces](#useful-pieces).
+**Example** (Squall, d0w000, sequence 22): `A1` `C3 7F C5 FF E5 7F` `E7 F7`. The end of a loop that runs once per frame, see [useful pieces](#useful-pieces).
 
 ### `B9 <frames>`: wait
 {: #op-b9 .no_toc }
@@ -300,7 +300,7 @@ The next opcode runs after this number of frames. `B9 01` is the same as `A1`; `
 
 <video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a1_b9.jpg" src="{{site.baseurl}}/assets/animseq/vid_a1_b9.mp4"></video>
 
-**Example** (Abyss Worm, sequence 14): `B9 13`. Wait 19 frames (1.3 s).
+**Example** (Abyss Worm, c0m044, sequence 14): `B9 13`. Wait 19 frames (1.3 s).
 
 ### `A2`: end of the sequence
 {: #op-a2 .no_toc }
@@ -309,7 +309,7 @@ Puts the rotation back to neutral, then starts the next sequence on the same fra
 
 ![After A2: the queued sequence, else the base one]({{site.baseurl}}/assets/animseq/flow_a2.jpg)
 
-**Example** (Squall, sequence 22): `95` `A2`. After covering an ally: back to his place, end.
+**Example** (Squall, d0w000, sequence 22): `95` `A2`. After covering an ally: back to his place, end.
 
 ### `A3`: make this sequence the base one
 {: #op-a3 .no_toc }
@@ -318,7 +318,7 @@ This sequence becomes the base one. If another one is queued it starts at once, 
 
 ![A3: this sequence goes on, and each A2 comes back to it]({{site.baseurl}}/assets/animseq/flow_a3.jpg)
 
-**Example** (GIM52A, sequence 1): `A3` `00` `E6 FF`. A whole idle: this is the base sequence, play animation 00 for ever.
+**Example** (GIM52A, c0m001, sequence 1): `A3` `00` `E6 FF`. A whole idle: this is the base sequence, play animation 00 for ever.
 
 ### `A7 <sequence>`: go to another sequence
 {: #op-a7 .no_toc }
@@ -331,14 +331,14 @@ Go to another sequence. There is no way back: it is a *goto*.
 
 ![A7 05: sequence 5 replaces this one]({{site.baseurl}}/assets/animseq/flow_a7.jpg)
 
-**Example** (Mesmerize, sequence 12): `A7 02`. Go to sequence 2, its weakened idle.
+**Example** (Mesmerize, c0m009, sequence 12): `A7 02`. Go to sequence 2, its weakened idle.
 
 ### `A9`: stop for this frame, model recalculated
 {: #op-a9 .no_toc }
 
 Same as `A1`, but recalculates the model from its current pose first. The difference cannot be seen: `A1` holds the pose too.
 
-**Example** (GIM52A, sequence 3): `A8 06` `A9` `E6 FF`. The end of nearly every death: disappear and leave the battle, holding the last pose for ever.
+**Example** (GIM52A, c0m001, sequence 3): `A8 06` `A9` `E6 FF`. The end of nearly every death: disappear and leave the battle, holding the last pose for ever.
 
 ### `AC <sequence>`: original model, then another sequence
 {: #op-ac .no_toc }
@@ -351,7 +351,7 @@ Put the original model back (after a model swap, weapon included) and the rotati
 
 ![AC 05: sequence 5, with the model and the direction reset]({{site.baseurl}}/assets/animseq/flow_ac.jpg)
 
-**Example** (Squall, sequence 8): `AC 00`. In his entrance when the party strikes first (variable 0x22 = 1): original model, then the next sequence.
+**Example** (Squall, d0w000, sequence 8): `AC 00`. In his entrance when the party strikes first (variable 0x22 = 1): original model, then the next sequence.
 
 ### `9A <sequence>`: background sequence
 {: #op-9a .no_toc }
@@ -368,7 +368,7 @@ This sequence runs from its first byte on every frame, before the main one. It s
 
 Sequence 83 (0x53) is only `C3 17 C4 60 00 E5 17 A1`: turn a little more.
 
-**Example** (PuPu, sequence 8): `9A 0C`. From its entrance on, sequence 12 runs behind every other one: it moves its textures.
+**Example** (PuPu, c0m060, sequence 8): `9A 0C`. From its entrance on, sequence 12 runs behind every other one: it moves its textures.
 
 ## Look of the model
 
@@ -403,7 +403,7 @@ Move a [dynamic texture](../dynamic-texture-data/) on by one step, at its own sp
 
 The UFO runs `80 01` `80 02` on each frame, in its background sequence: the lights under it dim and come back.
 
-**Example** (PuPu, sequence 4): `80 02`. In a loop, once per frame: dynamic texture 2 moves during 22 frames.
+**Example** (PuPu, c0m060, sequence 4): `80 02`. In a loop, once per frame: dynamic texture 2 moves during 22 frames.
 
 ### `81 <part>`: fade out a model part
 {: #op-81 .no_toc }
@@ -443,7 +443,7 @@ Removes the shadow, or puts it back.
 
 ![Opcode 94 removes the shadow, a second 94 puts it back]({{site.baseurl}}/assets/animseq/op_94.jpg)
 
-**Example** (NORG Pod, sequence 8): `94` `A8 01`. Entrance: no shadow, then appear.
+**Example** (NORG Pod, c0m068, sequence 8): `94` `A8 01`. Entrance: no shadow, then appear.
 
 ### `9C`: stay in profile to the camera
 {: #op-9c .no_toc }
@@ -452,7 +452,7 @@ Keep the model in profile to the camera, wherever the camera goes.
 
 ![With opcode 9C Raijin is seen from the side]({{site.baseurl}}/assets/animseq/op_9c.jpg)
 
-**Example** (Cactuar, sequence 8): `9C`. First byte of its entrance. Only Cactuar uses it.
+**Example** (Cactuar, c0m055, sequence 8): `9C`. First byte of its entrance. Only Cactuar uses it.
 
 ### `BD <texture> <sprite>`: show a sprite of a dynamic texture
 {: #op-bd .no_toc }
@@ -480,7 +480,7 @@ Like `BD`, but the sprite number is read from a [variable](#variables).
 
 ![9B 00 00 with 0 in variable 0: eyes open; with 1: eyes closed]({{site.baseurl}}/assets/animseq/op_9b.jpg)
 
-**Example** (Right Orb, sequence 14): `9B 03 00`. Dynamic texture 3 shows the sprite whose number is in variable 0; the loop adds 1 to it on each frame.
+**Example** (Right Orb, c0m080, sequence 14): `9B 03 00`. Dynamic texture 3 shows the sprite whose number is in variable 0; the loop adds 1 to it on each frame.
 
 ### `BE <blink>`: eyes open, idle blink on or off
 {: #op-be .no_toc }
@@ -495,7 +495,7 @@ Eyes open (sprite 0 of dynamic texture 0). The idle blink then closes them every
 
 <video controls muted loop playsinline preload="none" width="360" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_be.jpg" src="{{site.baseurl}}/assets/animseq/vid_be.mp4"></video>
 
-**Example** (Squall, sequence 8): `A8 01` `BE 01`. In his entrance: appear, and start blinking.
+**Example** (Squall, d0w000, sequence 8): `A8 01` `BE 01`. In his entrance: appear, and start blinking.
 
 ### `9F <frame> <frame> .. FF`: blink timeline
 {: #op-9f .no_toc }
@@ -513,7 +513,7 @@ The eyes start open, and each byte is the frame, counted from the start, at whic
 
 `9F 14 28 3C 50 FF`: the eyes close at frames 20 and 60, and open at frames 40 and 80.
 
-**Example** (Squall, sequence 11): `9F 14 1B FF`. He casts a spell with his eyes closed from frame 20 to frame 27.
+**Example** (Squall, d0w000, sequence 11): `9F 14 1B FF`. He casts a spell with his eyes closed from frame 20 to frame 27.
 
 ### `A6 <part> <x:2> <y:2> <z:2> <spin:2>`: throw a model part away
 {: #op-a6 .no_toc }
@@ -534,7 +534,7 @@ lose a part this way.
 
 <video controls muted loop playsinline preload="none" width="480" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a6.jpg" src="{{site.baseurl}}/assets/animseq/vid_a6.mp4"></video>
 
-**Example** (Mesmerize, sequence 12): `A6 07` `00 00 E0 FC` `F4 01 00 FD`. Throw part 7 away: speed 0, -800, 500, rotation -768 per frame.
+**Example** (Mesmerize, c0m009, sequence 12): `A6 07` `00 00 E0 FC` `F4 01 00 FD`. Throw part 7 away: speed 0, -800, 500, rotation -768 per frame.
 
 ### `A8 <mode>`: fade the whole model
 {: #op-a8 .no_toc }
@@ -561,7 +561,7 @@ An invincible entity gets the even-paced version of `01` and `03` by itself (`0A
 
 <video controls muted loop playsinline preload="none" width="864" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a8.jpg" src="{{site.baseurl}}/assets/animseq/vid_a8.mp4"></video>
 
-**Example** (GIM52A, sequence 8): `A8 01`. Appear, in its entrance.
+**Example** (GIM52A, c0m001, sequence 8): `A8 01`. Appear, in its entrance.
 
 ## Moving
 
@@ -589,7 +589,7 @@ Move to the place of another entity. That place becomes the original one: `95` d
 
 <video controls muted loop playsinline preload="none" width="568" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_9e.jpg" src="{{site.baseurl}}/assets/animseq/vid_9e.mp4"></video>
 
-**Example** (Granaldo, sequence 13): `9E 04 18`. Go to slot 4, a Raldo, in 24 frames.
+**Example** (Granaldo, c0m095, sequence 13): `9E 04 18`. Go to slot 4, a Raldo, in 24 frames.
 
 ### `95`: back to the original position
 {: #op-95 .no_toc }
@@ -600,7 +600,7 @@ Back to the original position (X and Z).
 
 <video controls muted loop playsinline preload="none" width="480" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_95.jpg" src="{{site.baseurl}}/assets/animseq/vid_95.mp4"></video>
 
-**Example** (Squall, sequence 22): `95` `A2`. Every character ends the sequence that covers an ally with it.
+**Example** (Squall, d0w000, sequence 22): `95` `A2`. Every character ends the sequence that covers an ally with it.
 
 ### `AD <bone> <place:2> <frames>`: carry the target with one bone
 {: #op-ad .no_toc }
@@ -617,7 +617,7 @@ The same as `AE` with only one bone.
 
 <video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ad.jpg" src="{{site.baseurl}}/assets/animseq/vid_ad.mp4"></video>
 
-**Example** (Death Claw, sequence 15): `AD 2B 00 00 1A`. The target sticks to bone 43 for 26 frames.
+**Example** (Death Claw, c0m035, sequence 15): `AD 2B 00 00 1A`. The target sticks to bone 43 for 26 frames.
 
 ### `AE <bone 1> <bone 2> <place:2> <frames>`: carry the target with two bones
 {: #op-ae .no_toc }
@@ -635,7 +635,7 @@ The current target sticks to a bone of this entity, or midway between two bones 
 
 <video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_ae.jpg" src="{{site.baseurl}}/assets/animseq/vid_ae.mp4"></video>
 
-**Example** (Wendigo, sequence 14): `AE 14 13 00 08 25`. The target is held between bones 20 and 19, at half their length, for 37 frames.
+**Example** (Wendigo, c0m032, sequence 14): `AE 14 13 00 08 25`. The target is held between bones 20 and 19, at half their length, for 37 frames.
 
 ## Hits and targets
 
@@ -675,7 +675,7 @@ Measures the distance to the target (variables 0x10 and 0x11) and its direction 
 
 <video controls muted loop playsinline preload="none" width="320" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_92.jpg" src="{{site.baseurl}}/assets/animseq/vid_92.mp4"></video>
 
-**Example** (Lefty, sequence 17): `92 FF`. Started by Vysage: Lefty becomes the attacker.
+**Example** (Lefty, c0m039, sequence 17): `92 FF`. Started by Vysage: Lefty becomes the attacker.
 
 ### `B4 <effect> <flags> ...`: hit effect on the target
 {: #op-b4 .no_toc }
@@ -691,7 +691,7 @@ Sparks, slash... The effect, then the [flags](#hit-effects-b0-and-b4). Skipped i
 
 <video controls muted loop playsinline preload="none" width="696" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_b4.jpg" src="{{site.baseurl}}/assets/animseq/vid_b4.mp4"></video>
 
-**Example** (GIM52A, sequence 14): `B4 19 00`. Effect 19 on the hit bone of the target.
+**Example** (GIM52A, c0m001, sequence 14): `B4 19 00`. Effect 19 on the hit bone of the target.
 
 ### `B0 <effect> <flags> ...`: hit effect on itself
 {: #op-b0 .no_toc }
@@ -705,7 +705,7 @@ The same on the entity itself. Always shown, even on a miss.
 
 ![The same effect with flags 00, 08, 28 and 40: hit bone, staff, ground under the staff, free place]({{site.baseurl}}/assets/animseq/op_b0_flags.jpg)
 
-**Example** (Mesmerize, sequence 13): `B0 03 28 1B`. Effect 3 on the ground under its bone 27.
+**Example** (Mesmerize, c0m009, sequence 13): `B0 03 28 1B`. Effect 3 on the ground under its bone 27.
 
 ### `BF <sequence>`: make the target flinch
 {: #op-bf .no_toc }
@@ -724,7 +724,7 @@ Only the parameter changes between the three: Squall plays his own sequence 4, 6
 
 **It does nothing** outside an attack, if the attack missed, if the target defends or is invincible, if it covers an ally, or if it is busy.
 
-**Example** (Bite Bug, sequence 12): `BF 04`. See its [attack](#example-the-attack-of-the-bite-bug).
+**Example** (Bite Bug, c0m028, sequence 12): `BF 04`. See its [attack](#example-the-attack-of-the-bite-bug).
 
 ### `AA`: apply the result to every target
 {: #op-aa .no_toc }
@@ -733,7 +733,7 @@ All at once: numbers, statuses, death, counter-attack.
 
 ![AA: the damage of the bite shows]({{site.baseurl}}/assets/animseq/op_aa.jpg)
 
-**Example** (GIM52A, sequence 14): `AA`. Apply the damage, right after the hit effect.
+**Example** (GIM52A, c0m001, sequence 14): `AA`. Apply the damage, right after the hit effect.
 
 ### `B2`: apply the result, next target
 {: #op-b2 .no_toc }
@@ -744,7 +744,7 @@ Apply the result to the current target, then go to the **next target**.
 
 This is a test: Sand Shake of the Abyss Worm with `B9 14` added after each `B2`. The five original attacks that use `B2` have no pause in their loop: everybody is hit on the same frame.
 
-**Example** (Abyss Worm, sequence 14): `B4 18 00` `B2`. In a loop, once per target (variable 0x29): effect 18 and damage, then the next target.
+**Example** (Abyss Worm, c0m044, sequence 14): `B4 18 00` `B2`. In a loop, once per target (variable 0x29): effect 18 and damage, then the next target.
 
 ### `B7`: apply the result, same target
 {: #op-b7 .no_toc }
@@ -768,7 +768,7 @@ The target starts one of its own sequences.
 
 <video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_af.jpg" src="{{site.baseurl}}/assets/animseq/vid_af.mp4"></video>
 
-**Example** (X-ATM092, sequence 14): `AF 04`. The target plays its own sequence 4 (hit).
+**Example** (X-ATM092, c0m092, sequence 14): `AF 04`. The target plays its own sequence 4 (hit).
 
 ### `93 <who> <sequence>`: start a sequence on another entity
 {: #op-93 .no_toc }
@@ -784,7 +784,7 @@ Another entity starts one of its own sequences.
 
 <video controls muted loop playsinline preload="none" width="600" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_93.jpg" src="{{site.baseurl}}/assets/animseq/vid_93.mp4"></video>
 
-**Example** (Vysage, sequence 14): `93 37 11` `93 38 11`. Start sequence 17 on Lefty (com_id 0x37) and on Righty (0x38).
+**Example** (Vysage, c0m054, sequence 14): `93 37 11` `93 38 11`. Start sequence 17 on Lefty (com_id 0x37) and on Righty (0x38).
 
 ### Covering an ally
 
@@ -869,11 +869,11 @@ The size of `00` to `03` follows the radius of the caster's model.
 
 ![The six lights of A5, 00 to 05, on Raijin]({{site.baseurl}}/assets/animseq/op_a5_lights.jpg)
 
-**Example** (GIM52A, sequence 11): `A5 04`. Sparkles while the monster casts.
+**Example** (GIM52A, c0m001, sequence 11): `A5 04`. Sparkles while the monster casts.
 
 #### Launching a magic
 
-The sequence and the game wait for each other with two [state flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some) of variable 0x08:
+The sequence and the game wait for each other with two [state flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag) of variable 0x08:
 
 1. The game sets flag 0x10 when the effect is loaded. The sequence waits for it in a loop.
 2. The sequence sets flag 0x20, "fire", with `C3 08 D9 20 E5 08`: the game launches the effect, which applies the damage itself.
@@ -891,7 +891,7 @@ The battle stage turns black at once, then comes back little by little. The mode
 
 ![Opcode 84 with 0A and 1E: the stage is back after 0.7 or 2 seconds]({{site.baseurl}}/assets/animseq/op_84.jpg)
 
-**Example** (Squall, sequence 25): `84 0A`. The stage comes back from black in 10 frames.
+**Example** (Squall, d0w000, sequence 25): `84 0A`. The stage comes back from black in 10 frames.
 
 ### `83 <command>`: command for the battle stage
 {: #op-83 .no_toc }
@@ -934,7 +934,7 @@ Shake the camera up and down, from one strength to another.
 
 The red line does not move: the picture jumps above and below it. With `96 00 C8 1E` the jumps grow from nothing to strength 200 in 30 frames.
 
-**Example** (Ifrit, sequence 12): `96 64 00 05`. Shake the camera from strength 100 to 0 in 5 frames.
+**Example** (Ifrit, c0m061, sequence 12): `96 64 00 05`. Shake the camera from strength 100 to 0 in 5 frames.
 
 ### `99 <bone> <step> .. FF`: footsteps
 {: #op-99 .no_toc }
@@ -953,7 +953,7 @@ Footsteps: a puff of dust and a sound under a foot. One byte per step.
 
 <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_99.mp3"></audio>
 
-**Example** (Base Leader, sequence 12): `99 15 21 FF`. One step of bone 21, 33 frames later: dust and sound.
+**Example** (Base Leader, c0m064, sequence 12): `99 15 21 FF`. One step of bone 21, 33 frames later: dust and sound.
 
 ### `B1 <bone> <step> .. FF`: footsteps, other sound
 {: #op-b1 .no_toc }
@@ -972,7 +972,7 @@ The same as `99` with another sound, for the other foot.
 
 <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b1.mp3"></audio>
 
-**Example** (Base Leader, sequence 12): `B1 16 1F 23 FF`. Two steps of bone 22: after 31 frames, then 35 frames later.
+**Example** (Base Leader, c0m064, sequence 12): `B1 16 1F 23 FF`. Two steps of bone 22: after 31 frames, then 35 frames later.
 
 ## Sounds and texts
 
@@ -1023,7 +1023,7 @@ One of the 7 sounds of this entity, from the [battle actor sound table](../../ba
 | `B5 02 01` | The target's side: louder on the right        | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b5_target.mp3"></audio> |
 | `B5 02 04` | Centred                                       | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b5_centre.mp3"></audio> |
 
-**Example** (GIM52A, sequence 8): `B5 00 06 02`. In its entrance: sound 0 of the entity, centred. Half of the monsters do it.
+**Example** (GIM52A, c0m001, sequence 8): `B5 00 06 02`. In its entrance: sound 0 of the entity, centred. Half of the monsters do it.
 
 ### `B6 <sound> <flags> [channel]`: sound of the entity
 {: #op-b6 .no_toc }
@@ -1040,7 +1040,7 @@ The same as `B5`: both run the same code.
 |------------|------------------------------------------------------------------------------------------|
 | `B6 02 04` | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b6.mp3"></audio> |
 
-**Example** (Mesmerize, sequence 12): `B6 04 00`. Its sound 4, from its own side.
+**Example** (Mesmerize, c0m009, sequence 12): `B6 04 00`. Its sound 4, from its own side.
 
 ### `B8 <sound> <flags> [channel]`: general sound
 {: #op-b8 .no_toc }
@@ -1058,7 +1058,7 @@ A sound of the general [audio list]({{site.baseurl}}/technical-reference/miscell
 | `B8 0D 04` | Sound 13, heard in many deaths | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b8_0d.mp3"></audio> |
 | `B8 11 04` | Sound 17, a common hit         | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_b8_11.mp3"></audio> |
 
-**Example** (GIM52A, sequence 3): `B8 0D 02 08`. In its death: general sound 13, from the side of the monster.
+**Example** (GIM52A, c0m001, sequence 3): `B8 0D 02 08`. In its death: general sound 13, from the side of the monster.
 
 ### `97 <sound> <flags> [channel]`: sound of the entity, or miss
 {: #op-97 .no_toc }
@@ -1076,7 +1076,7 @@ Like `B5`, but plays the miss sound (31) instead when the attack missed.
 | `97 02 04` | Hits: the bite | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_97_hit.mp3"></audio>  |
 | `97 02 04` | Misses         | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_97_miss.mp3"></audio> |
 
-**Example** (GIM52A, sequence 14): `97 02 01`. His sound 2 from the target's side, or the miss sound.
+**Example** (GIM52A, c0m001, sequence 14): `97 02 01`. His sound 2 from the target's side, or the miss sound.
 
 ### `98 <sound> <flags> [channel]`: general sound, or miss
 {: #op-98 .no_toc }
@@ -1094,7 +1094,7 @@ Like `B8`, but plays the miss sound (31) instead when the attack missed.
 | `98 11 04` | Hits: general sound 17 | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_98_hit.mp3"></audio>  |
 | `98 11 04` | Misses                 | <audio controls preload="none" src="{{site.baseurl}}/assets/animseq/snd_98_miss.mp3"></audio> |
 
-**Example** (Thrustaevis, sequence 12): `98 11 01`. General sound 17 from the target's side, or the miss sound.
+**Example** (Thrustaevis, c0m003, sequence 12): `98 11 01`. General sound 17 from the target's side, or the miss sound.
 
 ### `BB`: print the name of the attack
 {: #op-bb .no_toc }
@@ -1115,7 +1115,7 @@ Print one of the texts of the monster.
 
 ![Opcode 91 03 2D: the text window over the battle]({{site.baseurl}}/assets/animseq/op_91.jpg)
 
-**Example** (Ifrit, sequence 13): `91 02 1E`. Print his text 2 for 30 frames (2 s).
+**Example** (Ifrit, c0m061, sequence 13): `91 02 1E`. Print his text 2 for 30 frames (2 s).
 
 ## Other opcodes
 
@@ -1141,14 +1141,14 @@ Reads the opcodes that follow, up to `A1`, without running them, and adds the le
 
 Renzokuken uses `AB 01`, from its own files. The normal attacks of Squall and Seifer use `AB 00`: the same windows, without the bar.
 
-**Example** (Seifer in the party, sequence 25): `AB 00` `1C 1D 21 22` `A0 23` `1E 1F 20` `A1`. Two windows: animations 1C, 1D, 21, 22, then 23, 1E, 1F, 20.
+**Example** (Seifer in the party, d6w033, sequence 25): `AB 00` `1C 1D 21 22` `A0 23` `1E 1F 20` `A1`. Two windows: animations 1C, 1D, 21, 22, then 23, 1E, 1F, 20.
 
 ### `9D`: mark as dead
 {: #op-9d .no_toc }
 
 Mark this entity as dead and not targetable in the battle data. Nothing shows on screen.
 
-**Example** (PuPu, sequence 3): `9D` `A3`. In its death: marked as dead, and this sequence becomes the base one.
+**Example** (PuPu, c0m060, sequence 3): `9D` `A3`. In its death: marked as dead, and this sequence becomes the base one.
 
 ### `82`: share more statuses with the linked parts
 {: #op-82 .no_toc }
@@ -1323,7 +1323,7 @@ Each condition has two opcodes: the first one jumps up to 127 bytes away, the se
 |-------|-------|-------|-------|
 |       | jumps | jumps | jumps |
 
-**Example** (GIM52A, sequence 1): `E6 FF`. 1 byte back: the animation before it plays for ever.
+**Example** (GIM52A, c0m001, sequence 1): `E6 FF`. 1 byte back: the animation before it plays for ever.
 
 ### `E7 <jump>`, `EE <jump:2>`: jump if value > 0
 {: #op-e7 .no_toc }
@@ -1332,7 +1332,7 @@ Each condition has two opcodes: the first one jumps up to 127 bytes away, the se
 |-------|-----|-----|-------|
 |       | -   | -   | jumps |
 
-**Example** (Squall, sequence 22): `E7 F7`. 9 bytes back while the counter is above 0: a loop.
+**Example** (Squall, d0w000, sequence 22): `E7 F7`. 9 bytes back while the counter is above 0: a loop.
 
 ### `E8 <jump>`, `EF <jump:2>`: jump if value >= 0
 {: #op-e8 .no_toc }
@@ -1348,7 +1348,7 @@ Each condition has two opcodes: the first one jumps up to 127 bytes away, the se
 |-------|-----|-------|-----|
 |       | -   | jumps | -   |
 
-**Example** (GIM52A, sequence 11): `E9 0C`. 12 bytes further when the effect has not sent its signal, see [useful pieces](#useful-pieces).
+**Example** (GIM52A, c0m001, sequence 11): `E9 0C`. 12 bytes further when the effect has not sent its signal, see [useful pieces](#useful-pieces).
 
 ### `EA <jump>`, `F1 <jump:2>`: jump if value != 0
 {: #op-ea .no_toc }
@@ -1357,7 +1357,7 @@ Each condition has two opcodes: the first one jumps up to 127 bytes away, the se
 |-------|-------|-----|-------|
 |       | jumps | -   | jumps |
 
-**Example** (Squall, sequence 8): `EA 06`. 6 bytes further when variable 0x22 is not 1.
+**Example** (Squall, d0w000, sequence 8): `EA 06`. 6 bytes further when variable 0x22 is not 1.
 
 ### `EB <jump>`, `F2 <jump:2>`: jump if value <= 0
 {: #op-eb .no_toc }

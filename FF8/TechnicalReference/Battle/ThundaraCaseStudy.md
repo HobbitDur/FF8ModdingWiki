@@ -17,12 +17,10 @@ Blizzard.
 
 Its own contributions are three:
 
-- **the effect iterates ACTIONS, not targets** — the opposite of Fire, and it corrects a
-  long-standing note in our own analysis (§3);
+- **the effect iterates ACTIONS, not targets** — the opposite of Fire (§3);
 - **a re-strike lockout** — a 3-slot scan that refuses to bolt a target whose previous bolt has not
   yet dealt its damage (§4);
-- **the "lightning strobe" was never a strobe** — it is a double-buffered packet arena, and the
-  earlier claim that it caused the flicker was wrong (§7).
+- **a double-buffered packet arena**, which has no visible effect (§7).
 
 Addresses are `FF8_EN.exe`; everything below is named, typed and commented in the IDB.
 
@@ -76,9 +74,8 @@ if ( director->action_index <= action_data->actionCountMinus1 )        // <-- el
 ```
 
 This is worth stating plainly because it is the reverse of Fire, and because the raw pseudocode
-hides it. `sizeof(BattleActionTaskData) == 20`, so before the struct was applied this read as
-`*(v2 + 20*i + 8)` and `*(v2 + 17)` — and an earlier note in our own analysis recorded `+17` as
-"target count" on that basis. It is not:
+hides it. `sizeof(BattleActionTaskData) == 20`, so without the struct this reads as
+`*(v2 + 20*i + 8)` and `*(v2 + 17)`. `+17` is not a target count:
 
 | | Fire | Thundara |
 |---|---|---|
@@ -183,7 +180,7 @@ spark->rgb_level += spark->rgb_delta;    // clamped to [0, 128]
 ```
 
 Twenty are spawned at bolt frame 0 on a ring of radius `(target.size >> 1) + 200`, at `bolt.y + 500`
-— i.e. **on the ground**, since [+Y is down](../blizzard-case-study/#5-the-y-axis-settled). Each gets:
+— i.e. **on the ground**, since [+Y is down](../blizzard-case-study/#5-the-y-axis). Each gets:
 
 | Field | Value | Meaning |
 |---|---|---|
@@ -214,16 +211,14 @@ if ( director->packet_arena_parity ) { packetCursor = packetArenaBase; ...parity
 else                                 { packetCursor = packetArenaBase + 0x8000; ...parity = 1; }
 ```
 
-An earlier note recorded this as *"flickers by toggling the texture VRAM page each frame — the
-lightning strobe."* **That was wrong.** `packetCursor` is a **bump allocator**: every
+`packetCursor` is a **bump allocator**: every
 `InitEffectSequenceFromData` call takes it as the output buffer and returns the advanced cursor,
 and the whole 12-layer render block threads it. Alternating per frame is ordinary
 **double-buffering** — the same `vramEven`/`vramOdd` scheme as [Cure](../cure-case-study/) — so the
 GPU can read last frame's packets while this frame's are built. It is invisible.
 
 The visible flicker comes from the layer windows in §5 overlapping and expiring, not from this.
-The correction matters for the 60 fps work: a genuine per-frame strobe would strobe 4× faster and
-need gating, whereas a double-buffer needs nothing.
+At 60 fps the double-buffer needs no gating.
 
 ## 8. 60 fps analysis
 
@@ -279,7 +274,7 @@ Data: `MAG102_THUNDARA_cameraAnim` (0x1321588), `boltSoundId` (0x1321BD8), `scre
 - **`target_entity[3].sequence_id` (entity +38)** is used as the spark-ring radius basis
   (`(x >> 1) + 200`) and the flash-ring basis (`+300`). It is presumably a size/height field on
   `FF8BattleEntitySlotData`, but it was typed by usage here, not decoded.
-- **The other 110 thunks are now resolved** — all timeline, see the
+- **The other 110 thunks** are all timeline effects, see the
   [census](../../list/magic-effect-census/). But only Thundara has been *read*; the rest are
   classified by init shape. Thunder (3), Blizzara (103), Blizzaga (104) and Thundaga (105) are the
   natural next reads — `MAG_103_BLIZZARA_Init` is structurally identical to Thundara's init, and

@@ -193,7 +193,7 @@ draws every bone through a table of draw routines (meshes, sprites, particle fou
 The engine exists seven times in the executable — one compiled copy per GF — with small differences
 (Leviathan has lit meshes, Eden has its own screen effects, the Brothers attach battle models). The
 spells Water and Meteor use the same program layout. See
-[GF cinematic engine](GFCinematicEngine.md) and [GF cinematic script](GFCinematicScript.md).
+[GF cinematic engine]({{site.baseurl}}/technical-reference/battle/gf-cinematic-engine/) and [GF cinematic script]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/).
 
 ### Actor engine (the heal effect library)
 
@@ -210,9 +210,9 @@ parts at fixed ticks, one set per target) and **part tasks**: flames, sparks, em
 shards, rings. Most parts are one of three kinds: a **sprite** (a 2D picture, often a flipbook of a
 few frames), a **prim model** (a small 3D model with keyframed position/rotation/scale/colour) or a
 **mesh** built on the fly (Blizzard's crystal, Thundaga's lightning). See
-[Magic effect anatomy](MagicEffectAnatomy.md) and the case studies
-([Fire](FireCaseStudy.md), [Firaga](FiragaCaseStudy.md), [Blizzard](BlizzardCaseStudy.md),
-[Cure](CureCaseStudy.md)).
+[Magic effect anatomy]({{site.baseurl}}/technical-reference/battle/magic-effect-anatomy/) and the case studies
+([Fire]({{site.baseurl}}/technical-reference/battle/fire-case-study/), [Firaga]({{site.baseurl}}/technical-reference/battle/firaga-case-study/), [Blizzard]({{site.baseurl}}/technical-reference/battle/blizzard-case-study/),
+[Cure]({{site.baseurl}}/technical-reference/battle/cure-case-study/)).
 
 ---
 
@@ -343,11 +343,11 @@ picture with a generic position correction.
 
 ## Related pages
 
-- [GF summon runtime](GFSummonRuntime.md) — how a GF command reaches its effect program.
-- [GF cinematic engine](GFCinematicEngine.md) and [GF cinematic script](GFCinematicScript.md).
-- [Magic effect anatomy](MagicEffectAnatomy.md) and [Magic spell effect runtime](MagicSpellEffectRuntime.md).
-- [Magic effect interpolation (30 fps)](MagicInterpolation30fps.md) — the motion categories per draw engine.
-- [Battle model animation timing](BattleModelAnimationTiming.md) — models and the battle clock.
+- [GF summon runtime]({{site.baseurl}}/technical-reference/battle/gf-summon-runtime/) — how a GF command reaches its effect program.
+- [GF cinematic engine]({{site.baseurl}}/technical-reference/battle/gf-cinematic-engine/) and [GF cinematic script]({{site.baseurl}}/technical-reference/battle/gf-cinematic-script/).
+- [Magic effect anatomy]({{site.baseurl}}/technical-reference/battle/magic-effect-anatomy/) and [Magic spell effect runtime]({{site.baseurl}}/technical-reference/battle/magic-spell-effect-runtime/).
+- [Magic effect interpolation (30 fps)]({{site.baseurl}}/technical-reference/battle/magic-interpolation-30fps/) — the motion categories per draw engine.
+- [Battle model animation timing]({{site.baseurl}}/technical-reference/battle/battle-model-animation-timing/) — models and the battle clock.
 
 ---
 

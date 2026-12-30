@@ -11,7 +11,7 @@ Same format as: **[Menu mngrp string section](../mngrp-string-section/)**
 
 ## Contents
 
-Contains area strings. **Offsets\[Location number from save\]** gets the string that shows on the menu/load/save screens. The special character **0xE\#\#** is 2 bytes. Subtract **0xE20** and you get the desired in **[namedec.bin]({{site.baseurl}}/FF8/TechnicalReference/Main/Main_namedic)**.
+Contains area strings. **Offsets\[Location number from save\]** gets the string that shows on the menu/load/save screens. The special character **0xE\#\#** is 2 bytes. Subtract **0xE20** and you get the desired in **[namedec.bin]({{site.baseurl}}/technical-reference/main/game-region-namedicbin/)**.
 
 ### Example
 

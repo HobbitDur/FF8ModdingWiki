@@ -153,9 +153,8 @@ once per frame by the battle music dispatcher `BS_Music_ProcessCommand`:
 | 3             | `BS_Music_SetChannelVolumeCommand`   | set or fade the fanfare channel volume (victory task state 3 sets it to 127)                                     |
 | 4             | `BS_Music_SetCommand`                | volume transition on the current music (victory task state 1 ducks the battle music with parameter 3)            |
 
-> The old reading of this section as the "victory timeline / AnimSeq" was wrong — the
-> timeline byte-code actually lives inside each pose section (see below). Section 1 is
-> sound only, exactly like sections 9/10 of the monster `c0m` files
+> Section 1 is sound only, exactly like sections 9/10 of the monster `c0m` files: the timeline
+> byte-code is inside each pose section (see below).
 > ([sounds](../model-sections/sounds/) / [sound sample bank](../model-sections/sound-sample-bank/)).
 
 ### How much of it the PC port actually reads

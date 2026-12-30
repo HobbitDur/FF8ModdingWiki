@@ -27,10 +27,10 @@ on the player side.
 | 0x0080 | **Skip target selection** — the command takes no target at all; the engine picks one and commits immediately. See below |
 
 
-### 0x0004 is the cursor's side switch, not an unused bit
+### 0x0004 is the cursor's side switch
 
-`0x0004` has no reader in `getMagicTargetMask` / `computeTargetMaskDeadAndSpread`, which is why
-it was previously recorded as unused — but those only cover the **AI / auto-resolve** path. The
+`0x0004` has no reader in `getMagicTargetMask` / `computeTargetMaskDeadAndSpread`:
+those only cover the **AI / auto-resolve** path. The
 **player target cursor** reads it, twice.
 
 `sub_4AB190` (`0x4AB190`), which sets the cursor up, turns it into the set of target name
@@ -120,7 +120,7 @@ switches on `target_info & 0x30` (`getTargetMaskFromInfo`, `getMagicTargetMask`,
 | `0x20` | `getMaskEveryone()` — but **broken in practice**, see below | 0 |
 | `0x30` | Matches no branch; the raw `0x30` is returned | 0 |
 
-The name "Everyone on one side" was wrong. `getMaskEveryone` returns **all eight slots** — the
+`getMaskEveryone` returns **all eight slots** — the
 three party slots *and* the five monster slots:
 
 ```c
@@ -303,7 +303,7 @@ intent: stocking a drawn spell onto yourself has no target to pick, so the curso
 | 37 | 0x24 | Physical Attack (Ignore Target VIT)  |
 
 
-### The four that used to be "Unknown"
+### Details of 0x15, 0x21, 0x1E and 0x1F
 
 Everything below comes from `Damage_DispatchByAttackType` (`0x4922B0`), the switch every
 attack type goes through, and from its jump table at `0x4922E0` — whose own IDA annotation
@@ -346,7 +346,7 @@ if ((command == COMMAND_ITEM || command == COMMAND_LINK_TO_ITEM)
 ```
 
 When it matches, the command is switched to `COMMAND_CHOCOBO` and the action is taken from the
-[Non-junctionable GF attacks](../main/kernel/non-junctionable-gf-attacks/) table, indexed by the
+[Non-junctionable GF attacks]({{site.baseurl}}/technical-reference/main/kernel/non-junctionable-gf-attacks/) table, indexed by the
 **item's own Special action ID**. The item itself therefore has no damage behaviour of its own —
 its Attack type, power and so on are never consulted.
 

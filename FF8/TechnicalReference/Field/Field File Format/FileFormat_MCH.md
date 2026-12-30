@@ -13,7 +13,7 @@ permalink: /technical-reference/field/field-file-format/field-character-models/
 
 Each MCH file contains a skinned, animated model of a main character on the field. The `field/model/main_chr.fs` archive holds one MCH per main character variant (d000–d075: Squall, Rinoa, Laguna, SeeD uniforms, spacesuits, kid versions...). Extract it with [Deling](https://github.com/myst6re/deling).
 
-An MCH contains TIM textures, mesh geometry, a skeleton, skinning information and a single rest-pose animation. **Field animations for main characters are not stored in the MCH**: each field's [chara.one](FileFormat_ONE) stores the animations used on that field, and the game combines them with the MCH geometry at runtime.
+An MCH contains TIM textures, mesh geometry, a skeleton, skinning information and a single rest-pose animation. **Field animations for main characters are not stored in the MCH**: each field's [chara.one]({{site.baseurl}}/technical-reference/field/field-file-format/field-character-models-container/) stores the animations used on that field, and the game combines them with the MCH geometry at runtime.
 
 NPC models embedded inside chara.one use the exact same **Model Data** structure described below (sections 1–7), just without the 256-byte MCH header — everything on this page except the header applies to them too.
 
@@ -23,7 +23,7 @@ The skeleton/animation details below were verified against the field model runti
 
 - Model data uses PSX-style axes: **x right, y down (vertical), z forward**. Vertices are stored in bone-local space.
 - The field world above the model is **z-vertical** (entity facing is a rotation around Z); the engine stands the y-authored model up with a constant RotY(+90°) "pre-root" (see [Decoding the skeleton](#decoding-the-skeleton)).
-- Vertices, bone lengths and animation root offsets share the same unit: 1/256 of a world unit. The character scale stored in [chara.one](FileFormat_ONE) (main characters only, scale = raw/16, typically 256) rescales vertices: `effective_vertex = raw * 256 / scale`.
+- Vertices, bone lengths and animation root offsets share the same unit: 1/256 of a world unit. The character scale stored in [chara.one]({{site.baseurl}}/technical-reference/field/field-file-format/field-character-models-container/) (main characters only, scale = raw/16, typically 256) rescales vertices: `effective_vertex = raw * 256 / scale`.
 - All angles: **4096 = full circle** (360°).
 
 ## Header
@@ -38,7 +38,7 @@ The skeleton/animation details below were verified against the field model runti
 | next   | 4 bytes | Offset to Model Data                                    |
 | ...    | ...     | Padding up to 0x100                                     |
 
-All offsets are absolute (from the start of the file), but only their low 28 bits: the engine reads every offset in this list as `value & 0x0FFFFFFF` and stops at the first negative DWORD (up to 6 textures). In multi-texture files the high byte holds a countdown of the textures remaining after the current entry — e.g. `d049.mch` declares `0x10000100, 0x00004320` (TIMs at 0x100 and 0x4320) and the three-texture `d026.mch` declares `0x20000100, 0x10004320, 0x00008540`. The PC engine ignores this countdown; a parser that treats the whole DWORD as an offset will fail on every multi-texture model. The same masking applies to the TIM offset lists of NPC entries in [chara.one](FileFormat_ONE), where a high nibble of 0xA instead marks a shared-texture reference (bits 20–27 = model id).
+All offsets are absolute (from the start of the file), but only their low 28 bits: the engine reads every offset in this list as `value & 0x0FFFFFFF` and stops at the first negative DWORD (up to 6 textures). In multi-texture files the high byte holds a countdown of the textures remaining after the current entry — e.g. `d049.mch` declares `0x10000100, 0x00004320` (TIMs at 0x100 and 0x4320) and the three-texture `d026.mch` declares `0x20000100, 0x10004320, 0x00008540`. The PC engine ignores this countdown; a parser that treats the whole DWORD as an offset will fail on every multi-texture model. The same masking applies to the TIM offset lists of NPC entries in [chara.one]({{site.baseurl}}/technical-reference/field/field-file-format/field-character-models-container/), where a high nibble of 0xA instead marks a shared-texture reference (bits 20–27 = model id).
 
 ## Textures
 

@@ -255,13 +255,6 @@ The weapon's skeleton itself contributes no offset (2 bones, geometry on the lea
 bone, positioned only by the root): the root track plus the bone rotations are the
 entire placement.
 
-> **History.** An earlier version of this page first claimed the weapon clip keys
-> the mesh into the hand (right conclusion, unverified), then "corrected" itself to
-> claim a hand-bone attach must exist because the weapon bones sit at the origin —
-> wrong: that analysis compared roots at one idle frame, saw similar values, and
-> missed that the *difference* is exactly the hand offset. The per-model root
-> application in `ProcessFieldEntitiesTransformation` settles it.
-
 The `attach_rot`/`attach_trans` fields of the weapon slot stay zero for normal
 attacks; the AnimSeq VM can write them (`E5 0x14/0x15/0x16` = weapon X/Y/Z, read
 back via `C3 0x14–0x16`) so a choreography can rotate or offset the held weapon —

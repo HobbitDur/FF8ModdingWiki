@@ -17,7 +17,7 @@ File `rail.obj` holds 14 rails of 2048 bytes each. The first argument of the fie
 
 ### File scheme
 
-The file is built the similiar way as [World map WMX.obj](WorldMap_wmx).
+The file is built the similiar way as [World map WMX.obj]({{site.baseurl}}/technical-reference/worldmap/worldmap-wmx-file-format/).
 
   
   

@@ -39,5 +39,5 @@ screen_y = C.y × zoom / C.z
 ```
 
 The screen position is relative to the background's origin, the point where the
-[tiles](FileFormat_MAP) X and Y are 0. Projecting the whole walkmesh of `bghall_1` this way
+[tiles]({{site.baseurl}}/technical-reference/field/field-file-format/field-background-tile-data/) X and Y are 0. Projecting the whole walkmesh of `bghall_1` this way
 draws it exactly over the floor, stairs and bridge of the background.

@@ -140,7 +140,7 @@ The effect advances at 15 fps yet is drawn every frame → correct speed, **no f
 **Only hold genuine magic casts.** The tick is shared. Draw/Stock rides the same effect tick,
 but its handler writes external state the window-restore can't undo → a **delayed crash**.
 Discriminate on the battle command type `BattleTask68Data.commandTypeWIthGunblade`
-(byte +1 of `*BATTLE_TASK_68_DATA_ADDR` — see [Function addresses](#idb-names-applied)), verified in-game:
+(byte +1 of `*BATTLE_TASK_68_DATA_ADDR` — see [Function addresses]({{site.baseurl}}/technical-reference/battle/magic-effect-anatomy/#function-and-variable-names)), verified in-game:
 
 | commandTypeWIthGunblade | Action | Frame-hold? |
 |---|---|---|

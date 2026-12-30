@@ -7,13 +7,13 @@ permalink: /technical-reference/battle/blizzard-case-study/
 
 The fourth worked spell animation — **Blizzard** (effect_id 144, `mag143.tim`) — after
 [Firaga](../firaga-case-study/), [Cure](../cure-case-study/) and [Fire](../fire-case-study/).
-Blizzard is a timeline effect like Fire, but it contributes the two biggest new mechanisms so far:
+Blizzard is a timeline effect like Fire, but it contributes two mechanisms of its own:
 
 - **a real 3D mesh** — the ice crystal is triangle geometry in `.data`, not a billboard;
 - **per-triangle mesh shattering** — at impact, each triangle of the crystal becomes an
   independent shard with its own delay, spin and outward flight, precomputed from the mesh itself.
 
-It also settled a long-open question: **battle world +Y is down** (see §5).
+It also shows that **battle world +Y is down** (see §5).
 
 Addresses are `FF8_EN.exe`; everything below is named and commented in the IDB.
 
@@ -79,13 +79,12 @@ expires, then flies and spins it independently. The shatter is therefore **deriv
 geometry** — re-model the crystal and the debris pattern adapts by construction. Nothing else in
 the four case studies generates its animation *from* its mesh like this.
 
-## 5. The Y-axis, settled
+## 5. The Y-axis
 
-Blizzard provided the decisive evidence for a question Cure and Fire left open: **battle world
-+Y is down.** The falling ice accelerates with *positive* `vel_y` (`vel += vel>>6` — gravity);
+**Battle world +Y is down.** The falling ice accelerates with *positive* `vel_y` (`vel += vel>>6` — gravity);
 the crystal spawns at `y − 900` (visibly above) and slams *down* by subtracting toward
 `ground_y`; Fire's rising embers use negative velocities; and the shard delay decreases with
-`+centroid_y` — bottom-up. Consequences propagated to the other studies: Cure's helix starts at
+`+centroid_y` — bottom-up. So Cure's helix starts at
 the **feet** and sweeps up; its sparkles drift gently downward.
 
 ## 6. 60 fps analysis

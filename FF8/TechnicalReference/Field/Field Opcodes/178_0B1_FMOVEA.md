@@ -50,10 +50,6 @@ PSHN_L 170  # Stop distance
 FMOVEA
 ```
 
-## Notes
-
--   The stop distance was documented as a movement angle. The engine only uses it as a distance.
-
 ## See also
 
 [MSPEED](../03d-mspeed/), [MOVESYNC](../07d-movesync/), [MOVECANCEL](../12b-movecancel/)

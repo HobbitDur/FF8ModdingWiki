@@ -151,9 +151,8 @@ where `AttackPower` = weapon attack power, `STR` = attacker STR (with the weapon
 roundings: one division by 4096 does not give the same result.
 
 {: .warning }
->The STR term is **`STR + STR²/16`**, not the widely-circulated `STR²/(16+STR)` — the two differ
->by an order of magnitude (for STR 128: 1152 vs 114). This page previously used the wrong term, and
->a `(CritDamage+40)/20` factor that only exists for the [gunblade](#physical-gunblade).
+>The STR term is **`STR + STR²/16`** (1152 for STR 128).
+>The `(CritDamage+40)/20` factor only exists for the [gunblade](#physical-gunblade).
 
 Then `HpModifierComputationForPhysical` applies, in order: **Protect** `⌊dmg / 2⌋`, **Back Attack**
 ×2, **Critical** ×2, **Zombie target** `⌊dmg / 2⌋`, and the elemental term
@@ -445,8 +444,7 @@ $$
 $$
 
 {: .note }
->No outer `/100` (an earlier version of this page divided by 100, which is wrong — it made
->HP 100× too small). Written directly to max-HP; no clamp in this function.
+>Written directly to max-HP; no clamp in this function.
 
 ### STR & MAG
 

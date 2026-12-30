@@ -37,7 +37,7 @@ There is 5 bin files:
 
 m00x.bin files contains offsets of [strings](#msg) and actual values for Refine Abilities.
 A m00x.bin file is one flat list of entries: which entries each refine ability offers is not in the file
-but in [kernel.bin's menu abilities]({{site.baseurl}}/FF8/TechnicalReference/Main/Kernel/18_Menu-abilities)
+but in [kernel.bin's menu abilities]({{site.baseurl}}/technical-reference/main/kernel/menu-abilities/)
 (see [Recipe slices and limits](#recipe-slices-and-limits)). The tables below are the vanilla kernel.bin's slices.
 
 ## m000.bin
@@ -63,7 +63,7 @@ but in [kernel.bin's menu abilities]({{site.baseurl}}/FF8/TechnicalReference/Mai
 
 | Type   | Size | Value                                                                          | Description                              |
 |--------|------|--------------------------------------------------------------------------------|------------------------------------------|
-| UInt16 | 2    | Offset                                                                         | Offset to the string                     
+| UInt16 | 2    | Offset                                                                         | Offset to the string                     |
 | UInt16 | 2    | Received | Amount received (the refine and its menu window read 2 bytes; the result is capped at 100) |
 | Byte   | 1    | Level | [Required GF level](#required-gf-level): 1, or 100 for two m001 refines |
 | Byte   | 1    | [Input\_Item\_ID](https://github.com/HobbitDur/FF8GameData/wiki#item-list)     | Input: Item id value **0x00**-**0xC6**   |
@@ -92,7 +92,7 @@ but in [kernel.bin's menu abilities]({{site.baseurl}}/FF8/TechnicalReference/Mai
 
 | Type   | Size | Value                                                                       | Description                             |
 |--------|------|-----------------------------------------------------------------------------|-----------------------------------------|
-| UInt16 | 2    | Offset                                                                      | Offset to the string                    
+| UInt16 | 2    | Offset                                                                      | Offset to the string                     |
 | UInt16 | 2    | Received | Amount received (the refine and its menu window read 2 bytes; the result is capped at 100) |
 | Byte   | 1    | Level | [Required GF level](#required-gf-level): 1, or 100 for two m001 refines |
 | Byte   | 1    | [Input\_Item\_ID](https://github.com/HobbitDur/FF8GameData/wiki#item-list)  | Input: Item id value **0x00**-**0xC6**  |
@@ -116,7 +116,7 @@ but in [kernel.bin's menu abilities]({{site.baseurl}}/FF8/TechnicalReference/Mai
 
 | Type   | Size | Value                                                                          | Description                              |
 |--------|------|--------------------------------------------------------------------------------|------------------------------------------|
-| UInt16 | 2    | Offset                                                                         | Offset to the string                     
+| UInt16 | 2    | Offset                                                                         | Offset to the string                     |
 | UInt16 | 2    | Received | Amount received (the refine and its menu window read 2 bytes; the result is capped at 100) |
 | Byte   | 1    | Level | [Required GF level](#required-gf-level): 1, or 100 for two m001 refines |
 | Byte   | 1    | [Input\_Spell\_ID](https://github.com/HobbitDur/FF8GameData/wiki#magic-items)  | Input: Spell id value **0x01**-**0x38**  |
@@ -139,7 +139,7 @@ but in [kernel.bin's menu abilities]({{site.baseurl}}/FF8/TechnicalReference/Mai
 
 | Type   | Size | Value                                                                       | Description                             |
 |--------|------|-----------------------------------------------------------------------------|-----------------------------------------|
-| UInt16 | 2    | Offset                                                                      | Offset to the string                    
+| UInt16 | 2    | Offset                                                                      | Offset to the string                     |
 | UInt16 | 2    | Received | Amount received (the refine and its menu window read 2 bytes; the result is capped at 100) |
 | Byte   | 1    | Level | [Required GF level](#required-gf-level): 1, or 100 for two m001 refines |
 | Byte   | 1    | [Input\_Item\_ID](https://github.com/HobbitDur/FF8GameData/wiki#item-list)  | Input: Item id value **0x00**-**0xC6**  |
@@ -162,7 +162,7 @@ but in [kernel.bin's menu abilities]({{site.baseurl}}/FF8/TechnicalReference/Mai
 
 | Type   | Size | Value                                                               | Description                     |
 |--------|------|---------------------------------------------------------------------|---------------------------------|
-| UInt16 | 2    | Offset                                                              | Offset to the string            
+| UInt16 | 2    | Offset                                                              | Offset to the string                     |
 | UInt16 | 2    | Received | Amount received (the refine and its menu window read 2 bytes; the result is capped at 100) |
 | Byte   | 1    | Level | [Required GF level](#required-gf-level): 1, or 100 for two m001 refines |
 | Byte   | 1    | Card\_ID                                                            | Card id value **0x00**-**0x6D** |
@@ -209,8 +209,8 @@ padding), so a m00x.bin section ends at its last entry that is not all zeros.
 
 # MSG
 
-Text offsets are in [bin](#BIN) files, and are
-classic [FF8 String]({{site.baseurl}}/FF8/TechnicalReference/Miscellaneous/FF8String)
+Text offsets are in [bin](#bin) files, and are
+classic [FF8 String]({{site.baseurl}}/technical-reference/miscellaneous/ff8-string/)
 
 ## Function addresses
 

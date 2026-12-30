@@ -7,7 +7,7 @@ permalink: /technical-reference/battle/enemy-ai-vm-runtime/
 
 This page documents the runtime interpreter used for enemy behavior scripts in c0mxxx.dat section 8. For per-opcode authoring details, see [Battle Scripts](../battle-scripts/).
 
-Note: the function names used in this page are the real names in the IDA database (verified 2026-07), not placeholders. An address lookup table is at the [bottom of this page](#function-address-reference) for anyone following along in a disassembler.
+Note: the function names used in this page are the real names in the IDA database. An address lookup table is at the [bottom of this page](#function-address-reference) for anyone following along in a disassembler.
 
 1. TOC
 {:toc}
@@ -76,7 +76,7 @@ Who queues what:
 |----------------|-----------|------|
 | 0 Init | `setMonsterPresence` | Every time a monster becomes present — at battle start and whenever a monster is brought in by `enter`/`assignSlot`/`enterWithAnim`. This is why a re-entering monster re-runs its Init code. |
 | 1 Turn | ATB system | When an enemy's ATB bar fills. |
-| 2 Counter / 3 Death | End-of-action processors (`processBattleActionCompletion` and two variants) | During damage application, each victim is stamped with a *pending reaction section* (battle-slot field `pending_ai_section` at offset 0xC7, enum `PendingAiSection`: 2 = was hit and survived → Counter, 3 = died with scripted death → Death; formerly named `value_is_2_when_targeted` before its role was understood) plus an `inAction` order number. When the attacker's action fully completes, the processor walks all stamped slots **in the order they were hit** and queues each one's Counter (if alive) or Death section. This deferred, ordered mechanism is why Counter always runs after the attack fully resolves. |
+| 2 Counter / 3 Death | End-of-action processors (`processBattleActionCompletion` and two variants) | During damage application, each victim is stamped with a *pending reaction section* (battle-slot field `pending_ai_section` at offset 0xC7, enum `PendingAiSection`: 2 = was hit and survived → Counter, 3 = died with scripted death → Death) plus an `inAction` order number. When the attacker's action fully completes, the processor walks all stamped slots **in the order they were hit** and queues each one's Counter (if alive) or Death section. This deferred, ordered mechanism is why Counter always runs after the attack fully resolves. |
 | 5 Doom | `computeTimerStatus` | The per-slot Doom timer expired. |
 | 6 Regen | `computeTimerStatus` | Regen HP tick — queued every 60/speed frames, where speed is 2 normally, 3 under Haste, 1 under Slow, 0 under Stop (and Sleep pauses the timers). |
 | 7 Odin / Gilgamesh / Phoenix | `rollOdinAutoSummon`, `rollGilgameshAutoSummon`, `computePhoenixInvoc` | Battle-start (or condition-based) random rolls, queued **on the first enabled character slot** — the auto-summon acts through a party slot, not a monster slot. See details below. |
@@ -104,7 +104,7 @@ For party slots (`0..2`), only sections 0 and 1 run through the normal `MonsterA
 
 ## Pre-counter (section 4) in depth
 
-Pre-counter is unique among the sections; every property below is verified from the decompiled engine (2026-07).
+Pre-counter is unique among the sections; every property below comes from the decompiled engine.
 
 **When exactly it runs.** For each individual hit of an action, the engine resolves damage in this order:
 

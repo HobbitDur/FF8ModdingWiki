@@ -29,7 +29,7 @@ group or empty loader callback does not establish that an effect is unused.
 
 Camera sources are similarly independent: a static executable track, a track embedded in
 MAG data, cinematic camera-bone commands, native coordinate writes, or the action's opening
-camera. [Battle Cameras](BattleCameras.md) describes the handoff. Disease Breath's normal
+camera. [Battle Cameras]({{site.baseurl}}/technical-reference/battle/battle-cameras/) describes the handoff. Disease Breath's normal
 track begins at `MAG230_B.00 + 0x870`; a cinematic opcode `0x39`, modifier 8, selects it.
 Presence of an unused camera handler alone does not prove a script invokes it.
 
@@ -44,7 +44,7 @@ Each resource has its own length and fingerprint; each camera operand also has a
 guard. Other executable languages require separately verified native resource addresses.
 The pre-existing static-track editor has independent per-language camera addresses.
 
-Model sources and IDA names are listed in [Summon Creature Models](SummonCreatureModels.md).
+Model sources and IDA names are listed in [Summon Creature Models]({{site.baseurl}}/technical-reference/battle/summon-creature-models/).
 Consecutive TIM packs must be walked by their complete block lengths: the first image's end
 does not necessarily mean the file's end. Carbuncle's body TIM begins at file offset 172064
 inside `mag277.tim`.
@@ -78,4 +78,4 @@ as a cumulative Hext patch; resized static tracks export as FFNx `.cam` files. N
 is never recompiled from its pseudocode. The selected camera-track preview does not reproduce
 additional procedural writes, and whole-effect scene playback remains limited to seven
 verified cinematic GFs. Unknown sections retain bounded byte editing rather than invented
-semantics. See the [MAG format census](FileFormat_magfiles.md) for file coverage and VM profiles.
+semantics. See the [MAG format census]({{site.baseurl}}/technical-reference/battle/mag-file-format/) for file coverage and VM profiles.

@@ -40,7 +40,7 @@ SETDRAWPOINT
 
 ## Notes
 
--   This value was documented the other way round, as a "hidden" flag. The swirl is drawn when this value or the Move-Find flag is 1.
+-   The swirl is drawn when this value or the Move-Find flag is 1.
 
 ## See also
 

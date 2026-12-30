@@ -109,7 +109,7 @@ texpage VRAM (896, 0) and a texture window of mask (28, 28) offset (0, 24): the 
 0-31 and 192-223, i.e. a single 32x32 tile at VRAM (896, 192)-(927, 223), just below the 256x192
 page picture TIM loaded at the same texpage.
 
-That parchment tile is **[mngrp.bin](../mngrp/) raw file 12**: a standalone 2048-byte file holding
+That parchment tile is **[mngrp.bin]({{site.baseurl}}/technical-reference/menu/mngrpbin-file-format/) raw file 12**: a standalone 2048-byte file holding
 one 32x32 8bpp TIM whose header places its image at VRAM (896, 192) and its CLUT at (512, 219) — a
 row below the page pictures' shared CLUT at (512, 218). It is the only TIM in the game data
 declaring that placement, and it stays resident while the page TIMs swap in above it. It is

@@ -28,11 +28,8 @@ and the [Cure case study]({{ site.baseurl }}/technical-reference/battle/cure-cas
 
 Two practical consequences:
 
-- **The old names in this cluster are wrong.** Before the GTE was identified, the register file
-  was read as camera state, so it acquired names like `CAM_POSITION`, `CAMERA_POS_X`,
-  `Cam_xyz2_y_float`, `World_CameraZoom`, `setCamPos`. None of them are camera data. They are the
-  MAC accumulator, the rotation matrix, the projection distance and a result read. Treat any
-  surviving `Cam*`/`camera*` name near the addresses below as suspect.
+- **These registers are not camera data.** They are the MAC accumulator, the rotation matrix, the
+  projection distance and a result read.
 - **The code reads as PSX assembly, not as C.** A function that looks like an opaque sequence of
   `sub_45Exxx` calls is usually a short, ordinary GTE program: load a matrix, load a vector, run an
   op, read the result.
@@ -53,7 +50,7 @@ index is confirmed arithmetically from its address, not assumed.
 | dr12–14 | `GTE_SXY0` `GTE_SXY1` `GTE_SXY2` | screen-coordinate FIFO (packed `(y<<16)\|x`) |
 | dr16–19 | `GTE_SZ0` … `GTE_SZ3` | screen-depth FIFO |
 | dr24 | `GTE_MAC0` | scalar result (NCLIP area, depth) |
-| dr25–27 | `GTE_MAC123` | vector result — **the struct formerly named `CAM_POSITION`** |
+| dr25–27 | `GTE_MAC123` | vector result |
 
 ### Control registers (cop2c) — base `0x1CA927C`
 
@@ -65,7 +62,7 @@ index is confirmed arithmetically from its address, not assumed.
 | ctrl13–15 | (BK) | background colour vector |
 | ctrl16–23 | (colour matrix, FC) | unused by the code studied so far |
 | ctrl24/25 | `GTE_OFX_hi` `GTE_OFY_hi` | screen offset (the `_hi` symbols are the integer halves of ctrl24/25) |
-| ctrl26 | `GTE_H_Zoom` | **projection distance H** (was `World_CameraZoom`) |
+| ctrl26 | `GTE_H_Zoom` | **projection distance H** |
 | ctrl27/28 | `GTE_DQA` `GTE_DQB` | depth-cue coefficients |
 | ctrl29/30 | `GTE_ZSF3` `GTE_ZSF4` | Z-average scale factors (tri / quad) |
 | ctrl31 | `GTE_FLAG` | saturation + error flags |
@@ -183,8 +180,5 @@ Globals: data file `0x1CA8A10`, control file `0x1CA927C` (`GTE_CTRL_MATRICES`), 
   pushes, the perspective divide and the DQA/DQB depth cue are unambiguous — rather than from a
   line-by-line reading of their float math. If a subtle rounding detail ever matters, read them in
   full first.
-- **`GTE_H_Zoom`'s old name** (`World_CameraZoom`) suggests the world-map code references it as a
-  zoom value. The rename is correct — it is the GTE's projection distance H — but the world-map
-  module deserves a check before reasoning about zoom behaviour there.
 - **ctrl16–23** (colour matrix, FC) and data registers dr6, dr15, dr20–23 (the RGB FIFO) are
   untouched by the code studied so far, and so are unnamed.

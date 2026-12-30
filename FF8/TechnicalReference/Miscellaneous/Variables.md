@@ -455,10 +455,10 @@ The **field-name prefix** identifies the location, which usually reveals what a 
 
 A few results worth calling out:
 
-- **var 261** — heavily used (82 fields, all over the world map): a real, active general-purpose flag, previously "not investigated".
+- **var 261** — heavily used (82 fields, all over the world map): a real, active general-purpose flag.
 - **vars 264–270** (worldmap-variant cluster) are written by field scripts too, confirming they are ordinary savemap variables and not engine scratch.
 - The location-coded blocks confirm many guesses: **387/400/404** are all Winhill (`gf`), **436/437** are the D-District Prison (`gp`), **358/359** Centra Ruins + space, **484/487/492/493** the Missile Base (`gm`), **485/486/491** the Tomb of the Unknown King (`gn`), **320–334/369–377** Ultimecia Castle (`fe`/`ff`), and **752** is Ragnarok (`rg`).
-- The scan also resolved several bytes previously marked "not investigated"/"Unknown": **337** = Deling City event bits (`gl`), **448** = a BG 2F classroom panel (`bg2f_22` only), **533–539 / 595–624 / 626–691** = large per-town/city local-flag clusters (Dollet/Timber/Esthar, FH/D-District, Balamb-city/BG-library/Esthar-city — the Esthar walkway gates **672/673** are the single busiest bytes in the whole block), and **726/729/732** are all read by `bgrank1` (the SeeD-rank field), i.e. town-conduct inputs — **732** is written *only* by the Fire Cavern field `bdifrit1`.
+- Others: **337** = Deling City event bits (`gl`), **448** = a BG 2F classroom panel (`bg2f_22` only), **533–539 / 595–624 / 626–691** = large per-town/city local-flag clusters (Dollet/Timber/Esthar, FH/D-District, Balamb-city/BG-library/Esthar-city — the Esthar walkway gates **672/673** are the single busiest bytes in the whole block), and **726/729/732** are all read by `bgrank1` (the SeeD-rank field), i.e. town-conduct inputs — **732** is written *only* by the Fire Cavern field `bdifrit1`.
 - Temporary/scratch variables (offsets **1024–1074** observed) are used everywhere, as expected.
 - **Vars 753–1023 (271 bytes) are verified free for modding** — see note <sub>6</sub>.
 
@@ -949,7 +949,7 @@ struct SavemapVariables
 | `VARMAP_START` | 0x1cfe9b8 | Global variable/data, not a function — base of the savemap variable block, typed `SavemapVariables` |
 | `GetSeeDRankFromPoints` | 0x4C3090 | Converts SeeD rank points to displayed rank |
 | `Battle_KeepMusicAfterBattle` | 0x52CE30 | Reads var 108 to decide whether to carry over field BGM after battle |
-| `World_BuildObjectInstanceList` | 0x544860 | Renamed from `Wmset_SetupWorldmapVariant` in the community IDB; copies worldmap-variant vars into the worldmap state block |
+| `World_BuildObjectInstanceList` | 0x544860 | Copies worldmap-variant vars into the worldmap state block |
 | `funcs_52A647` | 0xb8de94 | Global variable/data, not a function — field script interpreter opcode dispatch table |
 | `VAR_MAP_ADDRESS` | 0xb8ee90 | Global variable/data, not a function — pointer to the savemap variable block, used by non-script EXE consumers |
 | Trigger-rect table | 0xC763D2 / 0xC763EE | Global variable/data, not a function — per-variant table overriding worldmap grid segments (0-767) with alternates (768-834) |

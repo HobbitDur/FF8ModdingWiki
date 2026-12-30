@@ -54,21 +54,13 @@ Both dispatch tables live in `.data` and hold **400 slots** each:
 - **Used slots: effect_id 1–223 and 226–345.**
 - **Free slots: 224, 225, and 346–400** (both pointers NULL) — these are the slots a new
   custom spell can claim without displacing anything.
-- Effect_ids **226–345 were previously undocumented**: 120 handler pairs that were not even
-  defined as functions in the community IDB. They are now defined and named
+- Effect_ids **226–345** are 120 handler pairs named
   `MAG_226_UNKNOWN` … `MAG_345_UNKNOWN` (+`_FL`). By their code patterns they fall into the
   same three families as the known ones (tiny stub → shared cinematic loader; GF-summon
   style `FL 0x22/main 0x5D` pairs; full standalone inits) and are most likely **monster
   attacks and story-scene cinematics** (Lunatic Pandora, sorceress scenes, …).
   Identifying each one (cast them in-game / cross-reference monster attack data) is open work.
-- ⚠ **Name corrections**: the table is ground truth, and it revealed that several older IDB
-  main-function names were assigned to the wrong address (`_FL` names were correct; the
-  mains were shifted). Fixed so far: slot 51 (`MAG_051_HIPOTION` @0x81C800), slots 197/198
-  (SHOT Armor/Hyper mains @0x5AED30/0x5AA3E0), slot 327 (0x58D760 was wrongly named
-  `MAG_078_MIGHTY_GUARD`; real slot-78 main is 0x7BE2D0). **Rule for tools: always resolve
-  a spell's functions through the tables, never trust a name's number.** Several mains in
-  the 34–98 range still carry shifted names (e.g. 0x7E4B00 is named `MAG_034_PAIN` but is
-  slot 62's main).
+- ⚠ **Always resolve a spell's functions through the tables, never through the number in a function's name.**
 
 ## The BdLink task system
 
@@ -308,7 +300,7 @@ and spawns/does things:
 
 ### 5. Particle tick tasks
 
-E.g. `MAG_143_FIRAGA_SparkParticle_Tick` (see [IDB names applied](#idb-names-applied) below), each frame:
+E.g. `MAG_143_FIRAGA_SparkParticle_Tick` (see [Function and variable names](#function-and-variable-names) below), each frame:
 
 1. Build a rotation from stored axis/angle (`BuildAxisAngleRotationMatrix` @0x5714F0 —
    Rodrigues, 4096 = 1.0 fixed point), scale it, compose with the battle camera matrix
@@ -530,7 +522,7 @@ The highest-leverage tool design: implement **one generic, data-driven director*
 file), so creating "Wind Maker" becomes writing a timeline file + a TIM — no compiler needed
 by end users.
 
-## IDB names applied (this study)
+## Function and variable names
 
 Functions: `BdLink_InitTaskQueuePool` (0x508300), `Effect_AddTaskAndInitFromCtx`
 (0x8DC540), `BattleActionSequence_Tick_MagicCast_Simple` (0x50B0C0),
@@ -542,7 +534,7 @@ Functions: `BdLink_InitTaskQueuePool` (0x508300), `Effect_AddTaskAndInitFromCtx`
 `_TargetFireball_Tick` / `_FlameSwirl_Tick` / `_Burst_Tick` / `_AreaFlame_Tick`
 (0x61CDA0 / 0x61C0A0 / 0x61CBB0 / 0x61CB10 / 0x61C9C0 / 0x61C870 / 0x61C6B0).
 
-Re-entrant effects (2026-07-16): `BattleActionSequence_Tick_Duel` (0x50BDC0, cmd
+Re-entrant effects: `BattleActionSequence_Tick_Duel` (0x50BDC0, cmd
 `0xF1`), `BattleActionSequence_Tick_Shot` (0x50BEE0, cmd `0xED`/`0xEE`);
 `MAG_188_SHOT_Setup_BySequenceMode` (0x5BE370) + `MAG_188_*` globals; the Duel tree
 `MAG_274_DUEL` / `_Init` / `_RootTask` / `_MoveTask` / `_Move2..6_Tick`
@@ -550,12 +542,9 @@ Re-entrant effects (2026-07-16): `BattleActionSequence_Tick_Duel` (0x50BDC0, cmd
 `MAG274_DUEL_*` globals (`pendingMoveId`, `moveChanged`, `castCtx`, `attackerEntity`, `modelBuffer`,
 `moveDurations` 0x110E3E0).
 
-Cast-context pass (2026-07-16): `BattleActionSequence_BuildMagicCastContext` (0x50AFC0), the struct `MagicCastContext` (12 B) + enum `MagicCastFlags`, and the global
-`g_MagicCastContext` (0x1D99A78). Typing that one global absorbed
-seven loose globals that were really its fields — `byte_1D99A79`, `word_1D99A7A`,
-`RELATED_BATTLE_TASK_68_DATA_ADDR`, `byte_1D99A80`…`byte_1D99A83`. The uniform prototype
-`TaskQueueExample *__cdecl f(MagicCastContext *cast_context)` is applied to **all 343 dispatch
-entries and all 111 thunk targets**, so every effect init now reads its context symbolically.
+Cast context: `BattleActionSequence_BuildMagicCastContext` (0x50AFC0), the struct `MagicCastContext` (12 B) + enum `MagicCastFlags`, and the global
+`g_MagicCastContext` (0x1D99A78). Every effect init (all 343 dispatch entries and all 111 thunk
+targets) has the prototype `TaskQueueExample *__cdecl f(MagicCastContext *cast_context)`.
 
 Globals: `MAGIC_EFFECT_ACTIVE_FLAG` (0x1D99A64), `MAGIC_EFFECT_INDEX` (0x1D99A68),
 `MAGIC_TEXTURE_BUFFER_PTR` (0x1D99A88), `MAGIC_TEXTURE_BUFFER_BASE` (0x20DFAB8),

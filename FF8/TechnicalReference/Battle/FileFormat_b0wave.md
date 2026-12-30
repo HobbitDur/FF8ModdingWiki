@@ -2,7 +2,7 @@
 layout: default
 parent: Battle
 title: File Format b0wave.dat 
-author: MaKiPL
+author: MaKiPL, HobbitDur
 permalink: /technical-reference/battle/file-format-b0wavedat/
 ---
 

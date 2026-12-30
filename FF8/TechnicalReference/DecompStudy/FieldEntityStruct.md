@@ -83,13 +83,11 @@ Selected fields of the model/movement/walkmesh region (the header occupies 0x000
 | 0x261 | u8 | `gap6[9]` | shadow darkness (default 96) |
 | 0x262 | u8 | `gap6[10]` | largest turn per frame while moving, 0 = no limit (MLIMIT) |
 
-## Corrections to earlier notes
-
-Mapping this struct corrected several offsets that had been guessed from partial reads:
+## Fields that are easy to misread
 
 * The **live walkmesh position is at 0x190** (400), not +484 — the +484 triple is `model_offset_x/y/z` (draw offsets). Position exists once.
 * **Collision radius is at 0x1F6** (502), not +586 (which is a talk-event trigger request).
-* The +436 triple is the **target** of the movement and +448 its saved copy, despite the names `move_pos` and `move_target` in IDA.
+* The +436 triple is the **target** of the movement and +448 its saved copy.
 * The +538 word is the **stop distance** of a movement, not an angle.
 * The +572 byte is a multi-value **`motion_state`** (0 to 4), not a boolean "moving" flag.
 

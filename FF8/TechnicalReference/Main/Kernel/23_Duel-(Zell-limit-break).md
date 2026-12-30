@@ -95,10 +95,8 @@ of the Steam version names lines 1 to 4 `Menu`, `Select`, `Misc` and `Exit`. The
 one bound to that line. With `227, 225, 224, 226` on lines 1 to 4 (pad buttons 4, 2, 1, 3), slot `0x0020` is
 drawn as Triangle and slot `0x0010` as Circle (FFNx's `ff8_use_gamepad_icons`), the other way round from the table.
 
-> **This corrects an earlier version of this page**, which listed the raw PSX hardware button word
-> (directions at `0x0010`-`0x0080`, face buttons at `0x1000`-`0x8000`, finisher at `0x0001`). The
-> kernel stores the *engine* pad mask instead, whose two halves are swapped relative to the hardware
-> word. The give-away is Dolphin Blow, whose four inputs are `0x0004 0x0008 0x0004 0x0008`: those are
+> The kernel stores the *engine* pad mask, not the PSX hardware button word: the two halves are
+> swapped. The give-away is Dolphin Blow, whose four inputs are `0x0004 0x0008 0x0004 0x0008`: those are
 > L1/R1 in the engine mask, but R3/Start in the hardware word — and the PC input layer can never emit
 > R3 or Start (`sub_498550` emits `0x0001`-`0x0100`, `0x0800` and `0x1000`-`0x8000`, never `0x0200`
 > or `0x0400`). No vanilla entry sets `0x0001` at all.

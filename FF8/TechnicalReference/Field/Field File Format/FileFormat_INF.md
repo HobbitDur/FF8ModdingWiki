@@ -15,7 +15,7 @@ By myst6re.
 | 0      | 9        | Name of field (\\0 terminated)                                                        |
 | 9      | 1        | Control Direction                                                                     |
 | 10     | 6        | Unknown                                                                               |
-| 16     | 2        | Like \[PVP\] value (was a link, target page no longer exists)                                   |
+| 16     | 2        | Like \[PVP\] value                                           |
 | 18     | 2        | Height to focus the camera on the character (0= Focus on the feet, 200= normal focus) |
 | 20     | 8\*8     | Camera Ranges                                                                         |
 | 84     | 2\*8     | Screen Ranges                                                                         |

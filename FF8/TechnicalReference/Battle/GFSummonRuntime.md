@@ -6,7 +6,7 @@ permalink: /technical-reference/battle/gf-summon-runtime/
 author: HobbitDur
 ---
 
-This page documents the runtime dispatch for Guardian Force summon effects, special GF-style auto-actions and the shared `MagicList_Logic` effect table. How the summon programs themselves animate, family by family, and how they run at 30 fps is explained in [Battle effects and true 30 fps](BattleEffects30fps.md).
+This page documents the runtime dispatch for Guardian Force summon effects, special GF-style auto-actions and the shared `MagicList_Logic` effect table. How the summon programs themselves animate, family by family, and how they run at 30 fps is explained in [Battle effects and true 30 fps]({{site.baseurl}}/technical-reference/battle/battle-effects-30fps/).
 
 1. TOC
 {:toc}
@@ -78,12 +78,11 @@ Note: Diablos has a thunk wrapper (`MAG_325_UNKNOWN` in IDA) in `MagicList_Logic
 
 ## GF families
 
-Static study of every summon driver (FFNx 30 fps work, 2026-09). The earlier FamilyA/FamilyB/Atypical
-labels of the catalog above are superseded by this split.
+The families of the summon drivers, by driver shape. They are more precise than the Family column of the catalog above.
 
 | Family | Members (effect id) | Driver shape | Draw-without-advance switch |
 |--------|---------------------|--------------|-----------------------------|
-| Cinematic engine | Ifrit 201, Leviathan 6, Bahamut 202, Cerberus 203, Alexander 204, Brothers 205, Eden 206 | One engine compiled seven times: script VM + integrator over generic bones, see [GF cinematic engine](GFCinematicEngine.md) | `battle_to_update_flags` bit 0 (sets `ctx->paused`) + `rt->boneSkipFlag` |
+| Cinematic engine | Ifrit 201, Leviathan 6, Bahamut 202, Cerberus 203, Alexander 204, Brothers 205, Eden 206 | One engine compiled seven times: script VM + integrator over generic bones, see [GF cinematic engine]({{site.baseurl}}/technical-reference/battle/gf-cinematic-engine/) | `battle_to_update_flags` bit 0 (sets `ctx->paused`) + `rt->boneSkipFlag` |
 | Timeline A | Quezacotl 116, Diablos 325, Carbuncle 278, Pandemona 291, Phoenix 140, Moomba 338, Griever 69 | Master `SequenceTask` counts ticks, spawns the creature task at counter 2, owns particle sub-queues; private ping-pong packet arena | Per-GF pause global the retail game never sets (Quezacotl `0x25216DC`, Diablos `0x2505180`, Carbuncle `0x2508114`, Phoenix `0x2517AAC`, Pandemona `0x2556258`); none for Moomba |
 | Timeline B | Shiva 185, Cactuar 199, Odin 187 / 326, Doomtrain 191, Gilgamesh 327-330 | Same master/creature/particle shape, other code range; Gilgamesh's four ids share one master and one timeline task | Every task tests `battle_to_update_flags & 0x201`: draw, return if paused, then advance |
 | Actor state machine | Siren 95, Tonberry 90, MiniMog 96, Boko 97-100 | Same engine as ordinary spells (Cure and others) | none |
@@ -132,7 +131,7 @@ Shared cinematic globals are reused across all GFs; only one GF cinematic runs a
 | Effect | effect_id | Entry | Mechanism | Notes |
 |--------|-----------|-------|-----------|-------|
 | Odin | 187 | `0x6472E0` | Battle-start auto-trigger | Crashes on direct injection; use caveat |
-| Griever | 69 | `0x6FE040` / thunk `0x6FE050` | Boss-only cinematic | Corrected from a former mid-function address |
+| Griever | 69 | `0x6FE040` / thunk `0x6FE050` | Boss-only cinematic | |
 | Gilgamesh Zantetsuken | 329 | `0x58DB10` | Special action `0xF5` | Variant selected randomly |
 | Gilgamesh Masamune | 330 | `0x58DCF0` | Special action `0xF5` | Variant selected randomly |
 | Gilgamesh Excalibur | 328 | `0x58D930` | Special action `0xF5` | Variant selected randomly |

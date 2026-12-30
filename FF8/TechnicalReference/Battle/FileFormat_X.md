@@ -2,7 +2,7 @@
 layout: default
 parent: Battle
 title:  Battle Stage (.X)
-author: 
+author: HobbitDur
   - MaKiPL  
   - shakotay2 (XeNTaX)  
   - Halfer  
@@ -213,7 +213,7 @@ Same 18-byte frame layout as mode 0; coordinates are pre-resolved through the ca
 
 ### Animation Frame
 
-Each frame is **18 bytes** (verified against `BS_Camera_ReadAnimation` @0x503C70 and every vanilla monster camera section). The two interpolation-mode bytes were previously missing (the frame was documented as 16 bytes), and the coordinates are **signed int16** in **Z, X, Y** order - not unsigned x,y,z.
+Each frame is **18 bytes** (verified against `BS_Camera_ReadAnimation` @0x503C70 and every vanilla monster camera section). The coordinates are **signed int16** in **Z, X, Y** order.
 
 | Offset | Length   | Description                                   |
 |--------|----------|-----------------------------------------------|
@@ -373,7 +373,7 @@ Each tick the counter advances by `speed`; on a frame change the engine blits th
 
 ## Texture
 
-Contains one [TIMs]({{site.baseurl}}/FF8/TechnicalReference/PSX/TIM_Format)..
+Contains one [TIMs]({{site.baseurl}}/technical-reference/psx/tim-file-format/)..
 
 ### UV calculation algorithm
 

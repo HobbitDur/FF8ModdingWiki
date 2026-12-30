@@ -6,17 +6,15 @@ permalink: /technical-reference/list/magic-effect-census/
 ---
 
 Every entry of the battle magic-effect dispatch table, classified. This is the map of the effect
-system: which of the 345 slots exist, what shape each one's code is, which are free for custom
-spells, and — importantly — **which of the community IDB's function names were wrong**.
+system: which of the 345 slots exist, what shape each one's code is, and which are free for custom
+spells.
 
 1. TOC
 {:toc}
 
-The [effect-source audit](../Battle/BattleEffectWorkspace.md) separates native initializer
-shape from actual choreography/storage. The per-effect table below now marks 47 additional
-effects as MAG cinematic interpreters, based on their audited opcode directories and decoded
-root scripts. Older aggregate archetype counts on this page describe the native initializer
-survey, not a mutually exclusive classification of all effect components.
+The [effect-source audit]({{site.baseurl}}/technical-reference/battle/effect-sources/) separates native initializer
+shape from actual choreography/storage. The per-effect table below marks 47 effects as MAG cinematic interpreters. The archetype counts
+describe the native init functions: an effect can also have components of another shape.
 
 ## Ground truth: the dispatch table, not the names
 
@@ -35,78 +33,69 @@ For ordinary spells with external textures, these independent cross-checks confi
 3. **adjacency** — the `_FL` sits exactly `0x20` before its `_Init` (holds for 164 slots; the
    exceptions are loaders that open several files, e.g. Devour's opens five).
 
-> **Never trust a `MAG_nnn_*` name.** 51 of the 345 init functions carried a *wrong* id (see
-> below). The loaders, the block prefixes (`MAG_023_sub_*`) and the table were right; only the
-> hand-written init names drifted.
+> To find the functions of an effect, use the table, not the number in a `MAG_nnn_*` name.
 
-## The mislabelling (fixed 2026-07-16)
+## Init functions
 
-**51 of 345 logic/init functions were named with the wrong effect id** — not by a constant shift,
-but as **swaps and cycles** (23↔31, 8↔79, and a 29→43→62→34→29 ring), which is the signature of
-someone hand-naming from a mis-ordered list. Each fix below is corroborated by the effect's own
-texture loader; all are applied in the IDB with an `_Init` suffix.
+The init functions of these effects, by effect id:
 
-| id | effect | address | was named | now |
-|---|---|---|---|---|
-| 8 | Doom | `0x8c4980` | `MAG_079_GRIEVER_DEATH` | `MAG_008_DOOM_Init` |
-| 9 | Doom Activation | `0x8c0380` | `MAG_092_ANGELO_SEARCH` | `MAG_009_DOOM_ACTIVATION_Init` |
-| 14 | Death/Death Stone | `0x8b68c0` | `MAG_009_DOOM_ACTIVATION` | `MAG_014_DEATH_DEATH_STONE_Init` |
-| 23 | Psycho Blast | `0x893020` | `MAG_031_HEARTBREAK` | `MAG_023_PSYCHO_BLAST_Init` |
-| 27 | Full-Life | `0x883110` | `MAG_024_ESUNA` | `MAG_027_FULLLIFE_Init` |
-| 29 | Wind Blast | `0x8794a0` | `MAG_043_MELTING_BUBBLE` | `MAG_029_WIND_BLAST_Init` |
-| 31 | Heartbreak | `0x86c9e0` | `MAG_023_PSYCHO_BLAST` | `MAG_031_HEARTBREAK_Init` |
-| 34 | Pain | `0x865600` | `MAG_029_WIND_BLAST` | `MAG_034_PAIN_Init` |
-| 41 | Dribble | `0x8465c0` | `MAG_027_FULLLIFE` | `MAG_041_DRIBBLE_Init` |
-| 43 | Melting Bubble | `0x839940` | `MAG_062_DEVOUR` | `MAG_043_MELTING_BUBBLE_Init` |
-| 47 | Curse | `0x82a7f0` | `MAG_014_DEATH_DEATH_STONE` | `MAG_047_CURSE_Init` |
-| 50 | Potion/Potion+ | `0x81fa10` | `MAG_041_DRIBBLE` | `MAG_050_POTION_POTION_Init` |
-| 52 | X-Potion | `0x817410` | `MAG_050_POTION_POTION` | `MAG_052_XPOTION_Init` |
-| 53 | Mega-Potion | `0x811f70` | `MAG_058_ELIXIR` | `MAG_053_MEGAPOTION_Init` |
-| 54 | Everyone's Grudge | `0x80cab0` | `MAG_052_XPOTION` | `MAG_054_EVERYONES_GRUDGE_Init` |
-| 57 | Treatment | `0x7fd150` | `MAG_054_EVERYONES_GRUDGE` | `MAG_057_TREATMENT_Init` |
-| 58 | Elixir | `0x7f7cb0` | `MAG_059_MEGALIXIR` | `MAG_058_ELIXIR_Init` |
-| 59 | Megalixir | `0x7f2810` | `MAG_053_MEGAPOTION` | `MAG_059_MEGALIXIR_Init` |
-| 62 | Devour | `0x7e4b00` | `MAG_034_PAIN` | `MAG_062_DEVOUR_Init` |
-| 67 | Remedy/Remedy+ | `0x7dea20` | `MAG_057_TREATMENT` | `MAG_067_REMEDY_REMEDY_Init` |
-| 73 | Mighty Guard (Quistis) | `0x7cbdb0` | `MAG_067_REMEDY_REMEDY` | `MAG_073_MIGHTY_GUARD_QUISTIS_Init` |
-| 74 | LV?Death (Quistis) | `0x7c4460` | `MAG_047_CURSE` | `MAG_074_LVDEATH_QUISTIS_Init` |
-| 78 | Mighty Guard | `0x7be2d0` | `MAG_073_MIGHTY_GUARD_QUISTIS` | `MAG_078_MIGHTY_GUARD_Init` |
-| 79 | Griever Death | `0x7b4bd0` | `MAG_008_DOOM` | `MAG_079_GRIEVER_DEATH_Init` |
-| 80 | Ultimecia Junctioning to Griever | `0x7ab560` | `MAG_085_THE_END` | `MAG_080_ULTIMECIA_JUNCTIONING_TO_GRIEVER_Init` |
-| 83 | Absorbed into time... | `0x7976c0` | `MAG_074_LVDEATH_QUISTIS` | `MAG_083_ABSORBED_INTO_TIME_Init` |
-| 84 | Angel Wing | `0x78d7b0` | `MAG_096_MOOGLE_DANCE` | `MAG_084_ANGEL_WING_Init` |
-| 85 | The End | `0x7844a0` | `MAG_086_ANGELO_CANNON` | `MAG_085_THE_END_Init` |
-| 86 | Angelo Cannon | `0x77f250` | `MAG_091_ANGELO_RUSH` | `MAG_086_ANGELO_CANNON_Init` |
-| 91 | Angelo Rush | `0x759370` | `MAG_093_ANGELO_RECOVER` | `MAG_091_ANGELO_RUSH_Init` |
-| 92 | Angelo Search | `0x755130` | `MAG_083_ABSORBED_INTO_TIME` | `MAG_092_ANGELO_SEARCH_Init` |
-| 93 | Angelo Recover | `0x74e390` | `MAG_094_ANGELO_REVERSE` | `MAG_093_ANGELO_RECOVER_Init` |
-| 94 | Angelo Reverse | `0x7475f0` | `MAG_080_ULTIMECIA_JUNCTIONING_TO_GRIEVER` | `MAG_094_ANGELO_REVERSE_Init` |
-| 96 | Moogle Dance | `0x731de0` | `MAG_084_ANGEL_WING` | `MAG_096_MOOGLE_DANCE_Init` |
-| 151 | Cannon Blow | `0x60c9c0` | `MAG_168_SLEEPING_GAS` | `MAG_151_CANNON_BLOW_Init` |
-| 152 | Ultrasonic Waves | `0x60afb0` | `MAG_186_BLASTER` | `MAG_152_ULTRASONIC_WAVES_Init` |
-| 157 | Breath | `0x603e90` | `MAG_169_GASTRIC_JUICE` | `MAG_157_BREATH_Init` |
-| 168 | Sleeping Gas | `0x5e1750` | `MAG_151_CANNON_BLOW` | `MAG_168_SLEEPING_GAS_Init` |
-| 169 | Gastric Juice | `0x5dee60` | `MAG_170_ACID` | `MAG_169_GASTRIC_JUICE_Init` |
-| 170 | Acid | `0x5dc930` | `MAG_181_KAMIKAZE` | `MAG_170_ACID_Init` |
-| 173 | Ice Breath | `0x5d74b0` | `MAG_152_ULTRASONIC_WAVES` | `MAG_173_ICE_BREATH_Init` |
-| 174 | Degenerator | `0x5d45a0` | `MAG_173_ICE_BREATH` | `MAG_174_DEGENERATOR_Init` |
-| 176 | Sand Storm | `0x5d00f0` | `MAG_174_DEGENERATOR` | `MAG_176_SAND_STORM_Init` |
-| 180 | Suicide | `0x5cc840` | `MAG_176_SAND_STORM` | `MAG_180_SUICIDE_Init` |
-| 181 | Kamikaze | `0x5cb550` | `MAG_157_BREATH` | `MAG_181_KAMIKAZE_Init` |
-| 186 | Blaster | `0x5bf6f0` | `MAG_180_SUICIDE` | `MAG_186_BLASTER_Init` |
-| 188 | Shot - Normal Shot | `0x5be340` | `MAG_192_SHOT__SCATTER_SHOT` | `MAG_188_SHOT__NORMAL_SHOT_Init` |
-| 192 | Shot - Scatter Shot | `0x5b96f0` | `MAG_193_SHOT__DARK_SHOT` | `MAG_192_SHOT__SCATTER_SHOT_Init` |
-| 193 | Shot - Dark Shot | `0x5b7190` | `MAG_196_SHOT__QUICK_SHOT` | `MAG_193_SHOT__DARK_SHOT_Init` |
-| 194 | Shot - Flame Shot | `0x5b4c60` | `MAG_197_SHOT__ARMOR_SHOT` | `MAG_194_SHOT__FLAME_SHOT_Init` |
-| 196 | Shot - Quick Shot | `0x5b1900` | `MAG_198_SHOT__HYPER_SHOT` | `MAG_196_SHOT__QUICK_SHOT_Init` |
-
-The practical consequence: **any earlier analysis that identified an effect by its IDB name may be
-wrong.** The [Cure case study](../../battle/cure-case-study/) caught one instance of this
-(`MAG_001_CURE` at 0x88CF70 was really Esuna's init); the census shows it was systemic.
+| id | effect | function | address |
+|---|---|---|---|
+| 8 | Doom | `MAG_008_DOOM_Init` | `0x8c4980` |
+| 9 | Doom Activation | `MAG_009_DOOM_ACTIVATION_Init` | `0x8c0380` |
+| 14 | Death/Death Stone | `MAG_014_DEATH_DEATH_STONE_Init` | `0x8b68c0` |
+| 23 | Psycho Blast | `MAG_023_PSYCHO_BLAST_Init` | `0x893020` |
+| 27 | Full-Life | `MAG_027_FULLLIFE_Init` | `0x883110` |
+| 29 | Wind Blast | `MAG_029_WIND_BLAST_Init` | `0x8794a0` |
+| 31 | Heartbreak | `MAG_031_HEARTBREAK_Init` | `0x86c9e0` |
+| 34 | Pain | `MAG_034_PAIN_Init` | `0x865600` |
+| 41 | Dribble | `MAG_041_DRIBBLE_Init` | `0x8465c0` |
+| 43 | Melting Bubble | `MAG_043_MELTING_BUBBLE_Init` | `0x839940` |
+| 47 | Curse | `MAG_047_CURSE_Init` | `0x82a7f0` |
+| 50 | Potion/Potion+ | `MAG_050_POTION_POTION_Init` | `0x81fa10` |
+| 52 | X-Potion | `MAG_052_XPOTION_Init` | `0x817410` |
+| 53 | Mega-Potion | `MAG_053_MEGAPOTION_Init` | `0x811f70` |
+| 54 | Everyone's Grudge | `MAG_054_EVERYONES_GRUDGE_Init` | `0x80cab0` |
+| 57 | Treatment | `MAG_057_TREATMENT_Init` | `0x7fd150` |
+| 58 | Elixir | `MAG_058_ELIXIR_Init` | `0x7f7cb0` |
+| 59 | Megalixir | `MAG_059_MEGALIXIR_Init` | `0x7f2810` |
+| 62 | Devour | `MAG_062_DEVOUR_Init` | `0x7e4b00` |
+| 67 | Remedy/Remedy+ | `MAG_067_REMEDY_REMEDY_Init` | `0x7dea20` |
+| 73 | Mighty Guard (Quistis) | `MAG_073_MIGHTY_GUARD_QUISTIS_Init` | `0x7cbdb0` |
+| 74 | LV?Death (Quistis) | `MAG_074_LVDEATH_QUISTIS_Init` | `0x7c4460` |
+| 78 | Mighty Guard | `MAG_078_MIGHTY_GUARD_Init` | `0x7be2d0` |
+| 79 | Griever Death | `MAG_079_GRIEVER_DEATH_Init` | `0x7b4bd0` |
+| 80 | Ultimecia Junctioning to Griever | `MAG_080_ULTIMECIA_JUNCTIONING_TO_GRIEVER_Init` | `0x7ab560` |
+| 83 | Absorbed into time... | `MAG_083_ABSORBED_INTO_TIME_Init` | `0x7976c0` |
+| 84 | Angel Wing | `MAG_084_ANGEL_WING_Init` | `0x78d7b0` |
+| 85 | The End | `MAG_085_THE_END_Init` | `0x7844a0` |
+| 86 | Angelo Cannon | `MAG_086_ANGELO_CANNON_Init` | `0x77f250` |
+| 91 | Angelo Rush | `MAG_091_ANGELO_RUSH_Init` | `0x759370` |
+| 92 | Angelo Search | `MAG_092_ANGELO_SEARCH_Init` | `0x755130` |
+| 93 | Angelo Recover | `MAG_093_ANGELO_RECOVER_Init` | `0x74e390` |
+| 94 | Angelo Reverse | `MAG_094_ANGELO_REVERSE_Init` | `0x7475f0` |
+| 96 | Moogle Dance | `MAG_096_MOOGLE_DANCE_Init` | `0x731de0` |
+| 151 | Cannon Blow | `MAG_151_CANNON_BLOW_Init` | `0x60c9c0` |
+| 152 | Ultrasonic Waves | `MAG_152_ULTRASONIC_WAVES_Init` | `0x60afb0` |
+| 157 | Breath | `MAG_157_BREATH_Init` | `0x603e90` |
+| 168 | Sleeping Gas | `MAG_168_SLEEPING_GAS_Init` | `0x5e1750` |
+| 169 | Gastric Juice | `MAG_169_GASTRIC_JUICE_Init` | `0x5dee60` |
+| 170 | Acid | `MAG_170_ACID_Init` | `0x5dc930` |
+| 173 | Ice Breath | `MAG_173_ICE_BREATH_Init` | `0x5d74b0` |
+| 174 | Degenerator | `MAG_174_DEGENERATOR_Init` | `0x5d45a0` |
+| 176 | Sand Storm | `MAG_176_SAND_STORM_Init` | `0x5d00f0` |
+| 180 | Suicide | `MAG_180_SUICIDE_Init` | `0x5cc840` |
+| 181 | Kamikaze | `MAG_181_KAMIKAZE_Init` | `0x5cb550` |
+| 186 | Blaster | `MAG_186_BLASTER_Init` | `0x5bf6f0` |
+| 188 | Shot - Normal Shot | `MAG_188_SHOT__NORMAL_SHOT_Init` | `0x5be340` |
+| 192 | Shot - Scatter Shot | `MAG_192_SHOT__SCATTER_SHOT_Init` | `0x5b96f0` |
+| 193 | Shot - Dark Shot | `MAG_193_SHOT__DARK_SHOT_Init` | `0x5b7190` |
+| 194 | Shot - Flame Shot | `MAG_194_SHOT__FLAME_SHOT_Init` | `0x5b4c60` |
+| 196 | Shot - Quick Shot | `MAG_196_SHOT__QUICK_SHOT_Init` | `0x5b1900` |
 
 ## Archetype census
 
-There are **three** archetypes, not four — and one of them dominates:
+There are **three** archetypes, and one of them dominates:
 
 | Count | Archetype | Reference |
 |---|---|---|
@@ -122,8 +111,7 @@ engine for the marquee summons.
 
 ### "thunk" is not an archetype
 
-An earlier revision of this page listed 111 **thunks** as a fourth family ("→ own-globals effect").
-**That was a category error.** A thunk is a one-line forwarder — a calling-convention adapter that
+A thunk is a one-line forwarder — a calling-convention adapter that
 casts its argument and tail-calls the real init:
 
 ```c
@@ -132,16 +120,11 @@ TaskQueueHeader *__cdecl MAG_102_THUNDARA(int cast_context) {
 }
 ```
 
-It says **nothing** about the effect's shape; the archetype is whatever the *target* is. The 14-byte
-init size that the census keyed on is the size of the forwarder, not of the effect.
+It says **nothing** about the effect's shape; the archetype is whatever the *target* is. Its 14 bytes
+are the size of the forwarder, not of the effect.
 
-**All 111 have since been resolved** (2026-07-16) by following each thunk's call edge. Every one of
-them lands on a **timeline** effect. The thunk group was never a family — it was a naming artifact.
-
-The resolution is self-checking: **110 of the 111 targets carry a `MAG_nnn` prefix that matches the
-dispatch id exactly** (effect 44's thunk calls `MAG_044_sub_6E7B10`, and so on). That is a third
-independent confirmation of the dispatch table, alongside the `mag(N−1).tim` rule and `_FL`
-adjacency. The single exception was `linkedToPhoenixPinion` — no id prefix at all — now renamed
+All 111 thunks lead to a **timeline** effect. **110 of the 111 targets carry a `MAG_nnn` prefix that matches the
+dispatch id exactly** (effect 44's thunk calls `MAG_044_sub_6E7B10`, and so on); the last one is
 `MAG_140_PHOENIX_PINION_REBIRTH_FLAME_Init`.
 
 The thunk→target offset is **not** fixed, so the edge must be followed, not computed:
