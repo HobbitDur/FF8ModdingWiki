@@ -91,117 +91,117 @@ Each opcode has its own subsection, with what it does and an example.
 
 ### By number
 
-| Opcode                     | What for                                | Section                                                |
-|----------------------------|-----------------------------------------|--------------------------------------------------------|
-| [`00` - `7F`](#op-00)      | Play an animation and wait              | [Animations](#animations)                              |
-| [`80`](#op-80)             | Move a dynamic texture on               | [Look of the model](#look-of-the-model)                |
-| [`81`](#op-81)             | Fade out a model part                   | [Look of the model](#look-of-the-model)                |
-| [`82`](#op-82)             | Set an unread flag                      | [Other opcodes](#other-opcodes)                        |
-| [`83`](#op-83)             | Command for the battle stage            | [Stage, camera and effects](#stage-camera-and-effects) |
-| [`84`](#op-84)             | Stage from black                        | [Stage, camera and effects](#stage-camera-and-effects) |
-| [`85`](#op-85)             | Show the selection cursor again         | [Look of the model](#look-of-the-model)                |
-| [`86`](#op-86)             | Hide the selection cursor               | [Look of the model](#look-of-the-model)                |
-| [`87` - `8F`](#op-nothing) | Nothing                                 | [Other opcodes](#other-opcodes)                        |
-| [`90`](#op-90)             | Link two entities                       | [Multi-part monsters](#multi-part-monsters-opcode-90)  |
-| [`91`](#op-91)             | Print a text of the monster             | [Sounds and texts](#sounds-and-texts)                  |
-| [`92`](#op-92)             | Prepare the attack                      | [Hits and targets](#hits-and-targets)                  |
-| [`93`](#op-93)             | Start a sequence on another entity      | [Hits and targets](#hits-and-targets)                  |
-| [`94`](#op-94)             | Shadow off or on                        | [Look of the model](#look-of-the-model)                |
-| [`95`](#op-95)             | Back to the original position           | [Moving](#moving)                                      |
-| [`96`](#op-96)             | Shake the camera                        | [Stage, camera and effects](#stage-camera-and-effects) |
-| [`97`](#op-97)             | Sound of the entity, or miss            | [Sounds and texts](#sounds-and-texts)                  |
-| [`98`](#op-98)             | General sound, or miss                  | [Sounds and texts](#sounds-and-texts)                  |
-| [`99`](#op-99)             | Footsteps                               | [Stage, camera and effects](#stage-camera-and-effects) |
-| [`9A`](#op-9a)             | Background sequence                     | [Sequence flow](#sequence-flow)                        |
-| [`9B`](#op-9b)             | Show the sprite given by a variable     | [Look of the model](#look-of-the-model)                |
-| [`9C`](#op-9c)             | Stay in profile to the camera           | [Look of the model](#look-of-the-model)                |
-| [`9D`](#op-9d)             | Mark as dead                            | [Other opcodes](#other-opcodes)                        |
-| [`9E`](#op-9e)             | Move to an entity                       | [Moving](#moving)                                      |
-| [`9F`](#op-9f)             | Blink timeline                          | [Look of the model](#look-of-the-model)                |
-| [`A0`](#op-a0)             | Play an animation without waiting       | [Animations](#animations)                              |
-| [`A1`](#op-a1)             | Stop for this frame                     | [Sequence flow](#sequence-flow)                        |
-| [`A2`](#op-a2)             | End of the sequence                     | [Sequence flow](#sequence-flow)                        |
-| [`A3`](#op-a3)             | Make this sequence the base one         | [Sequence flow](#sequence-flow)                        |
-| [`A4`](#op-a4)             | Mark the animation as finished          | [Animations](#animations)                              |
-| [`A5`](#op-a5)             | Start the magic, GF or limit effect     | [Stage, camera and effects](#stage-camera-and-effects) |
-| [`A6`](#op-a6)             | Throw a model part away                 | [Look of the model](#look-of-the-model)                |
-| [`A7`](#op-a7)             | Go to another sequence                  | [Sequence flow](#sequence-flow)                        |
-| [`A8`](#op-a8)             | Fade the whole model                    | [Look of the model](#look-of-the-model)                |
-| [`A9`](#op-a9)             | Stop for this frame, model recalculated | [Sequence flow](#sequence-flow)                        |
-| [`AA`](#op-aa)             | Apply the result to every target        | [Hits and targets](#hits-and-targets)                  |
-| [`AB`](#op-ab)             | Renzokuken and gunblade triggers        | [Other opcodes](#other-opcodes)                        |
-| [`AC`](#op-ac)             | Original model, then another sequence   | [Sequence flow](#sequence-flow)                        |
-| [`AD`](#op-ad)             | Carry the target with one bone          | [Moving](#moving)                                      |
-| [`AE`](#op-ae)             | Carry the target with two bones         | [Moving](#moving)                                      |
-| [`AF`](#op-af)             | Start a sequence on the target          | [Hits and targets](#hits-and-targets)                  |
-| [`B0`](#op-b0)             | Hit effect on itself                    | [Hits and targets](#hits-and-targets)                  |
-| [`B1`](#op-b1)             | Footsteps, other sound                  | [Stage, camera and effects](#stage-camera-and-effects) |
-| [`B2`](#op-b2)             | Apply the result, next target           | [Hits and targets](#hits-and-targets)                  |
-| [`B3`](#op-nothing)        | Nothing                                 | [Other opcodes](#other-opcodes)                        |
-| [`B4`](#op-b4)             | Hit effect on the target                | [Hits and targets](#hits-and-targets)                  |
-| [`B5`](#op-b5)             | Sound of the entity                     | [Sounds and texts](#sounds-and-texts)                  |
-| [`B6`](#op-b6)             | Sound of the entity                     | [Sounds and texts](#sounds-and-texts)                  |
-| [`B7`](#op-b7)             | Apply the result, same target           | [Hits and targets](#hits-and-targets)                  |
-| [`B8`](#op-b8)             | General sound                           | [Sounds and texts](#sounds-and-texts)                  |
-| [`B9`](#op-b9)             | Wait XX frames                          | [Sequence flow](#sequence-flow)                        |
-| [`BA`](#op-ba)             | Skip one frame of the animation         | [Animations](#animations)                              |
-| [`BB`](#op-bb)             | Print the name of the attack            | [Sounds and texts](#sounds-and-texts)                  |
-| [`BC`](#op-nothing)        | Nothing                                 | [Other opcodes](#other-opcodes)                        |
-| [`BD`](#op-bd)             | Show a sprite of a dynamic texture      | [Look of the model](#look-of-the-model)                |
-| [`BE`](#op-be)             | Eyes open, idle blink on or off         | [Look of the model](#look-of-the-model)                |
-| [`BF`](#op-bf)             | Make the target flinch                  | [Hits and targets](#hits-and-targets)                  |
-| [`C0`](#op-c0)             | Set the value                           | [Calculations](#calculations)                          |
-| [`C1`](#op-c0)             | Set the value                           | [Calculations](#calculations)                          |
-| [`C2`](#op-c0)             | Set the value                           | [Calculations](#calculations)                          |
-| [`C3`](#op-c0)             | Set the value                           | [Calculations](#calculations)                          |
-| [`C4`](#op-c4)             | Add                                     | [Calculations](#calculations)                          |
-| [`C5`](#op-c4)             | Add                                     | [Calculations](#calculations)                          |
-| [`C6`](#op-c4)             | Add                                     | [Calculations](#calculations)                          |
-| [`C7`](#op-c4)             | Add                                     | [Calculations](#calculations)                          |
-| [`C8`](#op-c8)             | Subtract                                | [Calculations](#calculations)                          |
-| [`C9`](#op-c8)             | Subtract                                | [Calculations](#calculations)                          |
-| [`CA`](#op-c8)             | Subtract                                | [Calculations](#calculations)                          |
-| [`CB`](#op-c8)             | Subtract                                | [Calculations](#calculations)                          |
-| [`CC`](#op-cc)             | Multiply                                | [Calculations](#calculations)                          |
-| [`CD`](#op-cc)             | Multiply                                | [Calculations](#calculations)                          |
-| [`CE`](#op-cc)             | Multiply                                | [Calculations](#calculations)                          |
-| [`CF`](#op-cc)             | Multiply                                | [Calculations](#calculations)                          |
-| [`D0`](#op-d0)             | Divide                                  | [Calculations](#calculations)                          |
-| [`D1`](#op-d0)             | Divide                                  | [Calculations](#calculations)                          |
-| [`D2`](#op-d0)             | Divide                                  | [Calculations](#calculations)                          |
-| [`D3`](#op-d0)             | Divide                                  | [Calculations](#calculations)                          |
-| [`D4`](#op-d4)             | Keep the common bits                    | [Calculations](#calculations)                          |
-| [`D5`](#op-d4)             | Keep the common bits                    | [Calculations](#calculations)                          |
-| [`D6`](#op-d4)             | Keep the common bits                    | [Calculations](#calculations)                          |
-| [`D7`](#op-d4)             | Keep the common bits                    | [Calculations](#calculations)                          |
-| [`D8`](#op-d8)             | Add bits                                | [Calculations](#calculations)                          |
-| [`D9`](#op-d8)             | Add bits                                | [Calculations](#calculations)                          |
-| [`DA`](#op-d8)             | Add bits                                | [Calculations](#calculations)                          |
-| [`DB`](#op-d8)             | Add bits                                | [Calculations](#calculations)                          |
-| [`DC`](#op-dc)             | Switch bits                             | [Calculations](#calculations)                          |
-| [`DD`](#op-dc)             | Switch bits                             | [Calculations](#calculations)                          |
-| [`DE`](#op-dc)             | Switch bits                             | [Calculations](#calculations)                          |
-| [`DF`](#op-dc)             | Switch bits                             | [Calculations](#calculations)                          |
-| [`E0`](#op-e0)             | Remainder of a division                 | [Calculations](#calculations)                          |
-| [`E1`](#op-e0)             | Remainder of a division                 | [Calculations](#calculations)                          |
-| [`E2`](#op-e0)             | Remainder of a division                 | [Calculations](#calculations)                          |
-| [`E3`](#op-e0)             | Remainder of a division                 | [Calculations](#calculations)                          |
-| [`E4`](#op-e4)             | Never use it                            | [Calculations](#calculations)                          |
-| [`E5`](#op-e5)             | Write a variable                        | [Variables](#variables)                                |
-| [`E6`](#op-e6)             | Jump always                             | [Jumps](#jumps)                                        |
-| [`E7`](#op-e7)             | Jump if value > 0                       | [Jumps](#jumps)                                        |
-| [`E8`](#op-e8)             | Jump if value >= 0                      | [Jumps](#jumps)                                        |
-| [`E9`](#op-e9)             | Jump if value == 0                      | [Jumps](#jumps)                                        |
-| [`EA`](#op-ea)             | Jump if value != 0                      | [Jumps](#jumps)                                        |
-| [`EB`](#op-eb)             | Jump if value <= 0                      | [Jumps](#jumps)                                        |
-| [`EC`](#op-ec)             | Jump if value < 0                       | [Jumps](#jumps)                                        |
-| [`ED`](#op-e6)             | Jump always                             | [Jumps](#jumps)                                        |
-| [`EE`](#op-e7)             | Jump if value > 0                       | [Jumps](#jumps)                                        |
-| [`EF`](#op-e8)             | Jump if value >= 0                      | [Jumps](#jumps)                                        |
-| [`F0`](#op-e9)             | Jump if value == 0                      | [Jumps](#jumps)                                        |
-| [`F1`](#op-ea)             | Jump if value != 0                      | [Jumps](#jumps)                                        |
-| [`F2`](#op-eb)             | Jump if value <= 0                      | [Jumps](#jumps)                                        |
-| [`F3`](#op-ec)             | Jump if value < 0                       | [Jumps](#jumps)                                        |
+| Opcode                     | What for                                  | Section                                                |
+|----------------------------|-------------------------------------------|--------------------------------------------------------|
+| [`00` - `7F`](#op-00)      | Play an animation and wait                | [Animations](#animations)                              |
+| [`80`](#op-80)             | Move a dynamic texture on                 | [Look of the model](#look-of-the-model)                |
+| [`81`](#op-81)             | Fade out a model part                     | [Look of the model](#look-of-the-model)                |
+| [`82`](#op-82)             | Share more statuses with the linked parts | [Other opcodes](#other-opcodes)                        |
+| [`83`](#op-83)             | Command for the battle stage              | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`84`](#op-84)             | Stage from black                          | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`85`](#op-85)             | Show the selection cursor again           | [Look of the model](#look-of-the-model)                |
+| [`86`](#op-86)             | Hide the selection cursor                 | [Look of the model](#look-of-the-model)                |
+| [`87` - `8F`](#op-nothing) | Nothing                                   | [Other opcodes](#other-opcodes)                        |
+| [`90`](#op-90)             | Link two entities                         | [Multi-part monsters](#multi-part-monsters-opcode-90)  |
+| [`91`](#op-91)             | Print a text of the monster               | [Sounds and texts](#sounds-and-texts)                  |
+| [`92`](#op-92)             | Prepare the attack                        | [Hits and targets](#hits-and-targets)                  |
+| [`93`](#op-93)             | Start a sequence on another entity        | [Hits and targets](#hits-and-targets)                  |
+| [`94`](#op-94)             | Shadow off or on                          | [Look of the model](#look-of-the-model)                |
+| [`95`](#op-95)             | Back to the original position             | [Moving](#moving)                                      |
+| [`96`](#op-96)             | Shake the camera                          | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`97`](#op-97)             | Sound of the entity, or miss              | [Sounds and texts](#sounds-and-texts)                  |
+| [`98`](#op-98)             | General sound, or miss                    | [Sounds and texts](#sounds-and-texts)                  |
+| [`99`](#op-99)             | Footsteps                                 | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`9A`](#op-9a)             | Background sequence                       | [Sequence flow](#sequence-flow)                        |
+| [`9B`](#op-9b)             | Show the sprite given by a variable       | [Look of the model](#look-of-the-model)                |
+| [`9C`](#op-9c)             | Stay in profile to the camera             | [Look of the model](#look-of-the-model)                |
+| [`9D`](#op-9d)             | Mark as dead                              | [Other opcodes](#other-opcodes)                        |
+| [`9E`](#op-9e)             | Move to an entity                         | [Moving](#moving)                                      |
+| [`9F`](#op-9f)             | Blink timeline                            | [Look of the model](#look-of-the-model)                |
+| [`A0`](#op-a0)             | Play an animation without waiting         | [Animations](#animations)                              |
+| [`A1`](#op-a1)             | Stop for this frame                       | [Sequence flow](#sequence-flow)                        |
+| [`A2`](#op-a2)             | End of the sequence                       | [Sequence flow](#sequence-flow)                        |
+| [`A3`](#op-a3)             | Make this sequence the base one           | [Sequence flow](#sequence-flow)                        |
+| [`A4`](#op-a4)             | Mark the animation as finished            | [Animations](#animations)                              |
+| [`A5`](#op-a5)             | Start the magic, GF or limit effect       | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`A6`](#op-a6)             | Throw a model part away                   | [Look of the model](#look-of-the-model)                |
+| [`A7`](#op-a7)             | Go to another sequence                    | [Sequence flow](#sequence-flow)                        |
+| [`A8`](#op-a8)             | Fade the whole model                      | [Look of the model](#look-of-the-model)                |
+| [`A9`](#op-a9)             | Stop for this frame, model recalculated   | [Sequence flow](#sequence-flow)                        |
+| [`AA`](#op-aa)             | Apply the result to every target          | [Hits and targets](#hits-and-targets)                  |
+| [`AB`](#op-ab)             | Renzokuken and gunblade triggers          | [Other opcodes](#other-opcodes)                        |
+| [`AC`](#op-ac)             | Original model, then another sequence     | [Sequence flow](#sequence-flow)                        |
+| [`AD`](#op-ad)             | Carry the target with one bone            | [Moving](#moving)                                      |
+| [`AE`](#op-ae)             | Carry the target with two bones           | [Moving](#moving)                                      |
+| [`AF`](#op-af)             | Start a sequence on the target            | [Hits and targets](#hits-and-targets)                  |
+| [`B0`](#op-b0)             | Hit effect on itself                      | [Hits and targets](#hits-and-targets)                  |
+| [`B1`](#op-b1)             | Footsteps, other sound                    | [Stage, camera and effects](#stage-camera-and-effects) |
+| [`B2`](#op-b2)             | Apply the result, next target             | [Hits and targets](#hits-and-targets)                  |
+| [`B3`](#op-nothing)        | Nothing                                   | [Other opcodes](#other-opcodes)                        |
+| [`B4`](#op-b4)             | Hit effect on the target                  | [Hits and targets](#hits-and-targets)                  |
+| [`B5`](#op-b5)             | Sound of the entity                       | [Sounds and texts](#sounds-and-texts)                  |
+| [`B6`](#op-b6)             | Sound of the entity                       | [Sounds and texts](#sounds-and-texts)                  |
+| [`B7`](#op-b7)             | Apply the result, same target             | [Hits and targets](#hits-and-targets)                  |
+| [`B8`](#op-b8)             | General sound                             | [Sounds and texts](#sounds-and-texts)                  |
+| [`B9`](#op-b9)             | Wait XX frames                            | [Sequence flow](#sequence-flow)                        |
+| [`BA`](#op-ba)             | Skip one frame of the animation           | [Animations](#animations)                              |
+| [`BB`](#op-bb)             | Print the name of the attack              | [Sounds and texts](#sounds-and-texts)                  |
+| [`BC`](#op-nothing)        | Nothing                                   | [Other opcodes](#other-opcodes)                        |
+| [`BD`](#op-bd)             | Show a sprite of a dynamic texture        | [Look of the model](#look-of-the-model)                |
+| [`BE`](#op-be)             | Eyes open, idle blink on or off           | [Look of the model](#look-of-the-model)                |
+| [`BF`](#op-bf)             | Make the target flinch                    | [Hits and targets](#hits-and-targets)                  |
+| [`C0`](#op-c0)             | Set the value                             | [Calculations](#calculations)                          |
+| [`C1`](#op-c0)             | Set the value                             | [Calculations](#calculations)                          |
+| [`C2`](#op-c0)             | Set the value                             | [Calculations](#calculations)                          |
+| [`C3`](#op-c0)             | Set the value                             | [Calculations](#calculations)                          |
+| [`C4`](#op-c4)             | Add                                       | [Calculations](#calculations)                          |
+| [`C5`](#op-c4)             | Add                                       | [Calculations](#calculations)                          |
+| [`C6`](#op-c4)             | Add                                       | [Calculations](#calculations)                          |
+| [`C7`](#op-c4)             | Add                                       | [Calculations](#calculations)                          |
+| [`C8`](#op-c8)             | Subtract                                  | [Calculations](#calculations)                          |
+| [`C9`](#op-c8)             | Subtract                                  | [Calculations](#calculations)                          |
+| [`CA`](#op-c8)             | Subtract                                  | [Calculations](#calculations)                          |
+| [`CB`](#op-c8)             | Subtract                                  | [Calculations](#calculations)                          |
+| [`CC`](#op-cc)             | Multiply                                  | [Calculations](#calculations)                          |
+| [`CD`](#op-cc)             | Multiply                                  | [Calculations](#calculations)                          |
+| [`CE`](#op-cc)             | Multiply                                  | [Calculations](#calculations)                          |
+| [`CF`](#op-cc)             | Multiply                                  | [Calculations](#calculations)                          |
+| [`D0`](#op-d0)             | Divide                                    | [Calculations](#calculations)                          |
+| [`D1`](#op-d0)             | Divide                                    | [Calculations](#calculations)                          |
+| [`D2`](#op-d0)             | Divide                                    | [Calculations](#calculations)                          |
+| [`D3`](#op-d0)             | Divide                                    | [Calculations](#calculations)                          |
+| [`D4`](#op-d4)             | Keep the common bits                      | [Calculations](#calculations)                          |
+| [`D5`](#op-d4)             | Keep the common bits                      | [Calculations](#calculations)                          |
+| [`D6`](#op-d4)             | Keep the common bits                      | [Calculations](#calculations)                          |
+| [`D7`](#op-d4)             | Keep the common bits                      | [Calculations](#calculations)                          |
+| [`D8`](#op-d8)             | Add bits                                  | [Calculations](#calculations)                          |
+| [`D9`](#op-d8)             | Add bits                                  | [Calculations](#calculations)                          |
+| [`DA`](#op-d8)             | Add bits                                  | [Calculations](#calculations)                          |
+| [`DB`](#op-d8)             | Add bits                                  | [Calculations](#calculations)                          |
+| [`DC`](#op-dc)             | Switch bits                               | [Calculations](#calculations)                          |
+| [`DD`](#op-dc)             | Switch bits                               | [Calculations](#calculations)                          |
+| [`DE`](#op-dc)             | Switch bits                               | [Calculations](#calculations)                          |
+| [`DF`](#op-dc)             | Switch bits                               | [Calculations](#calculations)                          |
+| [`E0`](#op-e0)             | Remainder of a division                   | [Calculations](#calculations)                          |
+| [`E1`](#op-e0)             | Remainder of a division                   | [Calculations](#calculations)                          |
+| [`E2`](#op-e0)             | Remainder of a division                   | [Calculations](#calculations)                          |
+| [`E3`](#op-e0)             | Remainder of a division                   | [Calculations](#calculations)                          |
+| [`E4`](#op-e4)             | Never use it                              | [Calculations](#calculations)                          |
+| [`E5`](#op-e5)             | Write a variable                          | [Variables](#variables)                                |
+| [`E6`](#op-e6)             | Jump always                               | [Jumps](#jumps)                                        |
+| [`E7`](#op-e7)             | Jump if value > 0                         | [Jumps](#jumps)                                        |
+| [`E8`](#op-e8)             | Jump if value >= 0                        | [Jumps](#jumps)                                        |
+| [`E9`](#op-e9)             | Jump if value == 0                        | [Jumps](#jumps)                                        |
+| [`EA`](#op-ea)             | Jump if value != 0                        | [Jumps](#jumps)                                        |
+| [`EB`](#op-eb)             | Jump if value <= 0                        | [Jumps](#jumps)                                        |
+| [`EC`](#op-ec)             | Jump if value < 0                         | [Jumps](#jumps)                                        |
+| [`ED`](#op-e6)             | Jump always                               | [Jumps](#jumps)                                        |
+| [`EE`](#op-e7)             | Jump if value > 0                         | [Jumps](#jumps)                                        |
+| [`EF`](#op-e8)             | Jump if value >= 0                        | [Jumps](#jumps)                                        |
+| [`F0`](#op-e9)             | Jump if value == 0                        | [Jumps](#jumps)                                        |
+| [`F1`](#op-ea)             | Jump if value != 0                        | [Jumps](#jumps)                                        |
+| [`F2`](#op-eb)             | Jump if value <= 0                        | [Jumps](#jumps)                                        |
+| [`F3`](#op-ec)             | Jump if value < 0                         | [Jumps](#jumps)                                        |
 
 The original game never uses `81`, `A4`, `B7`, `BC`, nor `CE`, `D2`, `D6`, `D7`, `DB`, `DE`, `DF`, `E0`, `E2`, `E3`, `E4`, nor the
 jumps `EC` to `F3`.
@@ -852,19 +852,21 @@ The battle stage turns black at once, then comes back in XX frames. The models s
 
 The original game only uses `64` to `67`, in the final fight.
 
-| XX   | Command                                                      |
-|------|--------------------------------------------------------------|
-| `00` | Read the geometry of the stage                               |
-| `01` | Read its textures                                            |
-| `02` | Start its camera and its tasks                               |
-| `64` | Stage 142: change the colours, shake the picture, sky faster |
-| `65` | Stage 142: stop it                                           |
-| `66` | Stage 142: trail, shake the picture, sky even faster         |
-| `67` | Stage 142: stop it                                           |
+| XX   | Command                                                                        |
+|------|--------------------------------------------------------------------------------|
+| `00` | Read the geometry of the stage                                                 |
+| `01` | Read its textures                                                              |
+| `02` | Start its camera and its tasks                                                 |
+| `64` | Stage 142: the clouds move 7 times faster and the picture shakes on each frame |
+| `65` | Stage 142: stop it                                                             |
+| `66` | Stage 142: the clouds move 50 times faster                                     |
+| `67` | Stage 142: stop it                                                             |
 
-What `64` to `67` do comes from the code only: no difference was seen on screen.
+<video controls muted loop playsinline preload="none" width="984" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_83.jpg" src="{{site.baseurl}}/assets/animseq/vid_83.mp4"></video>
 
-**Example** (Griever, c0m122, sequence 18): `83 64`. Start the colour effect of the stage.
+Stage 142 is the one of the final fight. The code of `64` also changes the colours, and the one of `66` leaves a trail: neither shows with FFNx.
+
+**Example** (Griever, c0m122, sequence 18): `83 64`. Start the fast clouds and the shake.
 
 ### `96 X1 X2 X3`: shake the camera
 {: #op-96 .no_toc }
@@ -1059,7 +1061,7 @@ Print text XX of the monster for YY frames.
 
 - [`AB XX .. A1`: Renzokuken and gunblade triggers](#op-ab)
 - [`9D`: mark as dead](#op-9d)
-- [`82`: set an unread flag](#op-82)
+- [`82`: share more statuses with the linked parts](#op-82)
 - [`BC XX`, `87` to `8F`, `B3`: nothing](#op-nothing)
 
 ### `AB XX .. A1`: Renzokuken and gunblade triggers
@@ -1088,12 +1090,22 @@ Mark this entity as dead and not targetable in the battle data. Nothing shows on
 
 **Example** (PuPu, sequence 3): `9D` `A3`. In its death: marked as dead, and this sequence becomes the base one.
 
-### `82`: set an unread flag
+### `82`: share more statuses with the linked parts
 {: #op-82 .no_toc }
 
-Set combat flag 0x40. Nothing was found that reads it, and nothing shows on screen.
+For a [multi-part monster](#multi-part-monsters-opcode-90): a status given to this entity shows on its linked parts too, for five more statuses: Petrify, Zombie, Aura, Curse and Invincible. Without `82`, these only show on the entity itself.
 
-**Example** (Abadon, c0m103, sequence 8): `82`. In its entrance.
+![Seifer gets Zombie: with 82 his gunblade turns green too, without 82 only he does]({{site.baseurl}}/assets/animseq/op_82.jpg)
+
+Which statuses are shared:
+
+| Statuses                                                                | Linked parts   |
+|-------------------------------------------------------------------------|----------------|
+| Petrify, Zombie, Aura, Curse, Invincible                                | Only with `82` |
+| Poison, Darkness, Silence, Berserk, Sleep, Slow Petrify, Doom           | Never          |
+| The others: Haste, Slow, Stop, Float, Confuse, Defend, dead, ejected... | Always         |
+
+**Example** (Seifer, c0m085, sequence 8): `90 04` `82`. In his entrance, right after the link with his gunblade. Only Seifer and Abadon use it.
 
 ### `BC XX`, `87` to `8F`, `B3`: nothing
 {: #op-nothing .no_toc }
@@ -1305,6 +1317,7 @@ Each condition has two opcodes: the first one jumps up to 127 bytes away, the se
 
 - [`E5 XX`: write a variable](#op-e5)
 - [List of the variables](#list-of-the-variables)
+- [Ending an attack early (0x08, flag 0x80)](#ending-an-attack-early-0x08-flag-0x80)
 - [Distances (0x10, 0x11 and 0x2A)](#distances-0x10-0x11-and-0x2a)
 - [Showing and hiding parts (E5 0x20)](#showing-and-hiding-parts-e5-0x20)
 - [Moving the model (0x0D to 0x0F)](#moving-the-model-0x0d-to-0x0f)
@@ -1378,6 +1391,17 @@ Read them with `C3` (and `C7`, `CB`... the last line of each [calculation](#calc
 
 **Do not write 0x80 to 0xEF**: only the last 16 have room, the others overwrite the memory of the interpreter itself and can crash the
 game. The original game only uses 0xFB to 0xFF.
+
+### Ending an attack early (0x08, flag 0x80)
+
+`C3 08` `DA 80` `E5 08` tells the game that a **physical attack is over**, while its sequence goes on: usually right after `AA`, before the way back.
+Without it, the attack is over when the sequence ends.
+
+<video controls muted loop playsinline preload="none" width="488" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_f80.jpg" src="{{site.baseurl}}/assets/animseq/vid_f80.mp4"></video>
+
+The Bite Bug has attacked and its sequence goes on for 13 seconds. Squall casts Cure on himself: at once with the flag, only at the end of the sequence without it.
+
+The next action can then start at once, if it does not need the attacker: it still waits when its own attacker or one of its targets is busy.
 
 ### Distances (0x10, 0x11 and 0x2A)
 
@@ -1533,6 +1557,7 @@ file: only characters do.
 | Sequences                | The game starts a sequence on the whole chain: each part starts **its own** sequence with the same index. A part plays the animations of its sequence N, not the head's animation numbers (c0m087's sequence 0 plays anim 0, its Gunblade c0m142's sequence 0 plays anim 13)                    |
 | Position and orientation | on each frame, each part copies the position, direction and size of the chain head, the lowest slot                                                                                                                                                                                             |
 | Pose                     | each part poses its own skeleton with its own animation, its own skeleton scale (skeleton header +2) and its own root track. The Gunblade's scale is 195 for Seifer's 188, and its root track is stored divided by the same ratio, so it lands exactly where `d6w033` lands on character Seifer |
+| Statuses | A status given to the head shows on its parts too, except some: see [`82`](#op-82) |
 | Scan                     | `MAG_040_SCAN_FindScannedEntities` takes the whole chain of the scanned monster, so the Scan screen shows and turns the parts with it                                                                                                                                                           |
 
 Linked monsters of the vanilla encounters (scene.out), found from the opcode `90` of their sequences:
