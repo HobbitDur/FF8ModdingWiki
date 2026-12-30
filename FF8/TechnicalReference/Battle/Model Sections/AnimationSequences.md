@@ -826,7 +826,7 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 | 0x01                   | One more byte: `angle`. `00` to `FF` = a full turn, clockwise                                                                                                                                                        |
 | 0x02                   | One more byte: `size`. `10` = normal (without this flag), `08` = half, `20` = double, `7F` at most. Its bit 7 is set by the game, to mirror the effect when the camera is on the other side                          |
 | 0x04                   | One more byte: `palette`, the set of colours of the effect. 0x80 + the number of a palette: 26 exist, `80` to `99`. **Without the 0x80 it does nothing**: that is the case of the few original sequences that use it |
-| 0x08                   | One more byte: the bone where it appears. **Warning**: when `B4` misses, this byte is not skipped and runs as the next opcode (tested: bone 05 plays animation 05). The original game avoids this case               |
+| 0x08                   | One more byte: the bone where it appears. **Warning**: when `B4` misses, this byte is not skipped and runs as the next opcode. The original game avoids this case               |
 | 0x10                   | On a random bone                                                                                                                                                                                                     |
 | 0x20                   | On the ground, under the bone of 0x08 or 0x10                                                                                                                                                                        |
 | 0x40                   | Three more `int16`: its place around the entity (x, y, z)                                                                                                                                                            |
@@ -878,7 +878,7 @@ The sequence and the game wait for each other with two [state flags]({{site.base
 1. The game sets flag 0x10 when the effect is loaded. The sequence waits for it in a loop.
 2. The sequence sets flag 0x20, "fire", with `C3 08 D9 20 E5 08`: the game launches the effect, which applies the damage itself.
 
-**Never remove this `D9 20` from the sequence of a magic attack:** the effect never starts and the battle stays blocked, nobody can act any more (tested).
+**Never remove this `D9 20` from the sequence of a magic attack:** the effect never starts and the battle stays blocked, nobody can act any more.
 
 ### `84 <frames>`: stage from black
 {: #op-84 .no_toc }
