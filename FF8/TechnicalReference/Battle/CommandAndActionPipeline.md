@@ -190,10 +190,10 @@ Status application is split into a gating layer and an execution layer.
 | Function | Address | Description |
 |---|---|---|
 | `BATTLE_PENDING_ACTION_BUFFER` | 0x1D28D44 | Global variable/data, not a function |
-| `Battle_applyDamage` (formerly documented as `BattleAction_ResolveAndApplyDamage`) | 0x48FE20 | Per-hit damage resolution entry point (verified IDA function) |
-| `Damage_DispatchByAttackType` (formerly documented as `Damage_ComputeRawDeltaFromAttackType`) | 0x4922B0 | Dispatches the raw damage formula by attack type (verified IDA function) |
-| `applyDamageAndHandleDeath` (formerly documented as `Battle_ApplyDamageOrHeal`) | 0x494410 | Writes HP, clamps, sets KO, attacker/target bookkeeping (verified IDA function) |
+| `Battle_applyDamage` | 0x48FE20 | Per-hit damage resolution entry point (verified IDA function) |
+| `Damage_DispatchByAttackType` | 0x4922B0 | Dispatches the raw damage formula by attack type (verified IDA function) |
+| `applyDamageAndHandleDeath` | 0x494410 | Writes HP, clamps, sets KO, attacker/target bookkeeping (verified IDA function) |
 | `BATTLE_DAMAGE_RESULT_BUFFER` | 0x1D28344 | Global variable/data, not a function |
-| `Battle_ComputeDrawQuantity` (formerly documented as `Draw_ComputeStealCount`) | 0x48FD20 | Computes draw quantity 0-9 (verified IDA function) |
+| `Battle_ComputeDrawQuantity` | 0x48FD20 | Computes draw quantity 0-9 (verified IDA function) |
 | `computeCommandAction` | 0x48D200 | Command menu action handler; the `getText` name and `0x48D554` previously cited on this page were an interior offset of this function (verified IDA function) |
-| `updateCharaMagicInventory` (formerly documented as `Battle_MutateMagicStock`) | 0x486A10 | Adds stock units, caps at 100 (verified IDA function) |
+| `updateCharaMagicInventory` | 0x486A10 | Adds stock units, caps at 100 (verified IDA function) |

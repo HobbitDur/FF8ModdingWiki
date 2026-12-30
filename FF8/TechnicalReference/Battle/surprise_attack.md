@@ -49,4 +49,4 @@ All 4 values are resume here:
 
 | Function | Address | Description |
 |---|---|---|
-| `computeBattleSurpriseAttack` (formerly documented as `Battle_InitPreemptiveBackAttackStatus`) | 0x48AFD0 | Computes the surprise/back-attack RNG result (verified IDA function) |
+| `computeBattleSurpriseAttack` | 0x48AFD0 | Computes the surprise/back-attack RNG result (verified IDA function) |

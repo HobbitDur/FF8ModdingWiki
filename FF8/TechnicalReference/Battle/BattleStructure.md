@@ -182,7 +182,7 @@ Using a value lower than 0x10 for an enemy ID will crash the game on battle star
 | `CURRENT_ENCOUNTER_DATA_SCENE_OUT` | 0x1D287DC | Global variable/data, not a function |
 | `ReadSceneOutFileForSpecificEncounter` | 0x48D0E0 | Loads the 128-byte scene.out record (verified IDA function) |
 | `CURRENT_CAMERA_ANIMATION` | 0x1D97728 | Global variable/data, not a function (camera-VM variable 0) |
-| `BS_GetCameraHeaderPointers` (formerly documented as `BS_GetCameraAnimPointers`) | 0x509970 | Resolves the stage .x camera section pointers (verified IDA function) |
+| `BS_GetCameraHeaderPointers` | 0x509970 | Resolves the stage .x camera section pointers (verified IDA function) |
 | `updateBattleCamera` | 0x504060 | Per-frame camera driver (verified IDA function) |
 | `BS_UpdateCameraSequence` | 0x509610 | Executes the camera settings byte-code (verified IDA function) |
 | `AnimSeq_RunOpcodes`       | 0x50DB40 | Shared animation-sequence VM (verified IDA function) |

@@ -453,6 +453,6 @@ Each time you half the number of bits you double the amount of data you can stor
 |---|---|---|
 | `AnimSeq_RunOpcodes`       | 0x50DB40 | Shared animation-sequence VM (verified IDA function) |
 | `BS_UpdateCameraSequence` | 0x509610 | Runs the camera byte-code with camera opcode handlers (verified IDA function) |
-| `CameraSeq_DispatchActionOpcode` (formerly documented as `a2ParamAnimSeqForCamera`) | 0x509810 | Dispatches camera opcodes below `0xC0` (verified IDA function) |
+| `CameraSeq_DispatchActionOpcode` | 0x509810 | Dispatches camera opcodes below `0xC0` (verified IDA function) |
 | `BS_GetCameraAnimationPointer` | 0x503520 | Masks/bounds-checks the animation index and resolves its pointer (verified IDA function) |
 | `BS_UpdateTextureAnimation` | 0x50CB20 | Per-frame stage texture animation (VRAM blit) (verified IDA function) |

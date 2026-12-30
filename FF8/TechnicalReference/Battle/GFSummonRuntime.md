@@ -338,9 +338,9 @@ with all addresses, is on [Summon Creature Models](../summon-creature-models/).
 | `BattleActionSequence_Tick_GF_Cinematic` | 0x50B2A0 | Reads the GF effect id and dispatches to `MagicList_Logic` (verified IDA function) |
 | `MAG_325_UNKNOWN` (Diablos `MagicList_Logic` thunk) | 0x6541E0 | Thunk that forwards to the real Diablos entry (verified IDA function) |
 | Diablos real entry (`GF_325Diablos_SetupSummon` in IDA) | 0x654210 | Diablos GF entry point (verified IDA function) |
-| `Effect_AddTaskAndInitFromCtx` (formerly documented as `BdLinkTask_CreateAndInitContext`) | 0x8DC540 | Shared task constructor used by multiple GFs (verified IDA function) |
-| `rollOdinAutoSummon` (formerly documented as `ZANTETSUKEN_sub_482DF0`) | 0x482E00 | Battle-start Odin roll (verified IDA function) |
-| `summonGilgaAngelStartFight` (formerly documented as `AngeloOdin_SpecialActionTick`) | 0x482F80 | Per-frame Gilgamesh/Angelo auto-action tick (verified IDA function) |
-| `managePhoenixInvocWhenGameOver` (formerly documented as `BattleFrame_PartyWipeCheck`) | 0x486450 | Scans party slots for a wipe each active battle frame (verified IDA function) |
-| `computePhoenixInvoc` (formerly documented as `Phoenix_BattleFrame_TriggerCheck`) | 0x483270 | Phoenix trigger roll; same function as on Enemy AI VM Runtime (verified IDA function) |
+| `Effect_AddTaskAndInitFromCtx` | 0x8DC540 | Shared task constructor used by multiple GFs (verified IDA function) |
+| `rollOdinAutoSummon` | 0x482E00 | Battle-start Odin roll (verified IDA function) |
+| `summonGilgaAngelStartFight` | 0x482F80 | Per-frame Gilgamesh/Angelo auto-action tick (verified IDA function) |
+| `managePhoenixInvocWhenGameOver` | 0x486450 | Scans party slots for a wipe each active battle frame (verified IDA function) |
+| `computePhoenixInvoc` | 0x483270 | Phoenix trigger roll; same function as on Enemy AI VM Runtime (verified IDA function) |
 | `MAG_201_IFRIT_SUMMON_HELL_FIRE_FL` (`MagicList_TextureLoad[200]`) | 0xB25750 | Ifrit's texture loader entry (verified IDA function) |

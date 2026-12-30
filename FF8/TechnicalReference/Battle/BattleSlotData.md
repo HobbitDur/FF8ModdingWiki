@@ -133,6 +133,6 @@ Note: treat `flag_data` as an opaque bitfield unless the exact writer/reader has
 
 | Function | Address | Description |
 |---|---|---|
-| `Battle_TickAtbGaugesAndGfCountdown` (formerly documented as `BattleATB_TickAndReady`) | 0x4842B0 | Per-frame ATB tick (verified IDA function) |
-| `isBattle_HUDdisplay` (formerly documented as `BattleUI_InputPollAndMenuState`) | 0x4A84E0 | HUD/input driver; the `0x4A8772` previously cited on this page is an interior offset of this function (verified IDA function) |
+| `Battle_TickAtbGaugesAndGfCountdown` | 0x4842B0 | Per-frame ATB tick (verified IDA function) |
+| `isBattle_HUDdisplay` | 0x4A84E0 | HUD/input driver; the `0x4A8772` previously cited on this page is an interior offset of this function (verified IDA function) |
 | `BATTLE_ATB_UI_MIRROR` | 0x1CFF180 | Global variable/data, not a function |

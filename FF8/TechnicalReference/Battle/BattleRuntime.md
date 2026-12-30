@@ -103,6 +103,6 @@ Note: Phoenix can intercept party wipe before game-over is committed. See [GF Su
 | Function | Address | Description |
 |---|---|---|
 | `FFModuleHandler_main_loop` | 0x4706B0 | Top-level module dispatcher (verified IDA function) |
-| `computeBattleSurpriseAttack` (formerly documented as `Battle_InitPreemptiveBackAttackStatus`) | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
+| `computeBattleSurpriseAttack` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
 | `BACK_PREEMTIVE_INFO` | 0x1D28E08 | Global variable/data, not a function |
 | `BATTLE_RESULT_CODE` | 0x1CFF6E7 | Global variable/data, not a function (also documented as `battle_result_byte` on [Battle transition and module entry](../battle-transition-module/)) |

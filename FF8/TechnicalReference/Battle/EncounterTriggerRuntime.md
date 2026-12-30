@@ -179,11 +179,11 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 | `Field_Encounter_RollAndSelectScene` | 0x47CA90 | Field encounter tick: increment, check, select and trigger (named `Field_RandomEncounterStep` in IDA) |
 | `Field_Chara_UpdateEntitiesMotion` (previously documented on this page as `Field_MainStateMachineTick`) | 0x4789A0 | Field per-frame state machine that calls the encounter tick (verified IDA function) |
 | `FIELD_FORMATION_TABLE_PTR` | 0x1CF3D78 | Global variable/data, not a function |
-| `WM_Encounter_wm123456` (formerly documented as `WM_Encounter_RollAndSelectScene`) | 0x541C80 | World-map encounter tick (verified IDA function) |
-| `World_HandleVehicleBoardInput` (formerly documented as `World_Encounter_CheckAndTrigger`) | 0x54A7F0 | World-map encounter orchestrator (verified IDA function) |
+| `WM_Encounter_wm123456` | 0x541C80 | World-map encounter tick (verified IDA function) |
+| `World_HandleVehicleBoardInput` | 0x54A7F0 | World-map encounter orchestrator (verified IDA function) |
 | `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode; `0x523294` previously cited on this page is an interior offset of this same function (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
-| `computeBattleSurpriseAttack` (formerly documented as `Battle_InitPreemptiveBackAttackStatus`) | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
-| `doesMonsterPartyReduceSurpriseRng` (formerly documented as `Battle_CheckPartyAbilityForPreemptive`) | 0x48B260 | Party ability modifier to the surprise RNG (verified IDA function) |
+| `computeBattleSurpriseAttack` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
+| `doesMonsterPartyReduceSurpriseRng` | 0x48B260 | Party ability modifier to the surprise RNG (verified IDA function) |
 | `Field_IsMoviePlaying` | 0x52B3A0 | Cutscene gate: 1 while a movie is playing |
-| `FFWorldInit` (formerly documented as `FFWorldDirector`) | 0x53F310 | World-map state machine; `0x53F4B0` previously cited on this page is an interior offset of this function (verified IDA function) |
+| `FFWorldInit` | 0x53F310 | World-map state machine; `0x53F4B0` previously cited on this page is an interior offset of this function (verified IDA function) |
 | `FFModuleHandler_main_loop` | 0x4706B0 | Module dispatcher and battle handoff (verified IDA function) |
