@@ -25,6 +25,49 @@ nearly every monster:
 | `00`    | Play animation 0 and wait for its end                       |
 | `E6 FF` | Jump 1 byte back, to the `00`: the animation plays for ever |
 
+### File layout
+
+| Offset | Length                 | Description                                                                              |
+|--------|------------------------|------------------------------------------------------------------------------------------|
+| 0      | 2 bytes                | Number of sequences                                                                      |
+| 2      | nbSequences \* 2 bytes | Position of each sequence, from the start of the section. 0 = the model does not have it |
+| ...    |                        | The bytes of the sequences                                                               |
+
+Sequence ids start at **1**: the position of sequence N is the N-th one. All `int16` values are little-endian.
+
+A character's sequences are in its weapon file, see [character and weapon files](../../character-weapon-files/).
+
+## How a sequence runs
+
+Battles run at 15 frames per second. On each frame, for each entity, the game:
+
+1. runs the [background sequence](#sequence-flow) from its first byte, if `9A` set one;
+2. moves the current animation on by one frame;
+3. goes on with the main sequence from where it stopped, until an opcode **pauses** it.
+
+What pauses a sequence:
+
+| Opcode      | The next opcode runs       |
+|-------------|----------------------------|
+| `00` - `7F` | when the animation is over |
+| `A1`, `A9`  | on the next frame          |
+| `B9 XX`     | XX frames later            |
+
+Everything between two pauses happens on the same frame.
+
+**At the start of the battle** every entity plays **sequence 8**, its entrance.
+
+**Base sequence.** Each entity has a sequence to come back to when nothing else is queued, its idle: 1 at the start of
+the battle. `A3` or `E5 0x0B` changes it. When a sequence ends (`A2`) with nothing queued, a monster goes back to its base
+sequence, and a character plays the one that fits its
+[status]({{site.baseurl}}/technical-reference/list/battle-animation-state/#default-sequence-ids): dead, weakened, defending...
+
+The base sequence, the one being played and the one asked by the action are three different values. The
+[monster opening camera](../../battle-cameras/#the-hardcoded-monster-choice-camera-0-or-1) compares the first and the last.
+
+[Camera sequences](../camera-sequence/) use the same interpreter and the same calculations, with their own opcodes below C0
+and their own variables.
+
 ## List of the opcodes
 
 Each opcode has its own subsection, with what it does and an example.
@@ -163,50 +206,14 @@ Each opcode has its own subsection, with what it does and an example.
 The original game never uses `81`, `A4`, `B7`, `BC`, nor `CE`, `D2`, `D6`, `D7`, `DB`, `DE`, `DF`, `E0`, `E2`, `E3`, `E4`, nor the
 jumps `EC` to `F3`.
 
-### File layout
-
-| Offset | Length                 | Description                                                                              |
-|--------|------------------------|------------------------------------------------------------------------------------------|
-| 0      | 2 bytes                | Number of sequences                                                                      |
-| 2      | nbSequences \* 2 bytes | Position of each sequence, from the start of the section. 0 = the model does not have it |
-| ...    |                        | The bytes of the sequences                                                               |
-
-Sequence ids start at **1**: the position of sequence N is the N-th one. All `int16` values are little-endian.
-
-A character's sequences are in its weapon file, see [character and weapon files](../../character-weapon-files/).
-
-## How a sequence runs
-
-Battles run at 15 frames per second. On each frame, for each entity, the game:
-
-1. runs the [background sequence](#sequence-flow) from its first byte, if `9A` set one;
-2. moves the current animation on by one frame;
-3. goes on with the main sequence from where it stopped, until an opcode **pauses** it.
-
-What pauses a sequence:
-
-| Opcode      | The next opcode runs       |
-|-------------|----------------------------|
-| `00` - `7F` | when the animation is over |
-| `A1`, `A9`  | on the next frame          |
-| `B9 XX`     | XX frames later            |
-
-Everything between two pauses happens on the same frame.
-
-**At the start of the battle** every entity plays **sequence 8**, its entrance.
-
-**Base sequence.** Each entity has a sequence to come back to when nothing else is queued, its idle: 1 at the start of
-the battle. `A3` or `E5 0x0B` changes it. When a sequence ends (`A2`) with nothing queued, a monster goes back to its base
-sequence, and a character plays the one that fits its
-[status]({{site.baseurl}}/technical-reference/list/battle-animation-state/#default-sequence-ids): dead, weakened, defending...
-
-The base sequence, the one being played and the one asked by the action are three different values. The
-[monster opening camera](../../battle-cameras/#the-hardcoded-monster-choice-camera-0-or-1) compares the first and the last.
-
-[Camera sequences](../camera-sequence/) use the same interpreter and the same calculations, with their own opcodes below C0
-and their own variables.
-
 ## Animations
+
+**In this section:**
+
+- [`00` to `7F`: play an animation and wait](#op-00)
+- [`A0 XX`: play an animation without waiting](#op-a0)
+- [`A4`: mark the animation as finished](#op-a4)
+- [`BA`: skip one frame of the animation](#op-ba)
 
 The flags are the [battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag). In the pictures, "hide" is `C1 FE E5 20`, which hides Raijin's staff, and 03 is his fall.
 
@@ -249,6 +256,17 @@ Move the current animation on by one more frame.
 **Example** (Blobra, sequence 8): `BA`. In a loop: start the idle at a random frame, see [useful pieces](#useful-pieces).
 
 ## Sequence flow
+
+**In this section:**
+
+- [`A1`: stop for this frame](#op-a1)
+- [`B9 XX`: wait XX frames](#op-b9)
+- [`A2`: end of the sequence](#op-a2)
+- [`A3`: make this sequence the base one](#op-a3)
+- [`A7 XX`: go to another sequence](#op-a7)
+- [`A9`: stop for this frame, model recalculated](#op-a9)
+- [`AC XX`: original model, then another sequence](#op-ac)
+- [`9A XX`: background sequence](#op-9a)
 
 ### `A1`: stop for this frame
 {: #op-a1 .no_toc }
@@ -323,6 +341,21 @@ Sequence 83 (0x53) is only `C3 17 C4 60 00 E5 17 A1`: turn a little more.
 **Example** (PuPu, sequence 8): `9A 0C`. From its entrance on, sequence 12 runs behind every other one: it moves its textures.
 
 ## Look of the model
+
+**In this section:**
+
+- [`80 XX`: move a dynamic texture on](#op-80)
+- [`81 XX`: fade out a model part](#op-81)
+- [`85`: show the selection cursor again](#op-85)
+- [`86`: hide the selection cursor](#op-86)
+- [`94`: shadow off or on](#op-94)
+- [`9C`: stay in profile to the camera](#op-9c)
+- [`BD XX YY`: show a sprite of a dynamic texture](#op-bd)
+- [`9B XX YY`: show the sprite given by a variable](#op-9b)
+- [`BE XX`: eyes open, idle blink on or off](#op-be)
+- [`9F XX .. FF`: blink timeline](#op-9f)
+- [`A6 XX` + 8 bytes: throw a model part away](#op-a6)
+- [`A8 XX`: fade the whole model](#op-a8)
 
 A model part is an object of the [model geometry](../model-geometry/). Parts are also shown and hidden one by one with
 [variable 0x20](#showing-and-hiding-parts-e5-0x20).
@@ -456,6 +489,13 @@ An invincible entity gets the even-paced version of `01` and `03` by itself (`0A
 
 ## Moving
 
+**In this section:**
+
+- [`9E XX YY`: move to an entity](#op-9e)
+- [`95`: back to the original position](#op-95)
+- [`AD X1 X2X3 X4`: carry the target with one bone](#op-ad)
+- [`AE X1 X2 X3X4 X5`: carry the target with two bones](#op-ae)
+
 A model has two positions that add up: the **position of the entity** on the stage, moved by `9E`, `95` and `E5 0x2C`, and an
 **offset** of the model around it, set by [variables 0x0D to 0x0F](#moving-the-model-0x0d-to-0x0f). Attack runs use the offset.
 
@@ -505,6 +545,20 @@ For X5 frames, the current target sticks to bone X1 of this entity, or midway be
 **Example** (Wendigo, sequence 14): `AE 14 13 00 08 25`. The target is held between bones 20 and 19, at half their length, for 37 frames.
 
 ## Hits and targets
+
+**In this section:**
+
+- [`92 XX`: prepare the attack](#op-92)
+- [`B4 XX flags ...`: hit effect on the target](#op-b4)
+- [`B0 XX flags ...`: hit effect on itself](#op-b0)
+- [`BF XX`: make the target flinch](#op-bf)
+- [`AA`: apply the result to every target](#op-aa)
+- [`B2`: apply the result, next target](#op-b2)
+- [`B7`: apply the result, same target](#op-b7)
+- [`AF XX`: start a sequence on the target](#op-af)
+- [`93 XX YY`: start a sequence on another entity](#op-93)
+- [Covering an ally](#covering-an-ally)
+- [Flags of the hit effects (`B0` and `B4`)](#hit-effects-b0-and-b4)
 
 The game has already computed the attack when the sequence starts: who is hit, for how much, with which status. The sequence
 only chooses **when** each thing shows. When an attack plays a magic effect (`A5`), the effect applies the results itself: the sequence
@@ -626,6 +680,15 @@ First byte: the effect. Second byte: flags that say where it appears and which b
 
 ## Stage, camera and effects
 
+**In this section:**
+
+- [`A5 XX`: start the magic, GF or limit effect](#op-a5)
+- [`84 XX`: stage from black](#op-84)
+- [`83 XX`: command for the battle stage](#op-83)
+- [`96 X1 X2 X3`: shake the camera](#op-96)
+- [`99 XX YY .. FF`: footsteps](#op-99)
+- [`B1 XX YY .. FF`: footsteps, other sound](#op-b1)
+
 ### `A5 XX`: start the magic, GF or limit effect
 {: #op-a5 .no_toc }
 
@@ -706,6 +769,16 @@ The same as `99` with another sound, for the other foot.
 **Example** (Base Leader, sequence 12): `B1 16 1F 23 FF`. Two steps of bone 22: after 31 frames, then 35 frames later.
 
 ## Sounds and texts
+
+**In this section:**
+
+- [`B5 X1 X2 (X3)`: sound of the entity](#op-b5)
+- [`B6 X1 X2 (X3)`: sound of the entity](#op-b6)
+- [`B8 X1 X2 (X3)`: general sound](#op-b8)
+- [`97 X1 X2 (X3)`: sound of the entity, or miss](#op-97)
+- [`98 X1 X2 (X3)`: general sound, or miss](#op-98)
+- [`BB`: print the name of the attack](#op-bb)
+- [`91 XX YY`: print a text of the monster](#op-91)
 
 The sounds were recorded in the game, without the music. X2 is made of flags. The sound comes from the side of the screen where its source
 is: use headphones to hear it.
@@ -796,6 +869,13 @@ Print text XX of the monster for YY frames.
 
 ## Other opcodes
 
+**In this section:**
+
+- [`AB XX .. A1`: Renzokuken and gunblade triggers](#op-ab)
+- [`9D`: mark as dead](#op-9d)
+- [`82`: set an unread flag](#op-82)
+- [`BC XX`, `87` to `8F`, `B3`: nothing](#op-nothing)
+
 ### `AB XX .. A1`: Renzokuken and gunblade triggers
 {: #op-ab .no_toc }
 
@@ -829,6 +909,19 @@ They are skipped, and the next opcode runs on the same frame. `BC` has one param
 The original game never uses it; this was run in the game with a test sequence.
 
 ## Calculations
+
+**In this section:**
+
+- [`C0` to `C3`: set the value](#op-c0)
+- [`C4` to `C7`: add](#op-c4)
+- [`C8` to `CB`: subtract](#op-c8)
+- [`CC` to `CF`: multiply](#op-cc)
+- [`D0` to `D3`: divide](#op-d0)
+- [`D4` to `D7`: keep the common bits](#op-d4)
+- [`D8` to `DB`: add bits](#op-d8)
+- [`DC` to `DF`: switch bits](#op-dc)
+- [`E0` to `E3`: remainder of a division](#op-e0)
+- [`E4`: never use it](#op-e4)
 
 A sequence has one **current value**. `C0` to `E3` change it, the jumps test it, and `E5` writes it to a variable.
 
@@ -948,6 +1041,16 @@ Tested in the game: it stopped responding at this opcode.
 
 ## Jumps
 
+**In this section:**
+
+- [`E6 XX`, `ED XX XX`: jump always](#op-e6)
+- [`E7 XX`, `EE XX XX`: jump if value > 0](#op-e7)
+- [`E8 XX`, `EF XX XX`: jump if value >= 0](#op-e8)
+- [`E9 XX`, `F0 XX XX`: jump if value == 0](#op-e9)
+- [`EA XX`, `F1 XX XX`: jump if value != 0](#op-ea)
+- [`EB XX`, `F2 XX XX`: jump if value <= 0](#op-eb)
+- [`EC XX`, `F3 XX XX`: jump if value < 0](#op-ec)
+
 The jump is counted from the jump opcode itself: `E6 FF` goes 1 byte back. If the condition is false, the sequence goes on after the
 parameter.
 
@@ -1029,15 +1132,30 @@ The original game uses neither of them; both were run in the game.
 
 ## Variables
 
+**In this section:**
+
+- [`E5 XX`: write a variable](#op-e5)
+- [List of the variables](#list-of-the-variables)
+- [Distances (0x10, 0x11 and 0x2A)](#distances-0x10-0x11-and-0x2a)
+- [Showing and hiding parts (E5 0x20)](#showing-and-hiding-parts-e5-0x20)
+- [Moving the model (0x0D to 0x0F)](#moving-the-model-0x0d-to-0x0f)
+- [Jumping in an arc (0x12)](#jumping-in-an-arc-0x12)
+- [Moving the weapon (0x14 to 0x16)](#moving-the-weapon-0x14-to-0x16)
+- [Walking on the stage (0x2C)](#walking-on-the-stage-0x2c)
+- [Turning (0x17)](#turning-0x17)
+- [Size (0x24 to 0x27)](#size-0x24-to-0x27)
+- [Bones of the effects (0x1D and 0x1E)](#bones-of-the-effects-0x1d-and-0x1e)
+- [Examples of the variables](#examples-of-the-variables)
+
 ### `E5 XX`: write a variable
 {: #op-e5 .no_toc }
 
-`E5 XX` writes the current value to variable XX. To read one, use `C3` or another opcode of the last column of each
+`E5 XX` writes the current value to variable XX. To read one, use `C3` or another opcode of the last line of each
 [calculation](#calculations).
 
 ### List of the variables
 
-Read them with `C3` (and `C7`, `CB`... the last column of the table above), write them with `E5`. A variable that cannot be read gives 0.
+Read them with `C3` (and `C7`, `CB`... the last line of each [calculation](#calculations)), write them with `E5`. A variable that cannot be read gives 0.
 
 | Variable    | Read gives                                                                                                                                 | Write does                                                                                     |
 |-------------|--------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
