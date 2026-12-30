@@ -446,7 +446,7 @@ The other modes:
 | Mode         | Relative to                                                                            |
 |--------------|----------------------------------------------------------------------------------------|
 | `B0` to `EF` | The ground under the target, turned to its side of the battle. Not changed by its size |
-| `F1`         | The stage. Z is reversed when the attack comes from the other side                     |
+| `F1`         | The stage. Z is reversed when a monster casts Magic or Draw                     |
 | `F2`         | The ground half-way between the attacker and the target                                |
 | `F3`         | Where the camera is now. The three numbers are ignored                                 |
 | `F4`         | The point the camera looks at now. The three numbers are ignored                       |
@@ -457,9 +457,12 @@ The other modes:
 | `F9`         | A place given by the code of the effect. Only for effects                              |
 | `FB`         | The stage, as it is                                                                    |
 
-The modes `F5` to `F8` grow with the distance between the two, so that both stay in the picture.
+The modes `F2` and `F5` to `F8` are worked out once, when the action is prepared: these places do not follow the models. `F5` to `F8` also grow with the
+distance between the two, so that both stay in the picture.
 
 ![The same three numbers with nine position modes]({{site.baseurl}}/assets/animseq/shot_modes.jpg)
+
+When a monster casts Magic or Draw, the shots of the spell are also mirrored in the other modes: their X is reversed, except in `F3`, `F4` and `FB`.
 
 When two positions of a block have different modes, the camera glides from one to the other. With `F3` and `F4` for the first position, a block starts from
 the current view: most shots join their blocks this way.
