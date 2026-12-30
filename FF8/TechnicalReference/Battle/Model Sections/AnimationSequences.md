@@ -831,7 +831,7 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 
 ![Angle on effect 1D, size and colour on effect 18]({{site.baseurl}}/assets/animseq/hit_params.jpg)
 
-The 26 palettes, from the file `A8DEF.TIM`. `95` is all black: the effect does not show. `97` and `98` are the same.
+The 26 palettes, from the file `A8DEF.TIM`. **Each row is one value of `colour`:** the picture of an effect is drawn with 16 shades, from its faint edges (left) to its bright centre (right), and the row gives the colour of each shade. `95` is all black: the effect does not show. `97` and `98` are the same.
 
 ![The 26 palettes of the hit effects, 80 to 99]({{site.baseurl}}/assets/animseq/hit_palettes.png)
 
