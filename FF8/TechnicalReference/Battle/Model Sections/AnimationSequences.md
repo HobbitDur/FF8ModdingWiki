@@ -751,7 +751,7 @@ Apply the result to the current target, without going to the next one.
 
 ![HP during B7, B2, B7: Quistis is hit twice, then Squall]({{site.baseurl}}/assets/animseq/op_b7.jpg)
 
-**Trap: never apply the result twice to the same target.** Here `B7` then `B2` both hit Quistis: the screen counts the damage twice (33 HP), but the game only once (267 HP).
+**Trap: applying the result twice to the same target doubles its damage.** Here `B7` then `B2` both hit Quistis. The HP on screen drop twice (33) while the real HP drop only once (267). When the action ends, the game copies the HP on screen into the real HP: the second hit really counts. Tested on party members.
 
 ### `AF <sequence>`: start a sequence on the target
 {: #op-af .no_toc }
