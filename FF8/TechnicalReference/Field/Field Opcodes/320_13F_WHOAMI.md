@@ -48,4 +48,4 @@ WHOAMI
 | Function | Address | Role |
 |---|---|---|
 | `SCRIPT_WHOAMI` | 0x51EF70 | Opcode handler |
-| `getPointerCharaData` | 0x52CC20 | Finds the character |
+| `Savemap_FindCharaIndex` | 0x52CC20 | Finds the character |

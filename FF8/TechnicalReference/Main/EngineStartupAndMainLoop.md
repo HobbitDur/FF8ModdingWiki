@@ -73,8 +73,8 @@ The first registered `main_loop` is `FFStartModule`. It immediately chains throu
 ```mermaid
 flowchart TD
     A[FFStartModule<br>first frame only] --> B[Intro module<br>FFIntroModule_credits_main_loop]
-    B -->|plays logo movies<br>FFIntroVideo| B
-    B -->|videos finished| C[Title menu module<br>FFTitleMenuModule_main_loop]
+    B -->|shows the intro pictures<br>Intro_Tick| B
+    B -->|a button is pressed| C[Title menu module<br>FFTitleMenuModule_main_loop]
     C -->|menu returns flag 0x400| D[FFNewGame_or_load]
     D -->|new game| E[field ID = 74<br>newgame_startgame 1]
     D -->|load| F[restore module, field ID,<br>party position from savemap<br>newgame_startgame 0]
@@ -82,9 +82,23 @@ flowchart TD
     F --> G
 ```
 
-* The intro module (`FFIntroModule_credits_main_loop`) renders the Squaresoft/EIDOS logos and movies; when `FFIntroVideo` reports completion it switches to the title menu module.
+* `FFStartModule` plays the start movie to its end, then switches to the intro module.
+* The intro module (`FFIntroModule_credits_main_loop`) shows [still pictures](#the-intro-pictures) with music. When `Intro_Tick` returns 1, it switches to the title menu module.
 * The title menu module (`FFTitleMenuModule_main_loop`) runs the title screen through the menu system and contains the engine's frame limiter (busy-wait on the high-resolution timer). When the menu returns a result with bit `0x400` set, the game leaves the title screen; bit `1` of the same result selects *New Game*.
 * `FFNewGame_or_load` runs once as `enter_main` of the next module: a new game forces field ID 74 (the intro sequence field), while loading a save restores the saved module (`SG_CURRENT_MODULE`: 1 = field, 2 = world map, 3 = battle), field ID and party position from the savemap.
+
+### The intro pictures
+
+`Intro_Tick` runs at 60.5 frames per second. The pictures are in `ff8\data\eng\`, 640 x 400:
+
+| Order | File                                       | What happens                                                            |
+|-------|--------------------------------------------|-------------------------------------------------------------------------|
+| 1     | `square.lzs`                               | Fades in from black, stays 300 frames, fades out. The music starts next |
+| 2     | `name01.lzs` to `name14.lzs`, `loop01.lzs` to `loop13.lzs` | Two names, then two scenes, and so on. One picture every 374 frames     |
+| 3     | `loop14.lzs`                               | Fades out to white instead of black                                     |
+| 4     | `ff8.lzs`                                  | The FF8 logo. Stays 3600 frames (one minute)                            |
+
+After the logo, the intro starts again from `square.lzs`. Once the music has started, any of the four face buttons goes to the title menu, with a fade out of the music.
 
 ## The game module handler
 
@@ -176,8 +190,8 @@ The menu module communicates its result through `menu_result_flags`. Bit 0 means
 | `pubintro_enter_main` | 0x470310 | Engine enter_main callback |
 | `LoadMenuFiles` | 0x470340 | Engine exit_main callback |
 | `pubintro_credits_enter_main` | 0x52D970 | Intro module enter_main (resolution + timer setup) |
-| `FFIntroModule_credits_main_loop` | 0x52DA20 | Intro logos/movies main loop |
-| `FFIntroVideo` | 0x52F300 | Intro movie player, reports completion |
+| `FFIntroModule_credits_main_loop` | 0x52DA20 | Intro pictures main loop |
+| `Intro_Tick` | 0x52F300 | One frame of the intro pictures; returns 1 to go to the title menu |
 | `FFSwitchToTitleMenuModule` | 0x470520 | Switches to the title menu module |
 | `FFTitleMenuModule_main_loop` | 0x4A24B0 | Title screen main loop (contains frame limiter) |
 | `FFNewGame_or_load` | 0x470560 | New game / load dispatch (enter_main) |

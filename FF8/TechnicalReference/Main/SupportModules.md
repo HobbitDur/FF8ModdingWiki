@@ -24,9 +24,9 @@ This page collects the small modules and one-time services around the main game 
 
 ## CD-check module
 
-Registered whenever the disc number stored in the savemap does not match the detected disc (checked by the module handler on every field entry, and used on disc-change field jumps). The module preloads `wm2field.tbl`, then `cdcheck_main_loop` runs `InsertDiscSequence` each frame — the "Please insert disc N" screen — until the right disc is present, then switches back to the module handler.
+Registered whenever the disc number stored in the savemap does not match the detected disc (checked by the module handler on every field entry, and used on disc-change field jumps). The module preloads `wm2field.tbl`, then `cdcheck_main_loop` runs `DiscCheck_Tick` each frame — the "Please insert disc N" screen — until the right disc is present, then switches back to the module handler.
 
-On PC there is no actual CD query: `InsertDiscSequence` probes for the marker files **`DISK1` … `DISK4`** (game-root relative) with a plain file open; the index of the first file found is the "inserted disc". The screen itself is a state machine: fade out → wait until the input flags release → load `ff8\data\eng\disc` (the insert-disc image, drawn 580×406 at 30,37) → fade in → poll the DISK files every 300 frames → fade out and return once `DISKn` matches the required disc. This is why the Steam/2013 repacks simply ship all four DISK files — the check then always passes instantly.
+On PC there is no actual CD query: `cd_detect_disk_number` probes for the marker files **`DISK1` … `DISK4`** at the root of the CD drive path with a plain file open; the index of the first file found is the "inserted disc". The screen itself is a state machine: `discimg1.lzs` to `discimg4.lzs` (the picture of the required disc, drawn 580×406 at 30,37) fades in → a face button is pressed → fade out → the DISK files are read. The right disc ends the module. A wrong one shows `discerr.lzs` for 300 frames, then the first picture again. The Steam version ships the four files in `Data\disk`, and FFNx only lets the game open the one of the required disc, so the right disc is always found.
 
 ## SeeD salary system
 
@@ -71,6 +71,30 @@ For **both paths** (new game and load) it then:
 * applies the salary-enabled state (`setSalaryActive(!(miscFlag & 8))`);
 * registers two menu callbacks used by the pause menu.
 
+## Credits of the title menu
+
+The *Credits* line of the title menu does not use a module: the title screen (`Save_CardScreen_Update`) calls `Credits_Start`, then `Credits_Tick` each frame until it returns 1, then `Credits_End`.
+
+* The text is in the executable (`g_Credits_Script`), the letters, the small pictures and the logo in `ff8\data\eng\credits.tim`.
+* The logo is alone until frame 249, and gone at frame 496. Letters written before that are half transparent.
+* Each line types itself, one letter per frame, behind a glowing square that leaves a trail. New letters grow and brighten while everything moves up by 1 pixel per frame.
+* A button starts the final fade out of the picture and the music, which lasts 256 frames.
+
+The script is a list of lines. Each one starts with its kind, then has its letters, then `FD`:
+
+| Byte | Meaning                                                               |
+|------|-----------------------------------------------------------------------|
+| `00` | Line of the left column: ends at x = 304                              |
+| `01` | Line of the right column: starts at x = 328                           |
+| `02` | Centred and underlined                                                |
+| `03` | Picture. One byte follows: its number in `g_Credits_Pictures`         |
+| `04` | Centred                                                               |
+| `FD` | End of the line                                                       |
+| `FE` | Waits 26 frames, then goes on with a new line at the bottom           |
+| `FF` | End. The credits stop 880 frames later                                |
+
+A letter is its place in `credits.tim`, where each one takes 20 x 20 pixels, 25 per row. Its width comes from `g_Credits_LetterWidths`. A picture is made of tiles of 16 x 16 and appears row by row.
+
 ## Movie playback path
 
 Movies do not use a dedicated module: the `START_MOVIE`/`MOVIE` globals switch the active module loop into a Bink update path (`update_movie_sample_bink`) — visible in `FFStartModule` (intro movies) and in the field module loop (in-field FMVs, where the field camera follows the movie camera and the `.msk` depth mask applies). The `is_sleeping`/`UpdateRateRelated` pair in the module shells throttles rendering while a movie decodes.
@@ -94,16 +118,23 @@ Logic rates set by each module's init (`engine_set_time`):
 | `PubIntroInit` | 0x401890 | Engine init: registry, mutex, gfx, input, sound, music |
 | `pubintro_cleanup` | 0x401A00 | Engine cleanup |
 | `cdcheck_init` | 0x52DC00 | CD-check module enter_main |
-| `cdcheck_main_loop` | 0x52DCF0 | Hosts InsertDiscSequence until correct disc |
+| `cdcheck_main_loop` | 0x52DCF0 | Hosts DiscCheck_Tick until correct disc |
 | `cdcheck_exit_sub_52DCA0` | 0x52DCA0 | CD-check module exit |
-| `InsertDiscSequence` | 0x52F9E0 | "Insert disc" screen + DISK1-DISK4 file polling |
+| `DiscCheck_Tick` | 0x52F9E0 | "Insert disc" screen + DISK1-DISK4 file polling |
+| `cd_detect_disk_number` | 0x52F1E0 | Number of the first DISK file found, -1 when there is none |
+| `Credits_Start` | 0x52EC30 | Starts the credits of the title menu |
+| `Credits_Tick` | 0x52EF80 | One frame of the credits; returns 1 at the end |
+| `Credits_End` | 0x52F180 | Frees the credits |
+| `g_Credits_Script` | 0xB91718 | Text of the credits |
+| `g_Credits_LetterWidths` | 0xB91698 | Width of each letter, 1 byte each |
+| `g_Credits_Pictures` | 0xB91598 | Column, row, width and height in tiles, 4 bytes each |
 | `Field_PaySeedSalary` | 0x52B140 | Salary payment + rank decay (−10/period) |
 | `SEED_SALARY_TABLE` | 0xB8E474 | 32 salary words (× 10 = gil) |
 | `newgame_startgame` | 0x52CA90 | Savemap defaults / restore on new game or load |
 | `setSalaryActive` | 0x4B86C0 | Enables/disables the SeeD salary system |
 | `MAP_SEAL` | 0x1CFF6E8 | Sealed-abilities state (restored when miscFlag bit 0x800) |
 | `update_movie_sample_bink` | 0x55A620 | Bink movie frame update |
-| `main_init_sub_470690` | 0x470690 | Module-handler enter_main (clears draw flag) |
-| `main_exit_sub_4706A0` | 0x4706A0 | Module-handler exit_main |
+| `GameModule_Enter` | 0x470690 | Module-handler enter_main (clears draw flag) |
+| `GameModule_Exit` | 0x4706A0 | Module-handler exit_main |
 
 Addresses are for FF8_EN.exe (2000 PC release) as mapped in IDA (image base 0x400000).
