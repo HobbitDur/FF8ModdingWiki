@@ -92,14 +92,14 @@ Shots are stored in sets of 8. In a shot number, the first hexadecimal digit is 
 
 The original scripts never use `04`, `07`, `09`, nor `0A` to `BF`.
 
-### `00 XX`: play a shot
+### `00 <shot>`: play a shot
 {: #op-00 .no_toc }
 
-Start shot XX and go on at once. Also sets flag 0x8000, unless the attacker's opening shot was allowed. See [shot numbers](#shot-numbers).
+Start a shot and go on at once. Also sets flag 0x8000, unless the attacker's opening shot was allowed. See [shot numbers](#shot-numbers).
 
 | Parameter | Meaning                                                                  |
 |-----------|--------------------------------------------------------------------------|
-| XX        | Shot number: first digit = set, second digit = shot in this set (0 to 7) |
+| `shot`    | Shot number: first digit = set, second digit = shot in this set (0 to 7) |
 
 ![Three shots of set 0 on the same stage: start, after 2 seconds, end]({{site.baseurl}}/assets/animseq/cam_shots.jpg)
 
@@ -128,14 +128,14 @@ The current view becomes the return view, the one the battle rests on between th
 
 Used by the stages, after their opening shot, and 2 effects.
 
-### `04 XX`: glide back to the return view
+### `04 <frames>`: glide back to the return view
 {: #op-04 .no_toc }
 
-Go back to the return view in XX frames, fast at first and slower at the end.
+Go back to the return view, fast at first and slower at the end.
 
 | Parameter | Meaning                         |
 |-----------|---------------------------------|
-| XX        | Number of frames, 15 per second |
+| `frames`  | Number of frames, 15 per second |
 
 ![Back to the return view: at once with 08, in 10 or 30 frames with 04, and 04 during a shot]({{site.baseurl}}/assets/animseq/cam_return.jpg)
 
@@ -143,14 +143,14 @@ Go back to the return view in XX frames, fast at first and slower at the end.
 
 **Wait for the end of the shot before `04`.** If the shot is still running, the camera glides to the return view, then jumps back to the shot (last row).
 
-### `05 XX`: play the shot of a variable
+### `05 <variable>`: play the shot of a variable
 {: #op-05 .no_toc }
 
-Like `00`, but the shot number is read from [variable](#variables) XX.
+Like `00`, but the shot number is read from a [variable](#variables).
 
-| Parameter | Meaning                                           |
-|-----------|---------------------------------------------------|
-| XX        | Number of the variable that holds the shot number |
+| Parameter  | Meaning                                           |
+|------------|---------------------------------------------------|
+| `variable` | Number of the variable that holds the shot number |
 
 **Example** (Laser Eye and 9 other effects): `05 15` `02`. The shot follows the [size of the target](#size-of-the-target).
 
@@ -181,14 +181,14 @@ Stops the shot and goes back to the return view at once: it works at any time. S
 
 Used by 62 effects, for example for Double and Triple.
 
-### `09 XX`: nothing
+### `09 <byte>`: nothing
 {: #op-09 .no_toc }
 
 | Parameter | Meaning            |
 |-----------|--------------------|
-| XX        | Any byte, not used |
+| `byte`    | Any byte, not used |
 
-XX is skipped, and the next opcode runs on the same frame.
+This byte is skipped, and the next opcode runs on the same frame.
 
 ### `0A` to `BF`: back at once, then end
 {: #op-0a .no_toc }
@@ -204,7 +204,7 @@ The same as in the animation sequences: [calculations](../animation-sequences/#c
 
 ## Variables
 
-`C3 XX` reads a variable, `E5 XX` writes it. A dash means that writing does nothing.
+`C3 <variable>` reads a variable, `E5 <variable>` writes it. A dash means that writing does nothing.
 
 | Variable     | Reading (`C3`)                                                                                                                        | Writing (`E5`) |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------|----------------|
