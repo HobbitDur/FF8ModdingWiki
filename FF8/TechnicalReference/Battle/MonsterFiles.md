@@ -36,7 +36,7 @@ Section Positions and the trailing End offset are byte offsets from the start of
 | 3 | [Model animation](../model-sections/model-animation/)    |
 | 4 | [Dynamic texture data](../model-sections/dynamic-texture-data/) |
 | 5 | [Animation sequences](../model-sections/animation-sequences/) |
-| 6 | [List of camera shots available](../battle-stage-x/#camera-animations-collection) |
+| 6 | [List of camera shots available](../model-sections/camera-sequence/#list-of-shots) |
 | 7 | [Information & stats](../model-sections/information-stats/) |
 | 8 | [Battle scripts / AI](../model-sections/battle-scripts-ai/) |
 | 9 | [Sounds](../model-sections/sounds/)                       |

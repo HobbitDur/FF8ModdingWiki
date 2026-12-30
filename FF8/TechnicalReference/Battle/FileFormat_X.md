@@ -79,181 +79,19 @@ This might look difficult, but it's like multi-pointer file that starts at diffe
 
 ## Camera data
 
-Starts at \~0x5d4 (see How the engine handles this file?). \[.text:00509820\]
+Starts at \~0x5d4 (see [How the engine handles this file](#how-is-this-file-handled-by-the-engine)).
 
-| Offset | Length   | Description                                                   |
-|--------|----------|---------------------------------------------------------------|
-| 0      | uInt16   | Pointers count. Fixed (02 00) **\[Unused in code\]**          |
-| 2      | uInt16   | Relative jump to CameraSetting. Should be (08 00)             |
-| 4      | uInt16   | Relative jump to CameraAnimationCollection. Should be (20 00) |
-| 6      | uInt16   | Camera data size (starting from 0) **\[unused in code\]**     |
-| 8      | 24 bytes | Camera Settings                                               |
-| 32     | ?? bytes | Camera Animation Collection                                   |
+| Offset | Length   | Description                                                                                               |
+|--------|----------|-----------------------------------------------------------------------------------------------------------|
+| 0      | uint16   | Number of pointers, always 2. Not read                                                                    |
+| 2      | uint16   | Position of the [script](../model-sections/camera-sequence/#the-script), always 8                         |
+| 4      | uint16   | Position of the [list of camera shots](../model-sections/camera-sequence/#list-of-shots), always 32       |
+| 6      | uint16   | Size of the camera data. Not read                                                                         |
+| 8      | 24 bytes | Script. The same in every stage: it plays the opening shot of the encounter                               |
+| 32     |          | List of camera shots: 1 to 7 sets of 8                                                                    |
 
-#### Camera Setting
-
-This 24-byte block is not a fixed structure: it is **byte-code** executed every frame by the shared battle animation-sequence VM (`AnimSeq_RunOpcodes` — the same interpreter used by [monster animation sequences](../model-sections/animation-sequences/) and [camera sequences](../model-sections/camera-sequence/)). `BS_UpdateCameraSequence` runs it with the camera opcode handlers (opcodes `< 0xC0` are camera actions dispatched by `CameraSeq_DispatchActionOpcode`; `0xC0`+ are the generic VM control/arithmetic opcodes). See [Function addresses](#function-addresses).
-
-This script drives the battle-intro camera. Stage scripts typically start with camera opcode `05 00` = "play the camera animation whose ID is read from camera variable 0" — and variable 0 is filled at battle load with the encounter's [camera data byte from scene.out](../battle-structure-sceneout/#camera-data). This is how each encounter picks its intro camera animation out of the stage's collection below.
-
-Example — `a0stg000.x` camera setting bytes: `05 00 C3 10 E5 7F C1 00 CB 7F EA 06 E6 07 E6 02 01 ...` (play anim from var 0, then loop while the camera-animation-playing flag is set, then end).
-
-#### Camera Animations Collection
-
-| Offset                    | Length             | Description                              |
-|---------------------------|--------------------|------------------------------------------|
-| 0                         | uint16             | NumOfSets                                |
-| 2 \*(Set index)           | uint16             | Relative pointer to camera Animation Set |
-| 2 \*(Set index)+ 2        | uint16             | Camera EOF                               |
-| CameraAnimationSetPointer | CameraAnimationSet | CameraAnimationSet                       |
-
-##### CameraAnimationSet
-
-Each set holds exactly **8** animation pointers: the engine masks the requested animation index with `& 7` (`BS_GetCameraAnimationPointer`). The same function bounds-checks the requested set index against `NumOfSets` and silently ignores the request if it is out of range (no animation plays).
-
-The 8 pointers are **signed** int16, each **relative to the set start** and **multiplied by 2** to get the byte offset. A slot is empty when its target word is `0xFFFF` (idle monsters reuse one `0xFFFF` for several slots, so consecutive empty pointers increase by 1).
-
-| Offset          | Length                    | Description                                    |
-|-----------------|---------------------------|------------------------------------------------|
-| 0               | int16 (signed) \[8 of\]   | AnimPointer (x2 = byte offset from set start)  |
-| 2\*AnimPointer  | Chain of control-word blocks | [CameraAnimation](#camera-animation-wip)    |
-
-## Camera Animation (WIP)
-
-`All this is based on best effort knowledge from reversing by Maki. I'm just trying to understand it.`
-
-### Control Word
-
-| Offset | Length                 | Description                     |
-|--------|------------------------|---------------------------------|
-| 0      | uint16\_t (bit varies) | Main controller. If 0xFFFFU END |
-
-#### FOV
-
-`FOV mode = (Control Word >> 6) & 0b11`. Modes 2/3 read one/two words respectively; there is **no padding word** (earlier revisions of this page listed one - the "Same" case is a single word, "Different" is two consecutive words).
-
-##### 0 Keep
-
-| Offset | Length | Description                              |
-|--------|--------|------------------------------------------|
-| None   | None   | FOV unchanged (keeps the previous value) |
-
-##### 1 Default
-
-| Offset | Length | Description   |
-|--------|--------|---------------|
-| None   | None   | Start = 0x200 |
-| None   | None   | End = 0x200   |
-
-##### 2 Same
-
-| Offset | Length    | Description |
-|--------|-----------|-------------|
-| 0      | uint16\_t | Start       |
-| None   | None      | End = Start |
-
-##### 3 Different
-
-| Offset | Length    | Description |
-|--------|-----------|-------------|
-| 0      | uint16\_t | Start       |
-| 2      | uint16\_t | End         |
-
-#### ROLL
-
-`ROLL mode = (Control Word >> 8) & 0b11`.
-
-##### 0 Copy current
-
-| Offset | Length | Description                                   |
-|--------|--------|-----------------------------------------------|
-| None   | None   | Start = End = the camera's current roll value |
-
-##### 1 Default
-
-| Offset | Length | Description   |
-|--------|--------|---------------|
-| None   | None   | Start = 0x000 |
-| None   | None   | End = 0x000   |
-
-##### 2 Same
-
-| Offset | Length    | Description |
-|--------|-----------|-------------|
-| 0      | uint16\_t | Start       |
-| None   | None      | End = Start |
-
-##### 3 Different
-
-| Offset | Length    | Description |
-|--------|-----------|-------------|
-| 0      | uint16\_t | Start       |
-| 2      | uint16\_t | End         |
-
-#### LAYOUT
-
-`Control Word & 0b0000'0000'0000'0001U`
-
-`LAYOUT = Control Word & 1`. Both layout paths produce the same 18-byte on-disk frames (the difference is only whether coordinates are resolved through the camera translation at parse time vs. play time; LAYOUT=1 forces interpolation mode 0xFB). You loop reading 18-byte [Animation Frames](#animation-frame) until the next word has bit 15 set (int16 < 0, i.e. 0xFFFF), which terminates the list and is consumed.
-
-##### 0 Default
-
-| Offset | Length   | Description                                                    |
-|--------|----------|---------------------------------------------------------------|
-| 0      | uint16   | Frame duration; if bit 15 is set (int16 < 0) the list ends    |
-| ...    | 18 bytes | [Animation Frame](#animation-frame) (the duration is its first field) |
-
-##### 1 Other
-
-Same 18-byte frame layout as mode 0; coordinates are pre-resolved through the camera translation and interpolation mode is forced to 0xFB.
-
-### Time
-
-`Time is calculated from number of frames. You set a starting camera position + look-at and an ending one, then the frame's duration = how many frames to interpolate between them. The engine accumulates duration*16 as the running timing value. The frame list ends when the next word has bit 15 set (an int16 < 0, in practice 0xFFFF); that terminator word is consumed.`
-
-### Animation Frame
-
-Each frame is **18 bytes** (verified against `BS_Camera_ReadAnimation` @0x503C70 and every vanilla monster camera section). The coordinates are **signed int16** in **Z, X, Y** order.
-
-| Offset | Length   | Description                                   |
-|--------|----------|-----------------------------------------------|
-| 0      | uint16   | Frame duration (ticks to interpolate over)    |
-| 2      | uint8    | Position interpolation mode                   |
-| 3      | uint8    | Padding (skipped; always 0 in vanilla data)   |
-| 4      | int16    | Camera position **Z**                         |
-| 6      | int16    | Camera position **X**                         |
-| 8      | int16    | Camera position **Y**                         |
-| 10     | uint8    | Look-at interpolation mode                    |
-| 11     | uint8    | Padding (skipped)                             |
-| 12     | int16    | Look-at **Z**                                 |
-| 14     | int16    | Look-at **X**                                 |
-| 16     | int16    | Look-at **Y**                                 |
-
-##### Dependency
-
-`  CAMERA:`  
-`  -Camera Settings`  
-`  -Camera Animation Collection (even three collections in a0stg006.x and up to 7 in a0stg101.x!)`  
-`     |`  
-`     |`  
-`      -Camera animation Set (Always 8 camera animations, may be empty (0xFFFF); look for example to a0stg127.x collectionId==1; there are 8 animations, but 7 of them are 0xFFFF (pointers increase by 2))`  
-`         |`  
-`         |`  
-`          - Camera animation`
-
-##### Example
-
-a0stg006.x:  
-0x5d8 -&gt; 02 00 08 00 20 00
-
-1.  Get EOF-&gt; \*(0x5d8 + 8) -&gt; 32
-2.  Jump to EOF -&gt; 0x5d8 + 32 = 0x5F8 (This is now Camera Animation Collection)
-3.  Get pointer to correct anim collection. In this case we will use AnimCollectionID == 0, so: \*(0x5F8 + 0\*2 + 2) -&gt; 0x0c
-4.  Jump to Anim collection data: 0x5F8 + 0x0c = 0x604 (This is now Camera Animation Set)
-5.  Jump to Camera animation by cameraAnimSetID, let's take for example cameraAnimSetID == 7, so: \*(0x604 + 7\*2) -&gt; 0x25E. Now carefully, jump by multiplying it by 2!
-    1.  0x604 + (0x25E \* 2) = 0xAC0
-
-Therefore: a0stg006.x Camera animation 7 in camera collection 0 is at 0xAC0
+The opening shot is chosen by the [camera data of scene.out](../battle-structure-sceneout/#camera-data). The format of the script and of the shots is in
+[Camera sequence](../model-sections/camera-sequence/).
 
 ## Geometry
 
@@ -454,5 +292,5 @@ Each time you half the number of bits you double the amount of data you can stor
 | `AnimSeq_RunOpcodes`       | 0x50DB40 | Shared animation-sequence VM (verified IDA function) |
 | `BS_UpdateCameraSequence` | 0x509610 | Runs the camera byte-code with camera opcode handlers (verified IDA function) |
 | `CameraSeq_DispatchActionOpcode` | 0x509810 | Dispatches camera opcodes below `0xC0` (verified IDA function) |
-| `BS_GetCameraAnimationPointer` | 0x503520 | Masks/bounds-checks the animation index and resolves its pointer (verified IDA function) |
+| `BS_Camera_StartShot`          | 0x503520 | Masks/bounds-checks the animation index and resolves its pointer (verified IDA function) |
 | `BS_UpdateTextureAnimation` | 0x50CB20 | Per-frame stage texture animation (VRAM blit) (verified IDA function) |

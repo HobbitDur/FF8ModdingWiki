@@ -185,73 +185,30 @@ A standard battle camera data blob (`BattleStageCameraData`), the same layout th
 
 So the blob has two halves, both relative to the section start:
 
-- **Camera sequence** (offset 8, 88 bytes in vanilla): the [camera byte-code VM](../model-sections/camera-sequence/)
-  — opcodes `00`–`09` plus the shared arithmetic/jumps. It picks which animation of the
-  collection to play and how to frame it. This is the *camera setting* half.
-- **Camera animation collection** (offset 0x60, 2788 bytes): the keyframed camera
-  motions themselves, in the standard [camera animation collection](../model-sections/camera-sequence/)
-  format — `{u16 nbOfSet; u16 setPointer[]; u16 eof}`, each set holding 8 animation
-  slots, each slot a chain of control-word blocks of 18-byte keyframes (duration,
-  position xyz, look-at xyz, interpolation modes). R0WIN.DAT ships **3 sets of 8
-  animations** (110 keyframes total). Editable in the Watts tool.
+- the [script](../model-sections/camera-sequence/#the-script) (offset 8, 88 bytes), which chooses the shot;
+- the [list of camera shots](../model-sections/camera-sequence/#list-of-shots) (offset 0x60, 2788 bytes): 3 sets of 8 shots. Editable in the Watts tool.
 
 `BS_R0win_PlayVictoryCamera` hands the whole blob to `Battle_PlayCameraAnimation`
 (→ `BS_GetCameraHeaderPointers` registers both the sequence and the collection pointer)
 and the normal per-frame camera driver plays it.
 
-### Which set is used, and who chooses it
+### Which shot is played
 
-The set is **not** stored in the per-character pose sections (Sections 3–8 are only pose
-models); it is chosen entirely inside the camera half of Section 2, at runtime. Every
-"play camera animation" call takes a single **animation-id byte** that `BS_GetCameraAnimationPointer`
-(`0x503520`) splits into `set = (id >> 4) & 0xF` (the high nibble) and `slot = id & 7`
-(the low 3 bits) — 8 slots per set. So playing set 2, slot 3 means id `0x23`.
+One time in 4, the shot comes from the file of the character who made the last attack: `16` or `17` of its
+[list of camera shots](../model-sections/camera-sequence/#who-plays-which-shot). The character must be alive, and not stopped nor petrified.
 
-The r0win **camera sequence** (the setting half) computes that id rather than hard-coding
-it. Its byte-code reads the **count of celebrating party members** (camera special read
-`C3 0x13`) and one or more **random values** (`C3 0x11`), builds an id into camera local
-variable 0, and plays it with `05 00` (play the animation whose id is that local
-variable). Decoded, the logic is:
+Otherwise the script of `r0win.dat` chooses one of its own shots, at random:
 
-- **exactly 3 members celebrating** → base id `0x20` (**set 2**, the full-party framing),
-  about half the time; the other half falls through to the general case below;
-- **otherwise (1–2 members, and that 50 % overflow)** → a coin-flip between base id `0x00`
-  (**set 0**) and `0x10` (**set 1**), each with a random slot.
+| Party members alive | Sets                                              |
+| ------------------- | ------------------------------------------------- |
+| 3                   | Set 2 half of the time, otherwise set 0 or set 1  |
+| 1 or 2              | Set 0 or set 1                                    |
 
-So it is **not** a plain 1→set 0 / 2→set 1 / 3→set 2 mapping: set 2 is reserved for the
-full trio, while sets 0 and 1 are the general random pair. Nothing in the per-character
-sections influences it. The `1/8` attacker close-up below is a separate branch that
-bypasses this entirely and reads from the battle stage's own camera collection.
+The stages of the forms of Ultimecia have no victory camera.
 
-### How one slot plays
+### How one shot plays
 
-Only that **one slot** plays (the 8 slots of a set are alternatives, not a playlist). A
-slot is a chain of keyframe **blocks** terminated by `0xFFFF`, and `ProcessCameraAnimation`
-(`0x5035E0`) plays the whole chain: for each block it steps `CurrentAnimationTime += 16`
-per frame up to `TotalAnimationDuration = Σ(duration)×16`, with keyframe timings at
-`Σ(duration)×16`, and interpolates the position and look-at:
-
-- **1 keyframe** → static hold;
-- **2 keyframes** → linear glide from the first to the second, then the second is **held**
-  for its own duration;
-- **3+ keyframes** → a **natural cubic spline** through them (`BS_Camera_SolveNaturalSplineAxis` solves the
-  moments with zero second derivative at the ends, `interpolateCameraParameter` evaluates).
-
-Timing can be eased by the block control word (`bs_camera_timeOp_unk`): `0x3C1` is linear,
-`0x3C5` applies the PSX sine ease twice. FOV and roll interpolate per block as well. When
-a block's time runs out `BS_Camera_ReadAnimation` loads the next block; the `0xFFFF`
-terminator ends the slot. So a 2-keyframe slot is a short single glide, while a
-multi-block slot is a longer multi-segment move. The Watts preview reproduces this
-playback (block chaining, hold, spline, easing).
-
-`BS_R0win_PlayVictoryCamera` has two quirks:
-
-- it does nothing when the idle stage camera is off/ending, or on a handful of stages
-  (`battle_file_id` 11 and 0x98–0x9C — the Lunatic Pandora interior stages);
-- with a **1/8 chance** (`rand < 0x2000`), when the last attacker's party slot is valid,
-  loaded and not in a blocking animation, it plays a **close-up on the winning attacker**
-  instead: camera animation **22 or 23** (50/50) taken from the *battle stage's* own
-  camera collection, not from R0WIN.DAT.
+See [the shots](../model-sections/camera-sequence/#the-shots).
 
 ## SECTIONS 3–8 — per-character win poses
 
@@ -275,7 +232,7 @@ The sequences are tiny and all follow the same pattern — Rinoa's, disassembled
 ```
 9F 13 15 2C 30 35 39 FF   Blink timeline: toggle eye texture anim, each byte = frame delay, FF ends
 00                        Play anim 0 (the 60-frame win pose) and wait for it to end
-A9                        End sequence (hard stop): bake current transforms
+A9                        Hold the pose
 E6 FF                     Jump -1: hold here
 ```
 
@@ -302,7 +259,7 @@ database (FF8 2013 PC, `FF8_EN.exe`, ImageBase `0x400000`).
 | `Music_PlayFromAKAO`               | `0x46B530` | Reads only the AKAO id (byte 4) and plays DirectMusic song `id - 1`, or a looped ambient .wav.       |
 | `Music_PlaySegmentById`            | `0x46C2A0` | Plays a DirectMusic `.sgt` segment by song id.                                                       |
 | `BS_BindEntityModelFromComData`    | `0x5022C0` | Generic bind of an animation+sequence block onto a battle entity (shared across battle/magic).       |
-| `BS_R0win_PlayVictoryCamera`       | `0x5064F0` | Plays the Section 2 camera, or the 1/8-chance attacker close-up (stage camera anims 22/23).          |
+| `BS_R0win_PlayVictoryCamera`       | `0x5064F0` | Plays the camera of Section 2 or, 1 time in 4, a shot of the last attacker's own file.               |
 | `Battle_PlayCameraAnimation`       | `0x5099A0` | Registers a camera data blob's sequence/animation pointers and starts the sequence.                  |
 | `BS_GetCameraHeaderPointers`       | `0x509970` | Resolves the blob's two relative offsets into the live camera pointers.                              |
 | `BattleFilesArray`                 | `0xB84CCC` | Master battle-file name pointer table; entry 766 → `"R0WIN.DAT"`.                                    |

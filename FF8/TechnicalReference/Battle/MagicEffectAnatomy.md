@@ -231,7 +231,7 @@ move, with the finisher inline:
 Mode = `action_data->word_1D280C8 + 2` for combo ids 0–5 → moves 2–7; and the sentinels
 **`0xFFFC` / `0xFFFA` map to mode 8**, i.e. those two values *are* the "finish the Duel" signal
 (time expired / final blow). Per-move duration comes from the table `MAG274_DUEL_moveDurations`
-(0x110E3E0); per-move camera from `BS_GetCameraAnimationPointer(..., comData[145] + 16*(move−2))`.
+(0x110E3E0); per-move camera from `BS_Camera_StartShot(..., comData[145] + 16*(move−2))`.
 
 The return path completes the picture: the move task writes `castCtx->done_flag = 1`, and
 `_Tick_Duel` polls `byte_1D99A81 == 1` and ends the action. **That is the whole Duel loop — input in

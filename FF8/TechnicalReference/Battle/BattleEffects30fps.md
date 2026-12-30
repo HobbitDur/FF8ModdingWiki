@@ -365,7 +365,7 @@ FF8_EN.exe (Steam 2013, English 1.2).
 | Effect setup table                      | 0xC81774            | Setup routine per effect id                               |
 | Effect file loader table                | 0xC81DB8            | File loader per effect id                                 |
 | `Effect_PrimPlayer_Play`                | 0x701970            | Shared prim-model player                                  |
-| `ProcessCameraAnimation`                | 0x5035E0            | Camera keyframe player                                    |
+| `BS_Camera_PlayShotTask`                | 0x5035E0            | Camera keyframe player                                    |
 | `MAG066_CamScript_Task`                 | 0x63E9C0            | Shared camera script                                      |
 | `Battle_ReadAnimation`                  | 0x508F90            | Reads the next pose of a battle model                     |
 | `BattleModel_BuildBoneMatricesFromPose` | 0x508C90            | Builds a model's bone matrices from its pose              |

@@ -132,7 +132,7 @@ There are additional command-specific handlers, so this table is not a replaceme
 whole dispatcher switch.
 
 On the normal cast path, `BattleActionSequence_Tick_MagicCast` requests the actor sequence
-at `0x50AA6C`, calls `cameraWhenDoingAction` at `0x50AA7E`, loads the effect, waits for the
+at `0x50AA6C`, calls `BattleCam_PlayOpeningShot` at `0x50AA7E`, loads the effect, waits for the
 opening camera and actor cues, then invokes the effect initializer at `0x50AC25`.
 
 ### Whether an opening shot is enabled
@@ -145,7 +145,7 @@ uses an actor accumulator, random values, and an index initialized from
 `4 - SG_SETTING.cameraMovement`. There are also encounter/model exclusions.
 The internal state can alter this gating, so the Camera Movement option is not the sole input.
 
-The Magic/Draw/shared-command branch in `cameraWhenDoingAction` also suppresses its shot
+The Magic/Draw/shared-command branch in `BattleCam_PlayOpeningShot` also suppresses its shot
 when `BattleUI_GetTargetDisplayMode() == 1`. This is an on-model targeting UI state,
 not an actor sequence number or a camera index.
 
@@ -162,7 +162,7 @@ if (actor.state->basedAnimSeq == 1 && action.animationSequenceId == 11)
 else
     cameraIndex = 1;
 
-BS_GetCameraAnimationPointer(actor.command_queue->camera_animation_collection,
+BS_Camera_StartShot(actor.command_queue->camera_animation_collection,
                              cameraIndex);
 ```
 
@@ -198,14 +198,14 @@ An entry can be empty: if its first control word is `0xFFFF`, the camera player 
 immediately without reading keyframes. Selecting camera 1 does not guarantee a second
 visible shot.
 
-The monster branch separately stores `CURRENT_CAMERA_ANIMATION[0] = 8`. That is context
+The monster branch separately stores `g_CameraSeq_Variables[0] = 8`. That is context
 available to the effect's camera script through `C3 00`; it is **not** the 0/1 index
 passed to the actor-collection player.
 
 ## Which command types share the rule?
 
 The `animationSequenceId` field is shared across commands. The camera rule is only one
-branch of `cameraWhenDoingAction`; the command type is checked **before** the sequence
+branch of `BattleCam_PlayOpeningShot`; the command type is checked **before** the sequence
 condition.
 
 Command IDs below are decimal unless prefixed with `0x`.
@@ -298,7 +298,7 @@ animation-sequence instructions; it does not contain section-6 camera keyframes.
 
 ## How an index becomes camera movement
 
-`BS_GetCameraAnimationPointer(collection, index)` decodes:
+`BS_Camera_StartShot(collection, index)` decodes:
 
 ```cpp
 set  = (index >> 4) & 0xF;
@@ -311,7 +311,7 @@ collection header are byte offsets relative to the collection start. A null coll
 or out-of-range set starts no camera task.
 
 `BS_Camera_ReadAnimation` reads the selected animation's blocks and keyframes.
-`ProcessCameraAnimation` interpolates position, look-at point, projection/FOV parameter,
+`BS_Camera_PlayShotTask` interpolates position, look-at point, projection/FOV parameter,
 and roll. Coordinate modes can place these values in world space or relative to actor,
 target, bones, and other battle reference frames. The same keyframes can therefore
 produce different world-space positions for different actors.
@@ -452,14 +452,14 @@ the region. A patch made for one language's addresses does not fit the others.
 | `computeCommandAction` | `0x48D200` | Builds the action; resolves kernel effect/camera inputs |
 | `getMonsterCameraCategory` | `0x48B9F0` | Reads section 7 camera category |
 | `BattleEntity_InitAnimationTask` | `0x5027D0` | Initializes base sequence and category |
-| `BS_GetCameraAnimationPointer` | `0x503520` | Resolves a collection index and queues playback |
-| `ProcessCameraAnimation` | `0x5035E0` | Advances/interpolates camera keyframes |
+| `BS_Camera_StartShot`          | `0x503520` | Resolves a collection index and queues playback |
+| `BS_Camera_PlayShotTask` | `0x5035E0` | Advances/interpolates camera keyframes |
 | `BS_Camera_ReadAnimation` | `0x503C70` | Reads a camera block; initial `0xFFFF` ends it |
 | `updateBattleCamera` | `0x504060` | Camera VM, tasks, render-facing output, return view |
 | `someResetBattleStateEntity` | `0x505BC0` | Starts an actor sequence without replacing its saved base |
 | `BattleCam_ShouldPlayOpeningShot` | `0x505F00` | Opening-camera request gate |
 | `au_re_BS_GetRandomCamera_Probably` | `0x5060E0` | Shared-branch frequency and encounter/model exclusions |
-| `cameraWhenDoingAction` | `0x506190` | Per-command opening-camera selection |
+| `BattleCam_PlayOpeningShot` | `0x506190` | Per-command opening-camera selection |
 | Monster base/sequence test | `0x506283` | Monster 0/1 index choice |
 | `battle_monster_dat_loader` | `0x507120` | Binds monster sections, including its camera collection |
 | `BS_UpdateCameraSequence` | `0x509610` | Camera-setting byte-code driver |

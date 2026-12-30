@@ -440,4 +440,4 @@ unidentified:
 | `Damage_RollPhysicalHit` | 0x492ba0 |
 | `Damage_ComputePhysicalWithHitCritRoll` | 0x492e10 |
 | `setMonsterInfoFromDatInfoSection` | 0x48bbd0 |
-| `cameraWhenDoingAction` | 0x506190 |
+| `BattleCam_PlayOpeningShot` | 0x506190 |

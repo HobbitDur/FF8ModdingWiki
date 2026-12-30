@@ -84,7 +84,7 @@ the unarmed fighters (Zell, Kiros) **5**.
 | 2 | Model geometry           | [Model geometry](../model-sections/model-geometry/)    | Identical format. The body mesh.                                                         |
 | 3 | Model animation          | [Model animation](../model-sections/model-animation/)   | Identical format. The body's animation pool (idle, walk, hit, cast poses…).              |
 | 4 | Dynamic texture data     | [Dynamic texture data](../model-sections/dynamic-texture-data/) | Identical format, present in every character — this is the **eye-blink** animation.   |
-| 5 | **Camera shots**         | [List of camera shots available](../battle-stage-x/#camera-animations-collection) | Two sets of 8 shots |
+| 5 | **Camera shots**         | [List of camera shots available](../model-sections/camera-sequence/#list-of-shots) | Two sets of 8 shots |
 | 6 | Textures                 | [Textures](../model-sections/textures/)        | Identical format (PlayStation TIMs). The body texture pages.                             |
 | 7 | Extra animation block    | [Model animation](../model-sections/model-animation/)   | A single extra animation (model-animation format) used to bind body + weapon (see below).      |
 
@@ -170,7 +170,7 @@ the extracted file:
 | 2 | Model geometry            | [Model geometry](../model-sections/model-geometry/)            | body |
 | 3 | Model animation (30)      | [Model animation](../model-sections/model-animation/)          | body |
 | 4 | Dynamic texture (eye-blink)| [Dynamic texture data](../model-sections/dynamic-texture-data/)| body |
-| 5 | Camera shots              | [List of camera shots available](../battle-stage-x/#camera-animations-collection) | body |
+| 5 | Camera shots              | [List of camera shots available](../model-sections/camera-sequence/#list-of-shots) | body |
 | 6 | **Animation sequences**   | [Animation sequences](../model-sections/animation-sequences/)  | *weapon's role* |
 | 7 | **Sounds**                | [Sounds](../model-sections/sounds/)                            | *weapon's role* |
 | 8 | **Sound sample bank**     | [Sound sample bank](../model-sections/sound-sample-bank/)      | *weapon's role* |
