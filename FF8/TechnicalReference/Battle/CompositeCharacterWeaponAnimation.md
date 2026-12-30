@@ -112,16 +112,16 @@ lockstep as described below.
 
 `Battle_QueueAnimation(entity, animID)` is the only starter for an entity's
 skeletal animation. It sets the **same** `animID` on **both** models — weapon
-first, then body — via `pre_Battle_ReadAnimation`:
+first, then body — via `Battle_StartAnimation`:
 
 ```c
 weaponAnimHeader = entity->weaponAnimHeader;
 if (weaponAnimHeader)                                  // weapon FIRST
-    pre_Battle_ReadAnimation(weaponAnimHeader, &weaponAnimHeader[1], opcode);
-return pre_Battle_ReadAnimation(&entity->anim_header, &entity->anim_cmd, opcode);
+    Battle_StartAnimation(weaponAnimHeader, &weaponAnimHeader[1], opcode);
+return Battle_StartAnimation(&entity->anim_header, &entity->anim_cmd, opcode);
 ```
 
-`pre_Battle_ReadAnimation` resets that model's `anim_cmd` (`current_frame = 0`,
+`Battle_StartAnimation` resets that model's `anim_cmd` (`current_frame = 0`,
 `total_frames` = the target animation's frame count, byte/interpolation cursors
 cleared), zeroes the skeleton's root position and all per-bone rotation deltas,
 then reads frame 0. It does this **identically** for the weapon and the body.
@@ -315,7 +315,7 @@ holds the per-action camera — neither affects the weapon.
 | `0x502D40` | `BS_RenderBattleEntity`                | Draws body then weapon; composes `base ∘ attach_transform`          |
 | `0x5095B0` | `BS_ComputeBonesWorldMatrices`         | Composes a world base onto every bone of one skeleton                |
 | `0x509520` | `Battle_QueueAnimation`                | Starts an animation index on **weapon then body** (lockstep)         |
-| `0x509440` | `pre_Battle_ReadAnimation`             | Resets one model's `anim_cmd`/skeleton for a new index, reads frame 0|
+| `0x509440` | `Battle_StartAnimation`                | Resets one model's `anim_cmd`/skeleton for a new index, reads frame 0|
 | `0x5094F0` | `AdvanceAnimationBy1AndCheckCompletion`| Per-tick advance of **weapon then body** decode                      |
 | `0x508F90` | `Battle_ReadAnimation`                 | Decodes one frame's delta rot/pos into a skeleton, rebuilds geometry |
 | `0x508C90` | `ProcessFieldEntitiesTransformation`   | Rebuilds a model's bone world matrices; sets the root bone's world translation to `model_scale × root_pos >> 8` — the weapon-placement mechanism |

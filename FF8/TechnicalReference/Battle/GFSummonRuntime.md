@@ -74,7 +74,7 @@ Runtime evidence quality varies by GF. Keep the Confidence and Runtime fields wh
 | Tonberry | `0x4E` | 90 | `0x762360` | `0x8DC540` shared | `0x7624D0` | `0x7625F9` | `0x762611` | SharedInit | 95 | PASS |
 | Eden | `0x4F` | 206 | `0xAE2DD0` | inline | `0xAE3470` | `0xAE347A` | `0xAE3681` | Atypical | 70 | Tier-3 partial |
 
-Note: Diablos has a thunk wrapper (`MAG_325_UNKNOWN` in IDA) in `MagicList_Logic`; it forwards to the real entry (unnamed in IDA, shown as `sub_654210`). See [Function addresses](#function-addresses).
+Note: Diablos has a thunk wrapper (`MAG_325_UNKNOWN` in IDA) in `MagicList_Logic`; it forwards to the real entry (`GF_325Diablos_SetupSummon`). See [Function addresses](#function-addresses).
 
 ## GF families
 
@@ -89,7 +89,7 @@ labels of the catalog above are superseded by this split.
 | Actor state machine | Siren 95, Tonberry 90, MiniMog 96, Boko 97-100 | Same engine as ordinary spells (Cure and others) | none |
 
 Creatures of the timeline families use the standard battle-entity layout (animation header at
-entity +96, `BattleAnimCmd` at +108, `pre_Battle_ReadAnimation` / `Battle_ReadAnimation`), except
+entity +96, `BattleAnimCmd` at +108, `Battle_StartAnimation` / `Battle_ReadAnimation`), except
 Doomtrain, whose model uses a statically linked private copy of the animation reader
 (`0x642490` / `0x642520`). Griever owns no animation of its own: it re-renders the real battle
 entities of slots 1 and 2. Frame parity (`dword_1D96A80`) is read only by Carbuncle's mirror pass
@@ -279,7 +279,7 @@ not.** Quezacotl is a *timeline* GF reached through a 14-byte thunk (`MAG_116_QU
 
 ```c
 au_re_Battle_ReadAnimation_6(&node[3].next, 0..2)     // 0x6574D0
-  -> pre_Battle_ReadAnimation (0x509440)
+  -> Battle_StartAnimation (0x509440)
     -> Battle_ReadAnimation (0x508F90)                // the same leaf the model gate hooks
 BS_ComputeBonesWorldMatrices((BattleAnimHeader *)(modelBuffer + 136), ...);
 ProcessFieldEntitiesTransformation((BattleAnimHeader *)(modelBuffer + 136));
@@ -337,7 +337,7 @@ with all addresses, is on [Summon Creature Models](../summon-creature-models/).
 | `SG_ODIN_ANGEL_GILGA_FLAG` | 0x1CFE97A | Global variable/data, not a function |
 | `BattleActionSequence_Tick_GF_Cinematic` | 0x50B2A0 | Reads the GF effect id and dispatches to `MagicList_Logic` (verified IDA function) |
 | `MAG_325_UNKNOWN` (Diablos `MagicList_Logic` thunk) | 0x6541E0 | Thunk that forwards to the real Diablos entry (verified IDA function) |
-| Diablos real entry (`sub_654210` in IDA) | 0x654210 | Diablos GF entry point (verified IDA function, not yet named in IDA) |
+| Diablos real entry (`GF_325Diablos_SetupSummon` in IDA) | 0x654210 | Diablos GF entry point (verified IDA function) |
 | `Effect_AddTaskAndInitFromCtx` (formerly documented as `BdLinkTask_CreateAndInitContext`) | 0x8DC540 | Shared task constructor used by multiple GFs (verified IDA function) |
 | `rollOdinAutoSummon` (formerly documented as `ZANTETSUKEN_sub_482DF0`) | 0x482E00 | Battle-start Odin roll (verified IDA function) |
 | `summonGilgaAngelStartFight` (formerly documented as `AngeloOdin_SpecialActionTick`) | 0x482F80 | Per-frame Gilgamesh/Angelo auto-action tick (verified IDA function) |

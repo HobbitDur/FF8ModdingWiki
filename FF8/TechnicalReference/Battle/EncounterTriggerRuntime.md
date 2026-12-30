@@ -176,7 +176,7 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 
 | Function | Address | Description |
 |---|---|---|
-| `Field_Encounter_RollAndSelectScene` | 0x47CA90 | Field encounter tick: increment, check, select and trigger (verified IDA function; not yet named in IDA, shown as `sub_47CA90`) |
+| `Field_Encounter_RollAndSelectScene` | 0x47CA90 | Field encounter tick: increment, check, select and trigger (named `Field_RandomEncounterStep` in IDA) |
 | `Field_Chara_UpdateEntitiesMotion` (previously documented on this page as `Field_MainStateMachineTick`) | 0x4789A0 | Field per-frame state machine that calls the encounter tick (verified IDA function) |
 | `FIELD_FORMATION_TABLE_PTR` | 0x1CF3D78 | Global variable/data, not a function |
 | `WM_Encounter_wm123456` (formerly documented as `WM_Encounter_RollAndSelectScene`) | 0x541C80 | World-map encounter tick (verified IDA function) |

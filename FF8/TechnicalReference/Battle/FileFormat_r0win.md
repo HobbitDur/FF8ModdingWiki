@@ -106,8 +106,8 @@ matching model's skeleton.
 ### Why only these six — and why the others are absent
 
 `com_id` values not present in the table — **Squall (0), Zell (1), Seifer (6), Laguna (8),
-Ward (10)** — take the fallback: `QueueChainTransformation(entity, 18)` →
-`someResetBattleStateEntity` (`0x505BC0`), which calls `doesSeqExist(entity, 18)`
+Ward (10)** — take the fallback: `AnimSeq_StartOnEntityOrChain(entity, 18)` →
+`someResetBattleStateEntity` (`0x505BC0`), which calls `AnimSeq_Exists(entity, 18)`
 (`0x505850`) and, if it exists, sets the entity's `currentAnimSeqId = 18` — i.e. it
 **plays animation sequence 18 from the character's own `dXw`/`dXc` model**. Sequence 18 is
 the character's **"Victory Animation"** (see the
@@ -115,7 +115,7 @@ the character's **"Victory Animation"** (see the
 "chain transformation / Ultimecia final form" annotation on that function is spurious — the
 code just restarts an animation sequence.)
 
-`doesSeqExist` returns true only when the sequence index is in range **and its offset word
+`AnimSeq_Exists` returns true only when the sequence index is in range **and its offset word
 is non-zero**; an empty sequence has offset 0, so it counts as *absent* and nothing plays.
 
 R0WIN.DAT therefore exists to **fill in the victory pose for exactly the characters whose
@@ -125,7 +125,7 @@ confirms the split precisely:
 | Character | In R0WIN? | Own sequence 18 (weapon/body model) |
 | --------- | --------- | ----------------------------------- |
 | Squall, Zell, Seifer, Laguna, Ward | no | a real victory animation: blink timeline → play a dedicated victory anim → hold. The played body-animation id is Squall/Zell **30**, Seifer/Ward **26**, Laguna **28** |
-| Irvine, Rinoa, Selphie, Edea, Kiros | yes | **empty** (0 bytes → `doesSeqExist` false → nothing would play) |
+| Irvine, Rinoa, Selphie, Edea, Kiros | yes | **empty** (0 bytes → `AnimSeq_Exists` false → nothing would play) |
 | Quistis | yes | a **stub** (`00 E6 FF` — just plays the idle standing anim and holds) |
 
 So the five absent characters already animate their own victory pose; the six present
@@ -235,7 +235,7 @@ per frame up to `TotalAnimationDuration = Σ(duration)×16`, with keyframe timin
 - **1 keyframe** → static hold;
 - **2 keyframes** → linear glide from the first to the second, then the second is **held**
   for its own duration;
-- **3+ keyframes** → a **natural cubic spline** through them (`sub_50D060` solves the
+- **3+ keyframes** → a **natural cubic spline** through them (`BS_Camera_SolveNaturalSplineAxis` solves the
   moments with zero second derivative at the ends, `interpolateCameraParameter` evaluates).
 
 Timing can be eased by the block control word (`bs_camera_timeOp_unk`): `0x3C1` is linear,

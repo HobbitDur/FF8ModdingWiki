@@ -26,7 +26,7 @@ program — which, notably, lives in the **weapon** file, not the body file.
 ### com id
 
 Every battle actor has a `com_id`. The value decides which loader runs
-(`sub_507080`):
+(`BattleTask_DispatchComEntityLoad`):
 
 | com id      | Actor                          | Loader                                     |
 |-------------|--------------------------------|--------------------------------------------|
@@ -203,12 +203,12 @@ so she needs no separate weapon and renders a single model.
 
 | Address    | Symbol                            | Role                                                        |
 |------------|-----------------------------------|-------------------------------------------------------------|
-| `0x507080` | `sub_507080`                      | Model-load dispatch (picks loader from com id)              |
+| `0x507080` | `BattleTask_DispatchComEntityLoad` | Model-load dispatch (picks loader from com id)              |
 | `0x5077B0` | `Battle_isLoadSquallEtc`          | Character body loader (splits the 7 sections)               |
 | `0x5079B0` | `linked_edea_sub_5079B0`          | Edea body loader                                            |
 | `0x507BF0` | `Battle_LoadWeaponry`             | Standard weapon loader (8 sections)                         |
 | `0x507E20` | `BS_LoadWeaponry_2`               | Reduced weapon loader for Zell/Kiros (5 sections)           |
 | `0x508480` | `BattleFile_CharacterLoad`        | Kicks off the actual file read into the battle file buffer  |
-| `0x507400` | `sub_507400`                      | Texture VRAM allocation (TPage/CLUT patching)               |
+| `0x507400` | `BS_RelocateTimsToTexSlots`       | Texture VRAM allocation (TPage/CLUT patching)               |
 | `0x5022C0` | `BS_BindEntityModelFromComData`   | Binds section pointers into the entity com-file data        |
 | `0x5027D0` | `initAnimationSequenceAtStartBattle` | Merges body s7 + weapon last section; queues entrance seq |

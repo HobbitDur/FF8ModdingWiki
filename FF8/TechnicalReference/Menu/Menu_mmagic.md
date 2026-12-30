@@ -51,7 +51,7 @@ Observed values across the retail file:
 **Important — what the PC executable actually reads:** the magic-menu code touches this buffer at only two places, and both mask it with `& 1`:
 
 - Drawing a magic-list row (`sub_4F7140`) — `menuUsableFlags & 1` picks the text colour: bit clear → the spell is drawn greyed-out/disabled; bit set → normal, selectable.
-- The main field magic menu (`linked_menu_magic_sub_4F02F0`) — same `& 1` test to decide whether the entry is enabled.
+- The main field magic menu (`Menu_Prog03_MagicMenu_Update`) — same `& 1` test to decide whether the entry is enabled.
 
 So on the PC port **only bit 0 (`0x01`) is consulted** — `0x03` and `0x23` are treated identically (both "usable"). The higher bits (`0x02`, `0x20`) are never read.
 
@@ -76,7 +76,7 @@ All other magic (offensive spells, buffs like Protect/Shell, Regen, etc.) have b
 
 ## Loading
 
-The file is read into a fixed buffer at menu init (`MenuReadFiles`) and re-read when the battle-command magic list is built (`sub_4C0B30`), both via `au_re_SmPcRead`. It is released by `free_all_files`.
+The file is read into a fixed buffer at menu init (`MenuReadFiles`) and re-read when the battle-command magic list is built (`sub_4C0B30`), both via `au_re_SmPcRead`. It is released by `MenuFreeFiles`.
 
 ## Relevant executable addresses (FF8_EN.exe)
 
@@ -84,7 +84,7 @@ The file is read into a fixed buffer at menu init (`MenuReadFiles`) and re-read 
 |--------|---------|------|
 | `mmagicbinbuffer`             | `0x1D2BB10` | Loaded file buffer: `mmmagicData[57]`, indexed by magic ID. |
 | `MenuReadFiles`               | `0x4A1C7A`  | Loads `mmagic.bin` into the buffer. |
-| `linked_menu_magic_sub_4F02F0`| `0x4F02F0`  | Field magic menu; tests `menuUsableFlags & 1` at `0x4F0625`. |
+| `Menu_Prog03_MagicMenu_Update`| `0x4F02F0`  | Field magic menu; tests `menuUsableFlags & 1` at `0x4F0625`. |
 | `sub_4F7140`                  | `0x4F7140`  | Draws a magic-list row; tests `menuUsableFlags & 1` at `0x4F71E9`. |
 | `sub_4C0B30`                  | `0x4C0B30`  | Rebuilds the magic list (re-reads the file). |
-| `free_all_files`              | `0x4A1EC0`  | Frees the buffer. |
+| `MenuFreeFiles`               | `0x4A1EC0`  | Frees the buffer. |

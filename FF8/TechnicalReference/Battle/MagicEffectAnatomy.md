@@ -106,7 +106,7 @@ C3_28_GF_data_pointer = MAGIC_EFFECT_LOGIC_CALLBACK(&g_MagicCastContext);
 
 It is filled in by **`BattleActionSequence_BuildMagicCastContext` (0x50AFC0)**, called by every cast
 path immediately before the init — `_MagicEffect` (0x50B190) case 3, `_MagicCast_Simple` (0x50B0C0),
-`_GF_Cinematic` (0x50B2A0), `sub_50BDC0`, `sub_50BEE0`.
+`_GF_Cinematic` (0x50B2A0), `BattleActionSequence_Tick_Duel`, `BattleActionSequence_Tick_Shot`.
 
 | Offset | Field | Type | Meaning |
 |---|---|---|---|
@@ -461,7 +461,7 @@ these blobs directly.
 
 `BdPlaySE3D(&soundDef, attr, pos)` reads a **u32 sound code** at +0 of the def
 (Firaga: 0x00049418 @0xDDD8F0) and routes it to the 3D sound path
-(`sub_46B2E0`) or, without 3D capability, `PlayWorldSound(code, attr, panFromX, 0x7F)`.
+(`Sfx_PlayBattleSound3D`) or, without 3D capability, `PlayWorldSound(code, attr, panFromX, 0x7F)`.
 The def is just that one u32; exact encoding of the code (bank/index split) is open.
 
 ### Worked patch map — Firaga director timeline constants

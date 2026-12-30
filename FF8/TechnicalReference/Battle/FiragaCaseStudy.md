@@ -156,7 +156,7 @@ their own state and return 2 when their life expires. What differs is the **mode
 | Task | Model | Motion | Blend (+28) | Life | Notes |
 |---|---|---|---|---|---|
 | `SparkParticle_Tick` @0x61CBB0 | `primModel_Spark` | fly along stored random velocity, camera-aligned via axis-angle | 48 → 240 | 20 f | colour ramps with frame (`4096−682·f`, then `682·(f−14)`) |
-| `TargetFireball_Tick` @0x61CB10 | `primModel_TargetFireball` | accelerating growth (rate `+= rate>>6` each frame) | 48 | until f33 | lives f4→33, dies when the director clears the target's active flag; `TransformCameraByShadowRotation` billboards it upright |
+| `TargetFireball_Tick` @0x61CB10 | `primModel_TargetFireball` | accelerating growth (rate `+= rate>>6` each frame) | 48 | until f33 | lives f4→33, dies when the director clears the target's active flag; `EffectSprite_SetBillboardTransform` billboards it upright |
 | `Burst_Tick` @0x61C870 | `unk_DDD208` | expands (`next -= next/12`), spun by ZYX matrix | 51 → 243 | 20 f | fades in after frame 10 (`409·(f−10)`) |
 | `FlameSwirl_Tick` @0x61C9C0 | `primModel_FlameSwirl` | rises or sinks (signed step) with a random spin | — | 24 f | two are spawned, opposite vertical drift |
 | `AreaFlame_Tick` @0x61C6B0 | `unk_DDA594` (a **sequence**) | rises from the ground, darkens with height (`160·h/2000 − 96`) | 12 | 16 f | uses `InitEffectSequenceFromData`, not a single model; has a start delay via `sequence_id` |

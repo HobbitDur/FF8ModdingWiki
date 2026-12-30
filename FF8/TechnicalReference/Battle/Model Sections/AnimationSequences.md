@@ -817,6 +817,7 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 
 - **`22` to `25`: only for Rinoa.** She throws her Blaster Edge: it flies past the target in a loop, hits it, and comes back to her hand. They draw her weapon's model: on a monster, `B0 22` crashes the game. They also apply the result, like `B2`.
 - `08` and `09` also show broken squares: their picture is not complete.
+- `26` to `28` are small 3D models instead of flat pictures, and play the game's sound 114 (0x72).
 - `01` is the same as `00`, `29` the same as `20`, and `21` is `05` in another colour.
 - `00`, `04`, `06` to `0A`, `1F` and `23` to `29` are never used by the original game.
 
@@ -855,14 +856,16 @@ An effect can use up to four palettes for its parts, and `palette` only replaces
 
 The light and the sound of an entity that casts. **It does not start the magic**: see [launching a magic](#launching-a-magic).
 
-| `kind` | Light                                                                         |
-|--------|-------------------------------------------------------------------------------|
-| `00`   | Magic of a character or a boss: blue stars, green flames                      |
-| `01`   | GF: bubbles. Forced for the summons played like a spell (abilities 15 and 70) |
-| `02`   | Limit break: golden beams                                                     |
-| `03`   | Blue beams. Only Zell, before the end of his Duel (sequence 28)               |
-| `04`   | Magic of a monster: green sparkles on its bones                               |
-| `05`   | The same as `04`, twice as big. Never used by the original game               |
+| `kind` | Light                                                                         | Sounds of the game |
+|--------|-------------------------------------------------------------------------------|--------------------|
+| `00`   | Magic of a character or a boss: blue stars, green flames                      | 5 and 6            |
+| `01`   | GF: bubbles. Forced for the summons played like a spell (abilities 15 and 70) | 7 and 8            |
+| `02`   | Limit break: golden beams                                                     | 22 and 23          |
+| `03`   | Blue beams. Only Zell, before the end of his Duel (sequence 28)               | 22 and 23          |
+| `04`   | Magic of a monster: green sparkles on its bones                               | 19 and 20          |
+| `05`   | The same as `04`, twice as big. Never used by the original game               | 19 and 20          |
+
+The size of `00` to `03` follows the radius of the caster's model.
 
 ![The six lights of A5, 00 to 05, on Raijin]({{site.baseurl}}/assets/animseq/op_a5_lights.jpg)
 

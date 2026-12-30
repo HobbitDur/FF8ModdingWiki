@@ -41,7 +41,7 @@ An animation stores its frame count on **one byte**, and `BattleAnimCmd.current_
 
 ### 128 frames — the Slow limit
 
-When an animation starts while the entity is slowed, `pre_Battle_ReadAnimation` sets
+When an animation starts while the entity is slowed, `Battle_StartAnimation` sets
 `total_frames = 2 * nbFrames - 1` **in an 8 bit register**:
 
 ```
@@ -83,7 +83,7 @@ The chaining is seamless because of how the engine counts ticks: an animation of
 occupies exactly N ticks, and the tick where it completes **draws nothing** —
 `Battle_ReadAnimation` returns COMPLETE before rebuilding the geometry, the sequence VM
 runs in that same tick, reaches the op code of the next part, and
-`pre_Battle_ReadAnimation` displays *its* frame 0. Part 1's last frame and part 2's first
+`Battle_StartAnimation` displays *its* frame 0. Part 1's last frame and part 2's first
 frame are therefore consecutive ticks, exactly as they would be inside a single animation.
 
 The original animation keeps the first part and the other parts are appended at the end of
@@ -235,7 +235,7 @@ Monsters absent from the table convert as-is at both frame rates.
 
 | Name | Address | Description |
 |---|---|---|
-| `pre_Battle_ReadAnimation` | `0x509440` | Animation start; `total_frames = 2n-1` in a byte when SLOW (`0x509482`) |
+| `Battle_StartAnimation`    | `0x509440` | Animation start; `total_frames = 2n-1` in a byte when SLOW (`0x509482`) |
 | `Battle_ReadAnimation` | `0x508F90` | Per-call delta reader; returns COMPLETE at `current_frame >= total_frames` |
 | `Battle_QueueAnimation` | `0x509520` | Applies Slow/Haste only when `currentAnimSeqId == basedAnimSeq` |
 | `AnimSeq_DispatchActionOpcode` | `0x504BB0` | Sequence op codes: bare `< 0x80` pauses, `A0` does not, `A3` sets the base sequence |

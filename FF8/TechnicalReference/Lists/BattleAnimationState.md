@@ -68,7 +68,7 @@ Bits not listed have no identified engine use.
 
 At battle start every entity plays **sequence 8** (battle entrance) and the idle fallback (`basedAnimSeq`) defaults to **1**.
 
-When a sequence ends (`A2`) with nothing queued, **monsters** return to `basedAnimSeq`; **characters** (com_id &lt; 0x10) pick by animation status (`analyse_animation_status`), in this priority order:
+When a sequence ends (`A2`) with nothing queued, **monsters** return to `basedAnimSeq`; **characters** (com_id &lt; 0x10) pick by animation status (`BattleEntity_GetStatusSequence`), in this priority order:
 
 | Sequence | Played when |
 |----------|-------------|
@@ -84,5 +84,5 @@ When a sequence ends (`A2`) with nothing queued, **monsters** return to `basedAn
 | Function | Address | Description |
 |---|---|---|
 | `getAnimMaskFromStatus` | 0x509BA0 | Refreshes anim_status bits from entity statuses |
-| `analyse_animation_status` | 0x509C10 | Picks the fallback sequence for a character entity |
+| `BattleEntity_GetStatusSequence` | 0x509C10 | Picks the fallback sequence for a character entity |
 | `BattleActionSequence_Tick_MagicCast` | 0x50A9A0 | Magic-cast action driver: case 3 (0x50AAF0) sets flag 0x010, case 4 (0x50AB47) waits for flag 0x020 then launches the effect logic callback |

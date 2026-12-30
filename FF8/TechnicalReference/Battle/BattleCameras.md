@@ -99,7 +99,7 @@ four-byte ability entry stored in the DAT.
 | `+0x04` | `u16` | `abilityId` | Command-dependent ID or internal sentinel; formerly `word_1D280C8` |
 | `+0x06` | `u16` | `effectId` | Visual-effect ID; formerly `unk6` plus the incorrectly separate `slotId` byte |
 | `+0x08` | pointer | `targetData` | Per-target result records |
-| `+0x0C` | pointer-sized | `attackSequenceResultArray` | Existing IDA name; the command builder stores the action-name text pointer here, later used by `AnimSeqBB_handleText` |
+| `+0x0C` | pointer-sized | `attackSequenceResultArray` | Existing IDA name; the command builder stores the action-name text pointer here, later used by `AnimSeqBB_PrintActionText` |
 | `+0x10` | `u8` | `target_count` | Number of targets for this action |
 | `+0x11` | `u8` | `actionCountMinus1` | Action-chain count minus one, used from the first record |
 | `+0x12` | `u8` | `dword_1D280D8_03` | Unknown; likely tail alignment padding |
@@ -137,7 +137,7 @@ opening camera and actor cues, then invokes the effect initializer at `0x50AC25`
 
 ### Whether an opening shot is enabled
 
-Before choosing an index, `sub_505F00` decides whether to request an opening camera.
+Before choosing an index, `BattleCam_ShouldPlayOpeningShot` decides whether to request an opening camera.
 
 For ordinary Magic it requires an enabled internal camera-control state and a non-null
 actor camera collection. Its frequency calculation (`au_re_BS_GetRandomCamera_Probably`)
@@ -457,7 +457,7 @@ the region. A patch made for one language's addresses does not fit the others.
 | `BS_Camera_ReadAnimation` | `0x503C70` | Reads a camera block; initial `0xFFFF` ends it |
 | `updateBattleCamera` | `0x504060` | Camera VM, tasks, render-facing output, return view |
 | `someResetBattleStateEntity` | `0x505BC0` | Starts an actor sequence without replacing its saved base |
-| `sub_505F00` | `0x505F00` | Opening-camera request gate |
+| `BattleCam_ShouldPlayOpeningShot` | `0x505F00` | Opening-camera request gate |
 | `au_re_BS_GetRandomCamera_Probably` | `0x5060E0` | Shared-branch frequency and encounter/model exclusions |
 | `cameraWhenDoingAction` | `0x506190` | Per-command opening-camera selection |
 | Monster base/sequence test | `0x506283` | Monster 0/1 index choice |
@@ -474,6 +474,6 @@ the region. A patch made for one language's addresses does not fit the others.
 | `Magic_EffectEnd_ResetCameraAndEntityFlags` | `0x50AED0` | Conditional return and cleanup |
 | `Magic_GetIDLoad` | `0x50AF20` | Resolves the visual-effect implementation |
 | `BattleTask68_LoadActionContext` | `0x50BF90` | Loads action/target context |
-| `computeAnimationSequence` | `0x50DB40` | Shared VM: op codes `C0`-`F3` |
+| `AnimSeq_RunOpcodes`       | `0x50DB40` | Shared VM: op codes `C0`-`F3` |
 | `MagicList_Logic` | `0xC81774` | Effect initializers, indexed by `effectId - 1` |
 | First / last static effect track | `0xCD09F0` / `0x1642D70` | Effect camera tracks (`MAGnnn_<EFFECT>_cameraAnim`) |

@@ -73,7 +73,7 @@ There is exactly one hardcoded exception: **encounter ID 33** (2× G-Soldier, Do
 
 1. `FFBattleDirector_battleLoop` loads the 128-byte encounter record into `CURRENT_ENCOUNTER_DATA_SCENE_OUT` via `ReadSceneOutFileForSpecificEncounter`.
 2. During stage init, the per-stage handler (`BS_StageXXX`) receives the *load camera* command and calls `BS_CameraInit`, which picks main/secondary as described above and stores the byte into **camera-VM variable 0** (`CURRENT_CAMERA_ANIMATION`). It then resolves the stage .x camera section pointers (camera settings + animation collection) via `BS_GetCameraHeaderPointers` (renamed from `BS_GetCameraAnimPointers`).
-3. Every frame, `updateBattleCamera` → `BS_UpdateCameraSequence` executes the stage's *camera settings* byte-code with the shared animation-sequence VM (`computeAnimationSequence` — the same VM used by [monster animation sequences](../monster-file/) and [camera sequences](../model-sections/camera-sequence/)). Stage camera scripts start with camera opcode `05 00` = "play the camera animation whose ID is read from camera variable 0" — i.e. the scene.out byte.
+3. Every frame, `updateBattleCamera` → `BS_UpdateCameraSequence` executes the stage's *camera settings* byte-code with the shared animation-sequence VM (`AnimSeq_RunOpcodes` — the same VM used by [monster animation sequences](../monster-file/) and [camera sequences](../model-sections/camera-sequence/)). Stage camera scripts start with camera opcode `05 00` = "play the camera animation whose ID is read from camera variable 0" — i.e. the scene.out byte.
 4. `BS_GetCameraAnimationPointer` decodes the byte: `set = (id >> 4) & 0xF` (bounds-checked against `NumOfSets`), `anim = id & 7`, resolves the animation's relative pointer inside the stage file and spawns the `ProcessCameraAnimation` task that plays it.
 
 After the intro animation ends, this byte has no further effect. Mid-battle opening shots are selected per action by `cameraWhenDoingAction`; visual effects can then start separate camera scripts or tasks. Camera variable 0 carries script context and is not always the actual opening-camera index (the monster Magic branch stores marker 8 while selecting actor camera 0 or 1). See [Battle Cameras](../battle-cameras/) for the complete path.
@@ -185,6 +185,6 @@ Using a value lower than 0x10 for an enemy ID will crash the game on battle star
 | `BS_GetCameraHeaderPointers` (formerly documented as `BS_GetCameraAnimPointers`) | 0x509970 | Resolves the stage .x camera section pointers (verified IDA function) |
 | `updateBattleCamera` | 0x504060 | Per-frame camera driver (verified IDA function) |
 | `BS_UpdateCameraSequence` | 0x509610 | Executes the camera settings byte-code (verified IDA function) |
-| `computeAnimationSequence` | 0x50DB40 | Shared animation-sequence VM (verified IDA function) |
+| `AnimSeq_RunOpcodes`       | 0x50DB40 | Shared animation-sequence VM (verified IDA function) |
 | `BS_GetCameraAnimationPointer` | 0x503520 | Decodes the camera byte into an animation pointer (verified IDA function) |
 | `cameraWhenDoingAction` | 0x506190 | Mid-battle per-action camera selection (verified IDA function) |

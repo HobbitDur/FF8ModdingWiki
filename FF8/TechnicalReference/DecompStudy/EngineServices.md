@@ -18,7 +18,7 @@ Every file access goes through a **virtual file layer** (`FILE_HANDLE_TABLE`): `
 
 * An opened archive (`struc_flfifs`) holds the `.fl` path list (loaded as a token list), the open `.fs` data file and the `.fi` index buffer. An FI record is 12 bytes: `{u32 uncompressedSize, u32 fsOffset, u32 compression}`. FL lines are matched case-insensitively.
 * Compression 1 = **LZSS** (`Archive_LZSSDecompress`, 12-bit window with base offset 0xFEE, run length 3–18, out-of-window bytes read as zero, stream prefixed by a u32 size). A compressed file is decompressed **whole** on first read and cached on the handle.
-* A static configuration table (800-byte stride, kind ids in `ARCHIVE_KIND_TABLE`) maps path substrings to archives. Kind 0 (FIELD) is special: field sub-archives are **nested** — the requested sub-archive's `.fi/.fl/.fs` are extracted from `field.fs` into `<CurrentDir>\temp.fi/.fl/.fs` (cached per subfolder) and then opened as a normal archive. Other kinds open their archive directly.
+* A static configuration table (800-byte stride, kind ids in `ARCHIVE_CONFIG_TABLE`) maps path substrings to archives. Kind 0 (FIELD) is special: field sub-archives are **nested** — the requested sub-archive's `.fi/.fl/.fs` are extracted from `field.fs` into `<CurrentDir>\temp.fi/.fl/.fs` (cached per subfolder) and then opened as a normal archive. Other kinds open their archive directly.
 * Path table: `CopyDataPathsStrings` builds 260-byte-stride entries — app root, `Data\`, then per-folder paths (Sound, Music, Menu, Battle, Field, world Data root `PATH_DATA_DIR`). World paths pass through `getWorldFsPath`, which implements the 2-character `;x` elision used to strip language tags from stored paths.
 
 ## Frame timing
@@ -65,7 +65,7 @@ Debug key combos (raw DIK state, held 5 frames), handled by `InputKeyboardResetC
 | `Archive_ReadFileData` | 0x40F52C | Reads raw or LZSS-compressed archive data |
 | `Archive_LZSSDecompress` | 0x40F852 | LZSS decompressor |
 | `Archive_LoadFlPathList` | 0x428B6E | Loads an .fl path list |
-| `Archive_FL_GetPathByIndex` | 0x428C1A | Resolves an FL token index to its path |
+| `TokenList_GetToken`        | 0x428C1A | Resolves an FL token index to its path |
 | `IO_OpenFile` | 0x40E33A | Disk-or-archive path resolution |
 | `File_WriteBufferToDisk` | 0x40EB71 | Writes a buffer to disk (temp.* extraction) |
 | `Input_ProcessInput` | 0x467D10 | Polls keyboard/mouse/joysticks and builds pad state |

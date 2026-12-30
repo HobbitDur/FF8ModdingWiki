@@ -75,7 +75,7 @@ Node `TaskNodeFireFlame`. Waits `start_delay` frames (`rand%6 + 2×i` — stagge
 lives **16 frames**, drawing **two sprites** each frame:
 
 1. **The flame** — `MAG002_FIRE_flameSprite`, `frame_index = frame` (a straight 16-keyframe
-   animation), billboarded via `TransformCameraByShadowRotation(pos, scale, −(scale>>4))` — the
+   animation), billboarded via `EffectSprite_SetBillboardTransform(pos, scale, −(scale>>4))` — the
    lean angle derived from the random scale, so no two flames tilt alike.
 2. **The ground light pool** — `MAG002_FIRE_groundGlowSprite` rotated 90° flat
    (`BuildRotationMatrixFromAngles((1024,0,0))`), scaled `(scale, 1.0, scale)`, with caller RGB

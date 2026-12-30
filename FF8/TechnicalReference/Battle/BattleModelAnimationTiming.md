@@ -61,7 +61,7 @@ With `SLOW` set, `Battle_ReadAnimation` behaves as follows (verified in disassem
   is 0**; the counter toggles 0↔1 every call. Net effect: each delta frame is read twice,
   as two halves, across two consecutive calls;
 - `current_frame` increments every call — and the accounting is exact because
-  `pre_Battle_ReadAnimation` sets **`total_frames = 2*nbFrames − 1`** when SLOW is set
+  `Battle_StartAnimation` sets **`total_frames = 2*nbFrames − 1`** when SLOW is set
   at animation start: 1 full call for frame 0 + 2 calls for each of the nbFrames−1 delta
   frames = 2·nbFrames−1 calls, so completion lands exactly when the stream is consumed.
 
@@ -76,21 +76,21 @@ by the frame-0 absolute read).
 `anim_status` (Slow/Haste status bits) on **every animation start** — and only when
 `currentAnimSeqId == basedAnimSeq`, i.e. the idle/base loop. Attack choreography never
 runs with SLOW/FAST in vanilla. The weapon `BattleAnimCmd` receives a copy of bits 0–1,
-then `pre_Battle_ReadAnimation` (re)initializes both weapon and entity anim state.
+then `Battle_StartAnimation` (re)initializes both weapon and entity anim state.
 
 Call graph (entity skeletal animations only):
 
 ```
 AnimSeq VM (opcode < 0x80, opcode A0, idle restart)
     └─ Battle_QueueAnimation          ← the ONLY entity animation starter
-         └─ pre_Battle_ReadAnimation  (reset state; total_frames ×2−1 if SLOW)
+         └─ Battle_StartAnimation  (reset state; total_frames ×2−1 if SLOW)
               └─ Battle_ReadAnimation
 AnimSeq_UpdateEntityPerFrame (per tick)
     └─ AdvanceAnimationBy1AndCheckCompletion
          └─ Battle_ReadAnimation      (weapon then entity)
 ```
 
-`pre_Battle_ReadAnimation` / `Battle_ReadAnimation` are **also** called directly by
+`Battle_StartAnimation` / `Battle_ReadAnimation` are **also** called directly by
 magic/GF effect model animators (dozens of `MAG_*` functions) and by battle stage model
 code (`BS_ReadGeometry`, `BS_RenderRelated`, `BS_ChangeStage`) — those anim_cmds never
 pass through `Battle_QueueAnimation`, which matters when hooking.
@@ -146,8 +146,8 @@ entity animation start gives native speed, native duration and **genuinely smoot
 Hooking notes (FF8 2000 US/EN 1.2):
 
 - Set the policy inside `Battle_QueueAnimation` — after its status logic, before its
-  `pre_Battle_ReadAnimation` calls (which read the flag to double `total_frames`). A
-  wrapper flag ("inside queue-animation") lets a `pre_Battle_ReadAnimation` hook apply
+  `Battle_StartAnimation` calls (which read the flag to double `total_frames`). A
+  wrapper flag ("inside queue-animation") lets a `Battle_StartAnimation` hook apply
   the policy to exactly the entity+weapon anim_cmds and nothing else.
 - Effect and stage model animations do not pass through `Battle_QueueAnimation`; they
   need their existing pacing (effect frame-hold / hold-gate) left in place. Never hold a
@@ -223,7 +223,7 @@ vanilla animation is 128 frames or shorter.
 | Name | Address | Description |
 |---|---|---|
 | `Battle_ReadAnimation` | `0x508F90` | Per-call delta reader (SLOW/FAST logic inside) |
-| `pre_Battle_ReadAnimation` | `0x509440` | Animation start: resets state, `total_frames = 2n−1` if SLOW |
+| `Battle_StartAnimation`    | `0x509440` | Animation start: resets state, `total_frames = 2n−1` if SLOW |
 | `Battle_QueueAnimation` | `0x509520` | Entity animation starter; applies Slow/Haste status to flags |
 | `AdvanceAnimationBy1AndCheckCompletion` | `0x5094F0` | Per-tick advance (weapon + entity) |
 | `AnimSeq_UpdateEntityPerFrame` | `0x504290` | Choreography VM driver |

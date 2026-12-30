@@ -352,7 +352,7 @@ buttons through the key config, and 0x30–0x3F draw sprite `NN + 80`. The table
 
 Valid entries stop at `0x7E` and unrelated strings follow, so the table cannot grow in place.
 Its four readers — `Text_IconCodeToSpriteId` (0x49F930), `calculateTextDimension`,
-`sub_4A1200` and `Text_RenderGlyphs` — only check `NN >= 0x40` and index with a
+`Menu_DrawBookText` and `Text_RenderGlyphs` — only check `NN >= 0x40` and index with a
 zero-extended byte; there is no upper bound.
 
 ### Icon sprite ids

@@ -97,7 +97,7 @@ timelines.
 
 | Name                                      | FF8_EN.exe | Role                                                                    |
 |-------------------------------------------|------------|-------------------------------------------------------------------------|
-| `QueueTextureAnimation`                   | 0x50C780   | Copies sprite N of an entry onto its destination (VRAM blit)            |
+| `BattleModel_CopyTextureSprite`           | 0x50C780   | Copies sprite N of an entry onto its destination (VRAM blit)            |
 | `AnimSeq80_StepDynamicTextureAnim`        | 0x50C950   | Opcode `80`                                                             |
 | `AnimSeq80_ScrollDynamicTexture`          | 0x50C860   | Opcode `80`, scroll mode                                                |
 | `AnimSeq9F_UpdateTextureToggleTimeline`   | 0x5057D0   | Opcode `9F` timeline task                                               |
