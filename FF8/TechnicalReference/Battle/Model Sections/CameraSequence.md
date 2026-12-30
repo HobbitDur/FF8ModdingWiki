@@ -90,6 +90,8 @@ Shots are stored in sets of 8. In a shot number, the first hexadecimal digit is 
 | [`0A` - `BF`](#op-0a) | Back at once, then end             |
 | [`C0` - `F3`](#op-c0) | Calculations and jumps             |
 
+The original scripts never use `04`, `07`, `09`, nor `0A` to `BF`.
+
 ### `00 XX`: play a shot
 {: #op-00 .no_toc }
 
@@ -141,8 +143,6 @@ Go back to the return view in XX frames, fast at first and slower at the end.
 
 **Wait for the end of the shot before `04`.** If the shot is still running, the camera glides to the return view, then jumps back to the shot (last row).
 
-No original script uses it; it was run in the game from a test stage script.
-
 ### `05 XX`: play the shot of a variable
 {: #op-05 .no_toc }
 
@@ -163,14 +163,14 @@ Used by the stages and 152 effects.
 
 Set flag 0x8000: the camera goes back to the return view when the effect ends. While the player is choosing a target on the models, the battle goes back to the return view, unless this flag is set.
 
-In the game, only the flag changes: nothing moves at that moment. Used by 3 effects.
+Only the flag changes: nothing moves at that moment. Used by 3 effects.
 
 ### `07`: undo 06
 {: #op-07 .no_toc }
 
 Clear flag 0x8000.
 
-In the game, only the flag changes. No original script uses it; it was run in the game from a test stage script.
+Only the flag changes.
 
 ### `08`: back to the return view at once
 {: #op-08 .no_toc }
@@ -190,16 +190,12 @@ Used by 62 effects, for example for Double and Triple.
 
 XX is skipped, and the next opcode runs on the same frame.
 
-No original script uses it; it was run in the game from a test stage script.
-
 ### `0A` to `BF`: back at once, then end
 {: #op-0a .no_toc }
 
 Like `08` then `02`: they all run the same code.
 
 ![Shot 1 plays, stays at its end, and 0A brings the return view back at once]({{site.baseurl}}/assets/animseq/cam_0a.jpg)
-
-`0A` was run in the game from a test stage script: the opcodes after it never ran. No original script uses them.
 
 ### `C0` to `F3`: calculations and jumps
 {: #op-c0 .no_toc }

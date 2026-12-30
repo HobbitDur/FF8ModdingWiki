@@ -252,8 +252,6 @@ Set the "animation finished" flag (0x004): the next `A0 XX` restarts XX even if 
 
 <video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a4.jpg" src="{{site.baseurl}}/assets/animseq/vid_a4.mp4"></video>
 
-The original game never uses it; this was run in the game with a test sequence.
-
 ### `BA`: skip one frame of the animation
 {: #op-ba .no_toc }
 
@@ -417,8 +415,6 @@ Fade out model part XX in 15 frames. It then **stays hidden**, until `E5 0x20` s
 ![Opcode 81 on Raijin's staff: it glows, fades in one second and stays hidden]({{site.baseurl}}/assets/animseq/op_81.jpg)
 
 <video controls muted loop playsinline preload="none" width="420" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_81.jpg" src="{{site.baseurl}}/assets/animseq/vid_81.mp4"></video>
-
-The original game never uses it; this was run in the game with a test sequence.
 
 ### `85`: show the selection cursor again
 {: #op-85 .no_toc }
@@ -756,8 +752,6 @@ Apply the result to the current target, without going to the next one.
 
 **Trap: never apply the result twice to the same target.** Here `B7` then `B2` both hit Quistis: the screen counts the damage twice (33 HP), but the game only once (267 HP).
 
-The original game never uses it; this was run in the game with a test sequence.
-
 ### `AF XX`: start a sequence on the target
 {: #op-af .no_toc }
 
@@ -868,7 +862,7 @@ The original game only uses `64` to `67`, in the final fight.
 | `66` | Stage 142: trail, shake the picture, sky even faster         |
 | `67` | Stage 142: stop it                                           |
 
-`64` to `67` are read in the code: a test on Ultimecia junctioned with Griever showed no difference on screen.
+What `64` to `67` do comes from the code only: no difference was seen on screen.
 
 **Example** (Griever, c0m122, sequence 18): `83 64`. Start the colour effect of the stage.
 
@@ -1106,8 +1100,6 @@ Set combat flag 0x40. Nothing was found that reads it, and nothing shows on scre
 
 They are skipped, and the next opcode runs on the same frame. `BC` has one parameter, the others none.
 
-The original game never uses it; this was run in the game with a test sequence.
-
 ## Calculations
 
 - [`C0` to `C3`: set the value](#op-c0)
@@ -1123,8 +1115,7 @@ The original game never uses it; this was run in the game with a test sequence.
 
 A sequence has one **current value**. `C0` to `E3` change it, the jumps test it, and `E5` writes it to a variable.
 
-Each operation has 4 opcodes, one per kind of parameter. All of them were run in the game, and gave the results below. In the examples,
-variable 1 is 30. An unsigned byte goes from 0 to 255, a signed one from -128 to 127: `C8` is 200 or -56.
+Each operation has 4 opcodes, one per kind of parameter. In the examples, variable 1 is 30. An unsigned byte goes from 0 to 255, a signed one from -128 to 127: `C8` is 200 or -56.
 
 `C3 0F C5 64 E5 0F` = variable 0x0F + 100.
 
@@ -1235,8 +1226,6 @@ The result has the sign of the value: -999 % 200 = -199.
 
 It was meant to put the value to 0, but it never moves on to the next byte: **the game hangs**. Use `C1 00`.
 
-Tested in the game: it stopped responding at this opcode.
-
 ## Jumps
 
 - [`E6 XX`, `ED XX XX`: jump always](#op-e6)
@@ -1264,8 +1253,6 @@ Each condition has two opcodes: the first one jumps up to 127 bytes away, the se
 
 **Example** (GIM52A, sequence 1): `E6 FF`. 1 byte back: the animation before it plays for ever.
 
-The original game never uses `ED`; it was run in the game.
-
 ### `E7 XX`, `EE XX XX`: jump if value > 0
 {: #op-e7 .no_toc }
 
@@ -1275,16 +1262,12 @@ The original game never uses `ED`; it was run in the game.
 
 **Example** (Squall, sequence 22): `E7 F7`. 9 bytes back while the counter is above 0: a loop.
 
-The original game never uses `EE`; it was run in the game.
-
 ### `E8 XX`, `EF XX XX`: jump if value >= 0
 {: #op-e8 .no_toc }
 
 | Value | -5 | 0     | 5     |
 |-------|----|-------|-------|
 |       | -  | jumps | jumps |
-
-The original game never uses `EF`; it was run in the game.
 
 ### `E9 XX`, `F0 XX XX`: jump if value == 0
 {: #op-e9 .no_toc }
@@ -1295,8 +1278,6 @@ The original game never uses `EF`; it was run in the game.
 
 **Example** (GIM52A, sequence 11): `E9 0C`. 12 bytes further when the effect has not sent its signal, see [useful pieces](#useful-pieces).
 
-The original game never uses `F0`; it was run in the game.
-
 ### `EA XX`, `F1 XX XX`: jump if value != 0
 {: #op-ea .no_toc }
 
@@ -1306,8 +1287,6 @@ The original game never uses `F0`; it was run in the game.
 
 **Example** (Squall, sequence 8): `EA 06`. 6 bytes further when variable 0x22 is not 1.
 
-The original game never uses `F1`; it was run in the game.
-
 ### `EB XX`, `F2 XX XX`: jump if value <= 0
 {: #op-eb .no_toc }
 
@@ -1315,16 +1294,12 @@ The original game never uses `F1`; it was run in the game.
 |-------|-------|-------|---|
 |       | jumps | jumps | - |
 
-The original game never uses `F2`; it was run in the game.
-
 ### `EC XX`, `F3 XX XX`: jump if value < 0
 {: #op-ec .no_toc }
 
 | Value | -5    | 0 | 5 |
 |-------|-------|---|---|
 |       | jumps | - | - |
-
-The original game uses neither of them; both were run in the game.
 
 ## Variables
 
@@ -1517,7 +1492,7 @@ for a monster that opens or lies down. Add 0x80 to the bone number for its tip i
 | `E5 34`                                  | Gesper, 14               | Lift the target, then put it down                               |
 | `C3 37 E5 7F C1 00 CB 7F EA 22`          | Jelleye, 8               | Skip its entrance if it is invisible                            |
 
-**Never used by the original game.** 0x05, 0x06, 0x13 to 0x16, 0x1A, 0x1B, 0x28, 0x30, 0x31, 0x36, and 0x78 to 0x7D. These were read in the game:
+**Never used by the original game.** 0x05, 0x06, 0x13 to 0x16, 0x1A, 0x1B, 0x28, 0x30, 0x31, 0x36, and 0x78 to 0x7D. What some of them give:
 
 | Bytes                  | What                                                               | Result                                                                                         |
 |------------------------|--------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
