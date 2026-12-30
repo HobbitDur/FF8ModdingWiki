@@ -213,16 +213,16 @@ jumps `EC` to `F3`.
 - [`A4`: mark the animation as finished](#op-a4)
 - [`BA`: skip one frame of the animation](#op-ba)
 
-The flags are the [battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag). In the pictures, "hide" is `C1 FE E5 20`, which hides Raijin's staff, and 03 is his fall.
+The flags are the [battle state controller flags]({{site.baseurl}}/technical-reference/list/battle-animation-state/#battle-state-controller-flags-some_flag). In the pictures, "hide" is `C1 FE E5 20`, which hides Raijin's staff. His animation 06 spins the staff above his head, and 03 is his fall.
 
 ### `00` to `7F`: play an animation and wait
 {: #op-00 .no_toc }
 
-Play this [animation](../model-animation/) and wait for its end.
+Play this [animation](../model-animation/) and wait for its end: the next opcodes only run afterwards.
 
-![03 then hide: the staff disappears after the fall. A0 03 then hide: it disappears at once]({{site.baseurl}}/assets/animseq/op_a0.jpg)
+![06 then hide: Raijin spins his staff, which disappears after the animation. A0 06 then hide: his hands are empty during the whole animation]({{site.baseurl}}/assets/animseq/op_a0.jpg)
 
-<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
+<video controls muted loop playsinline preload="none" width="776" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
 
 **Example** (GIM52A, sequence 11): `06`. Play animation 06 and wait for its end.
 
@@ -235,11 +235,11 @@ Play animation XX **without waiting**: the next opcodes run at once, so the sequ
 |-----------|-------------------------|
 | XX        | Number of the animation |
 
-![03 then hide: the staff disappears after the fall. A0 03 then hide: it disappears at once]({{site.baseurl}}/assets/animseq/op_a0.jpg)
+![06 then hide: Raijin spins his staff, which disappears after the animation. A0 06 then hide: his hands are empty during the whole animation]({{site.baseurl}}/assets/animseq/op_a0.jpg)
 
-<video controls muted loop playsinline preload="none" width="736" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
+<video controls muted loop playsinline preload="none" width="776" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_a0.jpg" src="{{site.baseurl}}/assets/animseq/vid_a0.mp4"></video>
 
-Second row: the staff is hidden at the start of the fall, not at its end.
+Second row: the opcodes after `A0 06` run at once, so the staff is already hidden while he spins it. With `06` alone (first row), they wait for the end of the animation.
 
 **Example** (Abyss Worm, sequence 14): `A0 10` `B9 13`. Play animation 10, and go on 19 frames later while it plays.
 
