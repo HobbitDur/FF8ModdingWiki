@@ -803,6 +803,16 @@ There are 42 effects, `00` to `29`. A higher number reads outside the table.
 
 <video controls muted loop playsinline preload="none" width="1248" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_hit_effects.jpg" src="{{site.baseurl}}/assets/animseq/vid_hit_effects.mp4"></video>
 
+**`0B` to `13` and `1D` are slashes and claws:** without an angle they are flat streaks, so give them one. Here with `A0`, the angle of the G-Soldier's sword (`B4 0B 01 A0`):
+
+![Effects 0B to 13 and 1D turned by A0: one, two or three diagonal slashes]({{site.baseurl}}/assets/animseq/hit_slashes.jpg)
+
+The G-Soldier's attack itself, at half speed. The slash goes the other way because the camera is on the other side: the game then mirrors the effect.
+
+<video controls muted loop playsinline preload="none" width="640" style="max-width:100%" poster="{{site.baseurl}}/assets/animseq/vid_hit_gsoldier.jpg" src="{{site.baseurl}}/assets/animseq/vid_hit_gsoldier.mp4"></video>
+
+**Example** (G-Soldier, c0m071, sequence 12): `B4 0B 01 A0`. One yellow slash on the hit bone of the target, turned by A0 (225 degrees).
+
 - **`22` to `25`: only for Irvine.** They are his gunshot, on the target. They need the data of his gun: on a monster, `B0 22` crashes the game. They also apply the result, like `B2`.
 - `08` and `09` also show broken squares: their picture is not complete.
 - `01` is the same as `00`, `29` the same as `20`, and `21` is `05` in another colour.
@@ -819,7 +829,7 @@ There are 42 effects, `00` to `29`. A higher number reads outside the table.
 | 0x40                   | Three more `int16`: its place around the entity (x, y, z)                                                                                                                                   |
 | none of 0x08/0x10/0x40 | On the hit bone of the entity, the one of [variable 0x1D](#bones-of-the-effects-0x1d-and-0x1e)                                                                                              |
 
-![Angle and size on effect 0C, colour on effect 18]({{site.baseurl}}/assets/animseq/hit_params.jpg)
+![Angle on effect 1D, size and colour on effect 18]({{site.baseurl}}/assets/animseq/hit_params.jpg)
 
 **Example** (Grendel, c0m053, sequence 13): `B4 1D 03 CA 0B`. Effect 1D on the hit bone of the target, turned by CA (284 degrees), at 0B / 10 of its size (two thirds).
 
@@ -847,6 +857,8 @@ Start the effect of the action.
 | `05`   | Like `04`                                                            |
 
 ![A5 00: Fire. A5 01: Brothers. A5 02: Renzokuken]({{site.baseurl}}/assets/animseq/op_a5.jpg)
+
+**Keep it when you rewrite the sequence of a magic attack:** the effect deals the damage and ends the action. Without `A5`, the battle waits for it forever.
 
 **Example** (GIM52A, sequence 11): `A5 04`. Start the magic effect of a monster.
 
