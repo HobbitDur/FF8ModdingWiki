@@ -75,20 +75,20 @@ Shots are stored in sets of 8. In a shot number, the first hexadecimal digit is 
 
 ### List of the opcodes
 
-| Opcode                | What for                           |
-|-----------------------|------------------------------------|
-| [`00`](#op-00)        | Play a shot                        |
-| [`01`](#op-01)        | Wait for the next frame            |
-| [`02`](#op-02)        | End of the script                  |
-| [`03`](#op-03)        | Save the return view               |
-| [`04`](#op-04)        | Glide back to the return view      |
-| [`05`](#op-05)        | Play the shot of a variable        |
-| [`06`](#op-06)        | Come back at the end of the effect |
-| [`07`](#op-07)        | Undo 06                            |
-| [`08`](#op-08)        | Back to the return view at once    |
-| [`09`](#op-09)        | Nothing                            |
-| [`0A` - `BF`](#op-0a) | Back at once, then end             |
-| [`C0` - `F3`](#op-c0) | Calculations and jumps             |
+| Opcode                | What for                                        |
+|-----------------------|-------------------------------------------------|
+| [`00`](#op-00)        | Play a shot                                     |
+| [`01`](#op-01)        | Wait for the next frame                         |
+| [`02`](#op-02)        | End of the script                               |
+| [`03`](#op-03)        | Save the return view                            |
+| [`04`](#op-04)        | Glide back to the return view                   |
+| [`05`](#op-05)        | Play the shot of a variable                     |
+| [`06`](#op-06)        | Keep the shot while the player chooses a target |
+| [`07`](#op-07)        | Undo 06                                         |
+| [`08`](#op-08)        | Back to the return view at once                 |
+| [`09`](#op-09)        | Nothing                                         |
+| [`0A` - `BF`](#op-0a) | Back at once, then end                          |
+| [`C0` - `F3`](#op-c0) | Calculations and jumps                          |
 
 The original scripts never use `04`, `07`, `09`, nor `0A` to `BF`.
 
@@ -158,10 +158,14 @@ Like `00`, but the shot number is read from a [variable](#variables).
 
 Used by the stages and 152 effects.
 
-### `06`: come back at the end of the effect
+### `06`: keep the shot while the player chooses a target
 {: #op-06 .no_toc }
 
-Set flag 0x8000: the camera goes back to the return view when the effect ends. While the player is choosing a target on the models, the battle goes back to the return view, unless this flag is set.
+Set flag 0x8000. When a player opens the target cursor during an effect, the shot stays on screen and the targets show as a list of names. Without the flag, the battle cuts back to the return view and the target is chosen on the models.
+
+![Quistis opens her target cursor during Fire: with 06 the shot stays, with 07 the view goes back]({{site.baseurl}}/assets/animseq/op_cam_06_07.jpg)
+
+At the end of the effect, the camera goes back to the return view in both cases, as soon as one shot was played (tested).
 
 Only the flag changes: nothing moves at that moment. Used by 3 effects.
 
