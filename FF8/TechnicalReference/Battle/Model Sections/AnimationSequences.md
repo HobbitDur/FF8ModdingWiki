@@ -822,7 +822,7 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 |------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 0x01                   | One more byte: `angle`. `00` to `FF` = a full turn, clockwise                                                                                                                               |
 | 0x02                   | One more byte: `size`. `10` = normal (without this flag), `08` = half, `20` = double, `7F` at most. Its bit 7 is set by the game, to mirror the effect when the camera is on the other side |
-| 0x04                   | One more byte: `colour`. 0x80 + the number of a palette (`80` to `97` tested). **Without the 0x80 it does nothing**: that is the case of the few original sequences that use it             |
+| 0x04                   | One more byte: `colour`. 0x80 + the number of a palette: 26 exist, `80` to `99`. **Without the 0x80 it does nothing**: that is the case of the few original sequences that use it           |
 | 0x08                   | One more byte: the bone where it appears. **Warning**: when `B4` misses, this byte is not skipped and would run as the next opcode. The original game avoids this case                      |
 | 0x10                   | On a random bone                                                                                                                                                                            |
 | 0x20                   | On the ground, under the bone of 0x08 or 0x10                                                                                                                                               |
@@ -830,6 +830,12 @@ The G-Soldier's attack itself, at half speed. The slash goes the other way becau
 | none of 0x08/0x10/0x40 | On the hit bone of the entity, the one of [variable 0x1D](#bones-of-the-effects-0x1d-and-0x1e)                                                                                              |
 
 ![Angle on effect 1D, size and colour on effect 18]({{site.baseurl}}/assets/animseq/hit_params.jpg)
+
+The 26 palettes, from the file `A8DEF.TIM`. `95` is all black: the effect does not show. `97` and `98` are the same.
+
+![The 26 palettes of the hit effects, 80 to 99]({{site.baseurl}}/assets/animseq/hit_palettes.png)
+
+An effect can use up to four palettes for its parts, and `colour` only replaces the first one: an effect made of several colours is only partly recoloured.
 
 **Example** (Grendel, c0m053, sequence 13): `B4 1D 03 CA 0B`. Effect 1D on the hit bone of the target, turned by CA (284 degrees), at 0B / 10 of its size (two thirds).
 
