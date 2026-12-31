@@ -36,7 +36,7 @@ A monster with *Berserk* does not execute its turn section: it uses its ability 
 
 - It runs once for the whole action, even if the action hit the monster several times (Double, Triple, Renzokuken...). The conditions on the [attacker](#cond-10) then describe the last hit.
 - It is too late to change the stats or the elemental resistances for the hit that was just taken.
-- It does not run when the monster is dead, petrified, asleep, stopped or berserk. This is why a counter never sees *Sleep*.
+- It does not run when the monster is dead, petrified, asleep, stopped or berserk. This is why a counter never sees *Sleep*, but the pre-counter can.
 
 ### Death
 
@@ -57,16 +57,16 @@ It runs while the game is applying the hit: the damage is known and the reaction
 
 ## How a script reads
 
-A script is a list of opcodes of one byte, each followed by its parameters. IfritAI shows them as functions, and turns the jumps into blocks:
+A script is a list of opcodes of one byte, each followed by its parameters. IfritAI shows them as functions, and turns the jumps into blocks. In the names, `_` replaces the spaces:
 
 ```
-if(STATUS, SELF, ==, Confuse)
+if(STATUS, SELF, ==, CONFUSE)
 {
     stop();
 }
 else
 {
-    target(RANDOM ENEMY);
+    target(RANDOM_ENEMY);
     use(0);
 }
 ```
@@ -206,7 +206,7 @@ The original game never uses `prepareMagic`, `prepareMonsterAbility`, `usePrepar
 | 17        | [`GFORCE DRAWABLE`](#cond-17)      | This monster still has a GF to draw (yes or no)               | Not used                                             | Not used                                             |
 | 18        | [`SPECIAL BYTE CHECK`](#cond-18)   | Something about the save (yes or no)                          | Not used                                             | [What](#cond-18)                                     |
 | 19        | [`COUNTDOWN`](#cond-19)            | There is no time left                                         | Not used                                             | Not used                                             |
-| 20        | [`STATUS OF ALL ENEMIES`](#cond-4) | Every living character has a status (always `==`)             | Not used                                             | [Status](../opcode-type-list/#status)                |
+| 20        | [`STATUS OF ALL ENEMIES`](#cond-4) | Every living character has a status (no comparator)             | Not used                                             | [Status](../opcode-type-list/#status)                |
 | 80 to 227 | [A variable](#cond-var)            | A variable compares with a value                              | [Whose](#cond-var)                                   | Number                                               |
 
 ### HP, HP IN
@@ -236,16 +236,16 @@ The game takes a number from 0 to the bound - 1. Each condition takes a new one,
 
 | Condition                               | `==`                                                                   | `!=`                           |
 |-----------------------------------------|------------------------------------------------------------------------|--------------------------------|
-| `if(STATUS, SELF, ..., Haste)`          | The monster has Haste                                                  | It does not                    |
-| `if(STATUS IN, ENEMY TEAM, ..., Haste)` | **At least one** character has Haste                                   | **Nobody** in the party has it |
-| `if(STATUS OF ALL ENEMIES, ==, Haste)`  | **Every** living character has Haste. The ones who are KO do not count | Does the same as `==`          |
+| `if(STATUS, SELF, ..., HASTE)`          | The monster has Haste                                                  | It does not                    |
+| `if(STATUS_IN, ENEMY_TEAM, ..., HASTE)` | **At least one** character has Haste                                   | **Nobody** in the party has it |
+| `if(STATUS_OF_ALL_ENEMIES, HASTE)` | **Every** living character has Haste. The ones who are KO do not count | Does not exist |
 
-`STATUS OF ALL ENEMIES` always looks at the party. The game ignores its comparator and its team, so it cannot check the monsters. The original scripts use it with *Reflect*, before casting a spell on the party.
+`STATUS OF ALL ENEMIES` always looks at the party: it cannot check the monsters. It has no comparator in IfritAI, because the game does not read the one of the file (0 in the original scripts). The original scripts use it with *Reflect*, before casting a spell on the party.
 
 ### ALIVE, IN BATTLE, ALIVE IN SLOT
 {: #cond-9 }
 
-`if(ALIVE, ==, Squall)`, `if(ALIVE IN SLOT, ==, 4)`
+`if(ALIVE, ==, SQUALL)`, `if(ALIVE_IN_SLOT, ==, 4)`
 
 - `ALIVE` and `IN BATTLE` want a character or a monster. `IN BATTLE` stays true when it is KO: with `!=`, it means that it is not in this battle at all.
 - `ALIVE IN SLOT` wants a [battle slot](#how-a-script-reads): 0 to 2 are the characters, 3 to 6 the monsters.
@@ -253,7 +253,7 @@ The game takes a number from 0 to the bound - 1. Each condition takes a new one,
 ### ATTACKER: the last action received
 {: #cond-10 }
 
-`if(ATTACKER, LAST ACTION ELEMENT, ==, Thunder)`
+`if(ATTACKER, LAST_ACTION_ELEMENT, ==, THUNDER)`
 
 | Left | IfritAI name              | Right                                                                                                                |
 |------|---------------------------|----------------------------------------------------------------------------------------------------------------------|
@@ -339,9 +339,9 @@ The number of bytes to pass, from the end of the opcode. IfritAI shows the jumps
 A negative number goes back. Tri-Point uses it to choose again until it finds a character who is alive:
 
 ```
-if(ALIVE, ==, Squall)
+if(ALIVE, ==, SQUALL)
 {
-    target(Squall);
+    target(SQUALL);
     use(5);
     var(varC, 0);
 }
@@ -393,9 +393,9 @@ IfritAI writes them in another order than the file.
 **With `False`, someone must match, or the game freezes**: it draws a random target until it finds one. So the original scripts always check it first:
 
 ```
-if(STATUS IN, ENEMY TEAM, ==, Has magic)
+if(STATUS_IN, ENEMY_TEAM, ==, HAS_MAGIC)
 {
-    targetStatus(ENEMY TEAM, ==, Has magic, False);
+    targetStatus(ENEMY_TEAM, ==, HAS_MAGIC, False);
     use(1);
     draw();
     cast();
@@ -460,8 +460,8 @@ The [animation sequence](../model-sections/animation-sequences/) that the monste
 The magic or the ability, and its animation. For example, a Fire with the usual casting animation of the monsters:
 
 ```
-target(RANDOM ENEMY);
-prepareMagic(Fire);
+target(RANDOM_ENEMY);
+prepareMagic(FIRE);
 prepareAnim(11);
 usePrepared();
 ```
@@ -534,7 +534,7 @@ They hold a number, to remember something from one turn to another. They are rea
 
 `var(<variable>, <value>)`
 
-With the value 203 (`LAST ATTACKER SLOT ID`), the variable gets the battle slot of the last attacker. The monster can then [target](#op-04) this character later, with `target(varA SLOT ID)`.
+With the value 203 (`LAST ATTACKER SLOT ID`), the variable gets the battle slot of the last attacker. The monster can then [target](#op-04) this character later, with `target(varA_SLOT_ID)`.
 
 Never use it with a battle variable: the value is lost, and written over the data of another monster or character.
 
@@ -686,8 +686,8 @@ Jelleye defends itself with it:
 
 ```
 setScanText("Complete Defense Morph");
-statChange(Vitality, 400%);
-statChange(Spirit, 400%);
+statChange(VITALITY, 400%);
+statChange(SPIRIT, 400%);
 ```
 
 ### `0x2D` elemDmgMod: change an elemental resistance
@@ -696,7 +696,7 @@ statChange(Spirit, 400%);
 `elemDmgMod(<element>, <resistance:2>)`
 
 The value in the file is 900 - the percentage of damage, and IfritAI shows the percentage: 100 % is normal, 200 % a weakness, 0 % an immunity, and below 0 the monster [absorbs](../model-sections/information-stats/#elemental-resistance) the element.
-Fastitocalon becomes immune to Earth when it comes out of the ground: `elemDmgMod(Earth, 0%)`.
+Fastitocalon becomes immune to Earth when it comes out of the ground: `elemDmgMod(EARTH, 0%)`.
 
 The number of the element is not checked: above 7, it writes over other data of the battle.
 
@@ -710,7 +710,7 @@ The number of the element is not checked: above 7, it writes over other data of 
 | 1        | 1    | status   | One of the [statuses](../opcode-type-list/#status) from 0 to 47 |
 | 2        | 1    | activate | 1 gives it, any other value removes it                          |
 
-It is always done, whatever the resistance of the monster. Blitz charges itself with `autoStatus(ACTIVATE, Charged)`, and Iguion loses its Reflect once its GF is drawn.
+It is always done, whatever the resistance of the monster. Blitz charges itself with `autoStatus(ACTIVATE, CHARGED)`, and Iguion loses its Reflect once its GF is drawn.
 
 ### `0x09` setHitAnim: change the reaction to the hit
 {: #op-09 }
@@ -722,7 +722,7 @@ The [animation sequence](../model-sections/animation-sequences/) that the monste
 Sequence 3 is the normal death, and most monsters that use this opcode only choose it when they have *Death*. The other ones used by the original game are 12 to 16, 36, 49 and 59: special reactions, like the one of Blitz when it is hit by Thunder:
 
 ```
-if(ATTACKER, LAST ACTION ELEMENT, ==, Thunder)
+if(ATTACKER, LAST_ACTION_ELEMENT, ==, THUNDER)
 {
     setHitAnim(16);
 }
@@ -797,10 +797,10 @@ then in its counter section:
 
 ```
 prepareSummon();
-target(NEW ALLY);
+target(NEW_ALLY);
 use(1);                  // Magic Summon
 activate();
-loadAndTargetable(LAST ENABLED MONSTER);
+loadAndTargetable(LAST_ENABLED_MONSTER);
 ```
 
 ### `0x35` loadAndTargetable: show a monster
@@ -929,12 +929,12 @@ if(RANDOM, 3, ==, 0)
 }
 if(varA, SELF, ==, 0)
 {
-    target(RANDOM ENEMY);
+    target(RANDOM_ENEMY);
     use(0);                  // Physical attack
 }
 else
 {
-    target(RANDOM ENEMY);
+    target(RANDOM_ENEMY);
     useRandom(4, 4, 5);      // Thunder twice as often as Sleep. At high level: Thundaga and Berserk
 }
 stop();
@@ -947,15 +947,15 @@ if(RANDOM, 3, !=, 0)
 {
     stop();
 }
-if(STATUS, SELF, ==, Confuse)
+if(STATUS, SELF, ==, CONFUSE)
 {
     stop();
 }
 if(varA, SELF, ==, 0)
 {
-    if(ATTACKER, LAST ACTION DAMAGE TYPE, ==, Physical)
+    if(ATTACKER, LAST_ACTION_DAMAGE_TYPE, ==, PHYSICAL)
     {
-        target(LAST ATTACKER);
+        target(LAST_ATTACKER);
         use(1);              // Counter Slice
     }
     else
@@ -967,9 +967,9 @@ if(varA, SELF, ==, 0)
         print(2);            // "Belhelmel laughed!"
     }
 }
-elseif(ATTACKER, LAST ACTION DAMAGE TYPE, ==, Magical)
+elseif(ATTACKER, LAST_ACTION_DAMAGE_TYPE, ==, MAGICAL)
 {
-    target(LAST ATTACKER);
+    target(LAST_ATTACKER);
     use(2);                  // Counter Laser Eye
 }
 else

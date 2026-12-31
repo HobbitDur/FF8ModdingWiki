@@ -50,7 +50,12 @@ The places written in the file are the ones of a monster that would be alone. Wh
 | 6 to 11  | The monsters                      |
 | 12 to 14 | The weapons                       |
 
-The monsters of a fight share these six slots, and monsters of the same kind use the same textures. When there is no free slot left, the textures in excess all go to the same place and overwrite each other: this is what limits how many different monsters can be together.
+The monsters of a fight share these six slots, and monsters of the same kind use the same textures. This is what limits how many different monsters can be together. When the six slots are full, the next textures go:
+
+1. In the slots of the weapons, 12 to 14. They look right until the party appears: its weapons then replace them, and the monster shows pieces of a weapon.
+2. All in the same place, which is also the one of slot 7. They overwrite each other, and a texture of another monster.
+
+For example, with PuPu, both Fujin and Raijin (2 textures each), the staff of Raijin turns black as soon as Squall takes his gunblade.
 
 The [dynamic textures](../dynamic-texture-data/) then change parts of these pictures during the battle.
 
