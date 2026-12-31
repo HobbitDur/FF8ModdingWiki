@@ -157,7 +157,7 @@ The "pages" of the Scan screen are the lines of the info bar under the model and
 | Strong against          | element defence 801 to 899                                                                   | same                                       |
 | Has no effect           | element defence 900                                                                          | same                                       |
 | Absorbs                 | element defence above 900                                                                    | same                                       |
-| Extra scan text         | the battle text set by the monster's AI with `setScanText` ([AI opcode 0x25](../../battle/battle-scripts/#opcode-0x25-37---setscantext)) | the monster's AI set one              |
+| Extra scan text         | the battle text set by the monster's AI with `setScanText` ([AI opcode 0x25](../../battle/battle-scripts/#op-25)) | the monster's AI set one              |
 
 Every line comes from the kernel's battle texts and the target's battle stats, except the extra
 scan text, which the AI copies from the monster's own battle texts (24 bytes at most, including

@@ -160,7 +160,7 @@ IfritAI encoding an authored percentage as `900 - percent`.
 
 ### Element-resistance targeting
 
-`checkIfSlotIDHasStatus` implements "highest/lowest *X* resistance" predicates through
+`MonsterAI_SelectTargetsByStatus` implements "highest/lowest *X* resistance" predicates through
 `StatusAI` values **221–236**:
 
 | Range | Meaning | Index math |
@@ -466,7 +466,7 @@ damage multipliers: Fire+Ice against Fire 700 / Ice 800 deals ×1.5.
 | `get_elem_attack` | 0x496930 | Junctioned elemental attack bitfield |
 | `get_elem_attack_value` | 0x496960 | Junctioned elemental attack percentage |
 | `getMagicElemDefValue` | 0x4969E0 | Per-element junction defense (base 800, cap 1000) |
-| `checkIfSlotIDHasStatus` | 0x486E70 | AI predicates incl. highest/lowest elemental resistance |
+| `MonsterAI_SelectTargetsByStatus` | 0x486E70 | AI predicates incl. highest/lowest elemental resistance |
 | `MonsterAI` | 0x487DF0 | AI interpreter; opcode 0x2D at 0x488744 |
 | `Menu_DrawElemAttackPage` | 0x4E1210 | Junction/status menu, elemental attack page |
 | `Menu_DrawElemDefensePage` | 0x4E1460 | Junction/status menu, elemental defense page |

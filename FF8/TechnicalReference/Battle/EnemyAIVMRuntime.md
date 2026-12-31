@@ -143,7 +143,7 @@ Together these two flags explain the long-standing empirical note precisely: "pr
 |----------|--------|
 | Fetch | Reads one opcode byte from the current bytecode pointer |
 | Valid range | Opcodes `0x01..0x3D` (1-61) plus `0x00` (`stop`) |
-| Stop | Opcode `0x00` (`stop`, shown as `return` in [Battle Scripts](../battle-scripts/)) ends script execution |
+| Stop | Opcode `0x00` (`stop`) ends script execution |
 | Unused / no-op | Opcodes `0x0A`, `0x10`, `0x14`, `0x21` (10, 16, 20, 33) have no assigned meaning and fall through to a default no-op case |
 | Branching | Opcode `0x23` (35, `jump`) reads a 16-bit jump; opcode `0x02` (`if`) conditionally skips by byte count |
 | Berserk override | When the Turn section is requested for a monster with the Berserk status, its script is **skipped entirely**: the interpreter instead runs a small hardcoded fallback that picks a random alive player character as target and uses ability line 0. This is why Berserk-ed monsters lose all scripted behavior |
@@ -163,7 +163,7 @@ Together these two flags explain the long-standing empirical note precisely: "pr
 
 ## Opcode groups
 
-The complete authoring reference remains [Battle Scripts](../battle-scripts/), which lists all 59 opcodes with their exact numeric IDs. Runtime grouping observed in the interpreter:
+The complete authoring reference remains [Battle Scripts](../battle-scripts/), which lists all 58 opcodes with their numbers. Runtime grouping observed in the interpreter:
 
 | Group | Opcodes |
 |-------|---------|

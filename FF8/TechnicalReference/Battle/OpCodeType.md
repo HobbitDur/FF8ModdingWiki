@@ -33,13 +33,13 @@ Means the value is not used and could be changed by any value without any impact
 
 Designates a single combatant. Used by the IF subjects that read one actor (HP OF, STATUS OF, LEVEL OF, varX OF...).
 
-| Opcode dec | Opcode hex | Text          | Comment                                                        |
-|------------|------------|---------------|----------------------------------------------------------------|
+| Opcode dec | Opcode hex | Text          | Comment                                                            |
+|------------|------------|---------------|--------------------------------------------------------------------|
 | 0-15       | 0x00-0x0F  | Character     | Character ID (0=Squall, 1=Zell, ... 10=Ward), see resolution below |
-| 16 + N     | 0x10 + N   | Monster       | Monster with com file ID N (c0mNNN), see resolution below      |
-| 200        | 0xC8       | SELF          |                                                                |
-| 203        | 0xCB       | LAST ATTACKER |                                                                |
-| 220-227    | 0xDC-0xE3  | varA-varH     | The local var contains a battle slot ID (0-6)                  |
+| 16 + N     | 0x10 + N   | Monster       | Monster with com file ID N (c0mNNN), see resolution below          |
+| 200        | 0xC8       | SELF          |                                                                    |
+| 203        | 0xCB       | LAST ATTACKER |                                                                    |
+| 220-227    | 0xDC-0xE3  | varA-varH     | The local var contains a battle slot ID (0-6)                      |
 
 ## Target advanced generic
 
@@ -52,36 +52,36 @@ Designates a whole side of the battle. Used by the team-wide IF subjects (HP IN 
 
 ## Target basic
 
-Used by opcode [**_target_**](../battle-scripts/#opcode-0x04-4---target) (0x04).
+Used by opcode [**_target_**](../battle-scripts/#op-04) (0x04).
 
-| Opcode dec | Opcode hex | Text                  | Comment                                                        |
-|------------|------------|-----------------------|----------------------------------------------------------------|
+| Opcode dec | Opcode hex | Text                  | Comment                                                                                                                |
+|------------|------------|-----------------------|------------------------------------------------------------------------------------------------------------------------|
 | 0-15       | 0x00-0x0F  | Character             | Character ID (0=Squall, 1=Zell, 2=Irvine, 3=Quistis, 4=Rinoa, 5=Selphie, 6=Seifer, 7=Edea, 8=Laguna, 9=Kiros, 10=Ward) |
-| 16 + N     | 0x10 + N   | Monster               | Monster with com file ID N (c0mNNN)                            |
-| 200        | 0xC8       | SELF                  |                                                                |
-| 201        | 0xC9       | RANDOM ENEMY          | Random alive character (slots 0-2)                             |
-| 202        | 0xCA       | RANDOM ALLY           | Random alive monster; falls back to slot 3 if none alive       |
-| 203        | 0xCB       | LAST ATTACKER         |                                                                |
-| 204        | 0xCC       | ALL ENEMIES           | Slots 0-2                                                      |
-| 205        | 0xCD       | ALL ALLIES            | Slots 3-6                                                      |
-| 206        | 0xCE       | EVERYONE              | Slots 0-6                                                      |
-| 207        | 0xCF       | RANDOM NONSELF ALLY   | Arconada; targets self if it is the only ally left             |
-| 208        | 0xD0       | RANDOM ENEMY EACH HIT | Meteor, Omega Weapon with Terra Break                          |
-| 209        | 0xD1       | NEW ALLY              | Shiva; the slot of the last monster that entered combat        |
-| 220-227    | 0xDC-0xE3  | varA-varH             | The local var contains a battle slot ID (0-6)                  |
-| 228-248    | 0xE4-0xF8  | Slot pairs (FFNx)     | With FFNx: two battle slots at once ([list](#target-value-pairs-228-248-ffnx)). Without it: no target |
-| 249-255    | 0xF9-0xFF  | Unused                | No target                                                      |
+| 16 + N     | 0x10 + N   | Monster               | Monster with com file ID N (c0mNNN)                                                                                    |
+| 200        | 0xC8       | SELF                  |                                                                                                                        |
+| 201        | 0xC9       | RANDOM ENEMY          | Random alive character (slots 0-2)                                                                                     |
+| 202        | 0xCA       | RANDOM ALLY           | Random alive monster; falls back to slot 3 if none alive                                                               |
+| 203        | 0xCB       | LAST ATTACKER         |                                                                                                                        |
+| 204        | 0xCC       | ALL ENEMIES           | Slots 0-2                                                                                                              |
+| 205        | 0xCD       | ALL ALLIES            | Slots 3-6                                                                                                              |
+| 206        | 0xCE       | EVERYONE              | Slots 0-6                                                                                                              |
+| 207        | 0xCF       | RANDOM NONSELF ALLY   | Arconada; targets self if it is the only ally left                                                                     |
+| 208        | 0xD0       | RANDOM ENEMY EACH HIT | Meteor, Omega Weapon with Terra Break                                                                                  |
+| 209        | 0xD1       | NEW ALLY              | Shiva; the slot of the last monster that entered combat                                                                |
+| 220-227    | 0xDC-0xE3  | varA-varH             | The local var contains a battle slot ID (0-6)                                                                          |
+| 228-248    | 0xE4-0xF8  | Slot pairs (FFNx)     | With FFNx: two battle slots at once ([list](#target-value-pairs-228-248-ffnx)). Without it: no target                  |
+| 249-255    | 0xF9-0xFF  | Unused                | No target                                                                                                              |
 
 ### Target byte resolution
 
 The interpreter resolves the target byte into a 16-bit battle target mask, where bit N = battle slot N (bit 0-2 = characters, bit 3-6 = monsters), plus flag bits:
 
-| Bit    | Meaning                                            |
-|--------|----------------------------------------------------|
-| 0x0001-0x0040 | Battle slots 0-6                            |
-| 0x2000 | New random target on each hit (set by value 208)   |
-| 0x4000 | Can target dead actors (revive)                    |
-| 0x8000 | Multi-target (set by values 204, 205, 206 and 208) |
+| Bit           | Meaning                                            |
+|---------------|----------------------------------------------------|
+| 0x0001-0x0040 | Battle slots 0-6                                   |
+| 0x2000        | New random target on each hit (set by value 208)   |
+| 0x4000        | Can target dead actors (revive)                    |
+| 0x8000        | Multi-target (set by values 204, 205, 206 and 208) |
 
 The 0x8000 flag does **not** mean "use these slot bits as a group". When the action executes, `processMultiHitAttackExecution` validates a flagged mask through `expandTargetMaskToValidSide`, which ignores the individual slot bits and returns every valid slot **on the side the mask points to** (mask ≤ 0x0007 = the character side, anything above = the monster side, exactly 0x00FF = everyone). This is invisible in vanilla because the flagged masks are always whole sides already, but it means an exe patch producing an arbitrary subset (e.g. slots 0+2 = 0x0005) must leave 0x8000 **clear**: the unflagged path goes through `getClosestTargetMaskValid`, which intersects the exact bits with the valid-slot mask (its closest-slot fallback only engages when no masked slot is targetable). A multi-bit unflagged mask is processed correctly: every surviving bit gets its own damage computation and result entry.
 
@@ -94,27 +94,24 @@ Resolution rules:
 
 Vanilla scripts do use the sub-200 value space (scan of all c0m000-143 AI sections, opcode 0x04 + IF specific targets):
 
-| Values | Used by |
-|--------|---------|
-| 0-5 (Squall-Selphie) | Tri-Point, Seifer 2nd, Edea 1st, Adel, Ultimecia+Griever, Ultimecia final, and character-condition IFs in ~20 monsters |
-| 9-10 (Kiros, Ward) | Esthar Soldier (Terminator), Laguna dream logic |
-| 28 (Sphinxara) | Sphinxaur, to hand over to its second form |
-| 89 (Wedge) | Biggs, to interact with his partner |
-| 139-140 (Griever fusion forms) | Griever and the fusion, chaining the final boss forms |
+| Values                                  | Used by                                                                                                                                                         |
+|-----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0-5 (Squall-Selphie)                    | Tri-Point, Seifer 2nd, Edea 1st, Adel, Ultimecia+Griever, Ultimecia final, and character-condition IFs in ~20 monsters                                          |
+| 9-10 (Kiros, Ward)                      | Esthar Soldier (Terminator), Laguna dream logic                                                                                                                 |
+| 28 (Sphinxara)                          | Sphinxaur, to hand over to its second form                                                                                                                      |
+| 89 (Wedge)                              | Biggs, to interact with his partner                                                                                                                             |
+| 139-140 (Griever fusion forms)          | Griever and the fusion, chaining the final boss forms                                                                                                           |
 | 17, 23, 55-56, 87-88, 111-112, 124, 143 | IF conditions on partner monsters (GIM52A/SAM08G, Vysage's Lefty/Righty, G-Soldier/Elite Soldier, Granaldo/Raldo, Paratrooper, Ultimecia's check of com ID 143) |
 
 All other sub-200 values (177 of them) are never referenced by any vanilla AI. Within those, values **160-199** deserve a special mention: since only c0m000-143 are loadable in vanilla, com file IDs stop at 159 and this whole range is unmatchable — dead space like 216-219. However, a mod that lifts the c0m144 load cap makes com IDs run up to 215, which reclaims 160-215 as real monster targets; a mod combining such an unlock with repurposed target values should therefore only repurpose 11-15, 216-219 and 249-255, which stay dead under every configuration.
 
 # Monster line ability
 
-In FF8, monster have 3 level of difficulty, by default at level 10, 20 and 30.   
-For each level, the ability change.
+A monster has three levels of difficulty: low, then medium from level 20 and high from level 30 for most of them (the two levels are in its [stats](../model-sections/information-stats/)).
 
-An ability line correspond to a list of 3 abilities, with the first being at low level, second at medium level and third at high level.
+An ability line is a list of 3 abilities, one for each difficulty: low, medium and high. A monster has 16 lines, and few use more than 10.
 
-A monster can have theoretically up to 255 ability line, even tho in practise 10 is already a lot.
-
-So the value is the ID of the ability line, starting from 0. The line contains 3 [monster ability]({{site.baseurl}}/technical-reference/list/ability-list/#monster-ability)
+The value is the number of the line, from 0 to 15. The line contains 3 [monster ability]({{site.baseurl}}/technical-reference/list/ability-list/#monster-ability)
 
 # Local var
 
@@ -132,7 +129,7 @@ Here the list of all available local vars and their respective IDs:
 | 226        | 0xE2       | varG         |
 | 227        | 0xE3       | varH         |
 
-When used as a parameter for the opcode [**_target_**](../battle-scripts/#opcode-0x04-4---target):
+When used as a parameter for the opcode [**_target_**](../battle-scripts/#op-04):
 
 | Value | Resulting target |
 |-------|------------------|
@@ -169,6 +166,42 @@ The variables 80 to 87 are the savemap var. The variables 96 to 103 are the batt
 | 98         | 0x62       | GlobalVar98  | ElvoretAppeared                                 |
 | 102        | 0x66       | GlobalVar102 | FirstBugSeen                                    |
 
+## Status
+
+Used by the conditions `STATUS`, `STATUS IN` and `STATUS OF ALL ENEMIES`, and by [**_targetStatus_**](../battle-scripts/#op-26) and [**_autoStatus_**](../battle-scripts/#op-27).
+
+| ID  | Status  | ID  | Status  | ID  | Status                 | ID  | Status              |
+|-----|---------|-----|---------|-----|------------------------|-----|---------------------|
+| 0   | Death   | 17  | Haste   | 27  | Invincible             | 37  | Immune Magic attack |
+| 1   | Poison  | 18  | Slow    | 28  | Petrifying             | 38  | Charged             |
+| 2   | Petrify | 19  | Stop    | 29  | Float                  | 39  | Back Attack         |
+| 3   | Blind   | 20  | Regen   | 30  | Confuse                | 40  | VIT0                |
+| 4   | Silence | 21  | Protect | 31  | Drain                  | 41  | Angel Wing          |
+| 5   | Berserk | 22  | Shell   | 32  | Eject                  | 42  | Zantetsuken         |
+| 6   | Zombie  | 23  | Reflect | 33  | Double                 | 46  | Has magic           |
+| 8   | HP<25%  | 24  | Aura    | 34  | Triple                 | 47  | GF being summoned   |
+| 9   | HP<50%  | 25  | Curse   | 35  | Defend                 |     |                     |
+| 16  | Sleep   | 26  | Doom    | 36  | Immune Physical attack |     |                     |
+
+The IDs 7, 10 to 15 and 43 to 45 have no known meaning.
+
+[**_targetStatus_**](../battle-scripts/#op-26) can also choose someone with these ones. They do not work in a condition or in `autoStatus`.
+
+| ID  | Status           | ID  | Status                     | ID  | Status                    |
+|-----|------------------|-----|----------------------------|-----|---------------------------|
+| 200 | Male             | 213 | Lowest Strength            | 225 | Highest Poison resistance |
+| 201 | Female           | 214 | Lowest Vitality            | 226 | Highest Wind resistance   |
+| 203 | Highest HP       | 215 | Lowest Magic               | 227 | Highest Water resistance  |
+| 204 | Lowest HP        | 216 | Lowest Spirit              | 228 | Highest Holy resistance   |
+| 205 | Highest Strength | 217 | Lowest Speed               | 229 | Lowest Fire resistance    |
+| 206 | Highest Vitality | 218 | Lowest Luck                | 230 | Lowest Ice resistance     |
+| 207 | Highest Magic    | 219 | Lowest Evade               | 231 | Lowest Thunder resistance |
+| 208 | Highest Spirit   | 220 | Lowest Hit                 | 232 | Lowest Earth resistance   |
+| 209 | Highest Speed    | 221 | Highest Fire resistance    | 233 | Lowest Poison resistance  |
+| 210 | Highest Luck     | 222 | Highest Ice resistance     | 234 | Lowest Wind resistance    |
+| 211 | Highest Evade    | 223 | Highest Thunder resistance | 235 | Lowest Water resistance   |
+| 212 | Highest Hit      | 224 | Highest Earth resistance   | 236 | Lowest Holy resistance    |
+
 ## Stat
 
 | Opcode dec | Opcode hex | Text     |
@@ -182,12 +215,12 @@ The variables 80 to 87 are the savemap var. The variables 96 to 103 are the batt
 
 ## Engine addresses (FF8 PC 2000 EN)
 
-| Function / location                             | Address    |
-|-------------------------------------------------|------------|
-| `MonsterAI` (AI byte-code interpreter)          | `0x487DF0` |
-| Opcode dispatch jump table (61 entries, index = op_id-1) | `0x48A0B8` |
-| Opcode 0x04 target byte resolution switch       | `0x489B01` |
-| IF-condition specific-target resolution         | `0x488B83` |
+| Function / location                                         | Address    |
+|-------------------------------------------------------------|------------|
+| `MonsterAI` (AI byte-code interpreter)                      | `0x487DF0` |
+| Opcode dispatch jump table (61 entries, index = op_id-1)    | `0x48A0B8` |
+| Opcode 0x04 target byte resolution switch                   | `0x489B01` |
+| IF-condition specific-target resolution                     | `0x488B83` |
 | `processMultiHitAttackExecution` (mask → per-target damage) | `0x48E830` |
 | `expandTargetMaskToValidSide` (0x8000 path, side expansion) | `0x48EE50` |
 | `getClosestTargetMaskValid` (exact bits + closest fallback) | `0x48EEB0` |
