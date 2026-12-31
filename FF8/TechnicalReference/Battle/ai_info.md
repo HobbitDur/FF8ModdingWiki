@@ -710,7 +710,7 @@ The number of the element is not checked: above 7, it writes over other data of 
 | 1        | 1    | status   | One of the [statuses](../opcode-type-list/#status) from 0 to 47 |
 | 2        | 1    | activate | 1 gives it, any other value removes it                          |
 
-It is always done, whatever the resistance of the monster. Blitz charges itself with `autoStatus(ACTIVATE, CHARGED)`, and Iguion loses its Reflect once its GF is drawn.
+It is always done, whatever the resistance of the monster. Blitz charges itself with `autoStatus(ACTIVATE, CHARGED)`, and Iguion loses its Reflect once its GF is drawn. The look of the monster does not change: with Haste given this way, it keeps the speed of its animation.
 
 ### `0x09` setHitAnim: change the reaction to the hit
 {: #op-09 }
