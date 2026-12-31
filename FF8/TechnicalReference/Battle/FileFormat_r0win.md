@@ -61,7 +61,7 @@ EOF
 ```
 
 In the vanilla file the header's end entry equals the file size; at runtime the region
-from there on is used as a workspace: `BS_BindEntityModelFromComData` writes the
+from there on is used as a workspace: `BattleEntity_BindExternalAnimSet` writes the
 per-entity `ComFileData` structures there and advances the pointer for each bound
 character.
 
@@ -130,7 +130,7 @@ confirms the split precisely:
 
 So the five absent characters already animate their own victory pose; the six present
 ones have no real one (empty, or Quistis's idle stub), so R0WIN.DAT supplies a
-purpose-built pose that `BS_BindEntityModelFromComData` binds over the model and plays via
+purpose-built pose that `BattleEntity_BindExternalAnimSet` binds over the model and plays via
 chain-transformation 1.
 
 ## SECTION 1 — victory fanfare
@@ -220,7 +220,7 @@ Each pose section is an offset table with 2 or 3 blocks:
 | 1     | **Animation sequence section** — same format as [monster .dat Section 5](../model-sections/animation-sequences/): `{u16 nbSeq=1; u16 offset}` + one AnimSeq byte-code stream driving the win pose. |
 | 2     | **Weapon animation section** (only when the character has a separate weapon model) — same format as block 0, decoded against the weapon skeleton. Absent for Edea and Kiros. |
 
-`BS_BindEntityModelFromComData` binds a section onto a battle entity: the entity's body
+`BattleEntity_BindExternalAnimSet` binds a section onto a battle entity: the entity's body
 animation controller receives {block 0, block 1} and, when the entity has a weapon
 animation header, the weapon controller receives block 2. The same binder is shared
 with the magic/GF system for `mag*` files.
@@ -258,7 +258,7 @@ database (FF8 2013 PC, `FF8_EN.exe`, ImageBase `0x400000`).
 | `PlayMusic_SdMusicPlay`            | `0x46B510` | Entry point of AKAO playback on PC (wraps `Music_PlayFromAKAO`).                                     |
 | `Music_PlayFromAKAO`               | `0x46B530` | Reads only the AKAO id (byte 4) and plays DirectMusic song `id - 1`, or a looped ambient .wav.       |
 | `Music_PlaySegmentById`            | `0x46C2A0` | Plays a DirectMusic `.sgt` segment by song id.                                                       |
-| `BS_BindEntityModelFromComData`    | `0x5022C0` | Generic bind of an animation+sequence block onto a battle entity (shared across battle/magic).       |
+| `BattleEntity_BindExternalAnimSet`    | `0x5022C0` | Generic bind of an animation+sequence block onto a battle entity (shared across battle/magic).       |
 | `BS_R0win_PlayVictoryCamera`       | `0x5064F0` | Plays the camera of Section 2 or, 1 time in 4, a shot of the last attacker's own file.               |
 | `Battle_PlayCameraAnimation`       | `0x5099A0` | Registers a camera data blob's sequence/animation pointers and starts the sequence.                  |
 | `BS_GetCameraHeaderPointers`       | `0x509970` | Resolves the blob's two relative offsets into the live camera pointers.                              |

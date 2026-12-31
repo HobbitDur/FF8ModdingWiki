@@ -150,13 +150,13 @@ Here are additional info for some values
 
 ##### HP OF SPECIFIC TARGET
 
-The **ConditionLeftPart** 0xCB (203) is persists across battles
+The **ConditionLeftPart** 0xCB (203) is the character in slot 0 until the monster is attacked
 
 - **Byte #1:** 0x00 (Self / Last command user) or 0x01 (Any ally / opponent)
 - **Byte #2:**
     - 0xC8 (200): Own HP / Any opponent's HP
     - 0xC9 (201): Unused / Any ally's HP
-    - 0xCB (203): Last command user's HP (persists across battles) / Unused
+    - 0xCB (203): Last command user's HP / Unused
 - **Byte #4:** Remaining HP percentage
     - 0x01 (1)  = 10%
     - . . .

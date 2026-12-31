@@ -28,6 +28,7 @@ Details:
 
 - Positions are **absolute** (relative to the section start), so the parser locates each AKAO directly with `positions[i]`; it does not add up lengths.
 - The value after the position array (`End offset`) equals the total section length, i.e. one-past-the-last byte, so `len(AKAO[i]) = positions[i+1] - positions[i]` with `positions[nbAKAO]` = End offset.
+- A block can be empty: the last one of `c0m069`, `c0m086` and `c0m087` has no byte at all.
 - The first AKAO block is always **4-byte aligned**. When the header table ends on an unaligned offset, a `0x0000` padding word fills the gap. Example: `c0m001` (nbAKAO=3) → table ends at 0x0A, pad `0000`, first AKAO at 0x0C; `c0m004` (nbAKAO=4) → table ends at 0x0C, no pad.
 
 ### AKAO sequence block header
@@ -37,7 +38,7 @@ Details:
 | 0x00   | 4 bytes | Magic `"AKAO"`                                                                  |
 | 0x04   | 2 bytes | Category / sub-type (observed values `1`, `2`, `3`)                             |
 | 0x06   | 2 bytes | `0`                                                                             |
-| 0x08   | 4 bytes | Sample-bank id. For category-`1` blocks this equals the [Sound sample bank](../sound-sample-bank/) bank id (e.g. `301`, `302`…); for category `2`/`3` blocks it is `1` |
+| 0x08   | 4 bytes | Sample-bank id. For most category-`1` blocks, the bank id of the file's [Sound sample bank](../sound-sample-bank/) (e.g. `301`, `302`…); for nearly all the category `2`/`3` blocks it is `1` |
 | 0x0C   | ...     | AKAO sequence body (note/timing command stream)                                |
 
 Typical layout: two category-`1` blocks (referencing the file's embedded sample bank) followed by one or more category-`2`/`3` blocks. Examples:
@@ -50,7 +51,7 @@ Typical layout: two category-`1` blocks (referencing the file's embedded sample 
 The section is parsed at battle-load time by `battle_monster_dat_loader`. The whole model blob **plus this section** is copied into battle work RAM in one shot:
 
 ```c
-BS_CopyGeometry(dest,
+BattleMem_MoveBytes(dest,
     &file[ offset[0] ],                 // first section start
     offset[9] - offset[0]);             // ...up to (not incl.) the sound sample bank
 ```
@@ -102,11 +103,11 @@ FF8_EN.exe:
 | Name                          | Address   | Role                                                                    |
 |-------------------------------|-----------|-------------------------------------------------------------------------|
 | `battle_monster_dat_loader`   | 0x507120  | Parses the monster `.dat`; copies sections 1–9 into work RAM            |
-| `BS_CopyGeometry`             | —         | Bulk copy of the model blob + this section                                 |
+| `BattleMem_MoveBytes`             | —         | Bulk copy of the model blob + this section                                 |
 | `AnimSeq_DispatchActionOpcode`| 0x504BB0  | AnimSeq VM opcode dispatcher; issues the sound opcodes                |
 | `AnimSeq_PlaySoundOpcode`        | 0x505AB0  | Reads `sound_id`/`flags` from the sequence and routes to the players    |
 | `BdPlayActorSE`               | 0x5015A0  | Actor-local SFX; looks up `BattleActorSoundTable[com_id][0..6]`         |
 | `BdPlaySy`                    | 0x501740  | External/global SFX                                                      |
 | `PlayWorldSound`              | 0x46B2A0  | World-sound id → channel/panning → `PlaySound`                          |
-| `PlaySound`                   | 0x4699A0  | DirectSound / ADPCM playback                                            |
+| `Sfx_PlaySound`                   | 0x4699A0  | DirectSound / ADPCM playback                                            |
 | `BattleActorSoundTable`                 | 0xB8A418  | Per-`com_id` table of 7 world-sound IDs (the actual monster SFX)        |

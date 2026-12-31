@@ -30,8 +30,8 @@ Every battle actor has a `com_id`. The value decides which loader runs
 
 | com id      | Actor                          | Loader                                     |
 |-------------|--------------------------------|--------------------------------------------|
-| 0 – 15      | **Character** body             | `Battle_isLoadSquallEtc` (Edea: dedicated) |
-| + `0x1000`  | **Weapon** for that character  | `Battle_LoadWeaponry` / `BS_LoadWeaponry_2`|
+| 0 – 15      | **Character** body             | `BattleModel_LoadPartyBody` (Edea: dedicated) |
+| + `0x1000`  | **Weapon** for that character  | `BattleModel_LoadSeparateWeapon` / `BattleModel_LoadMergedWeapon`|
 | 16 – 126    | Monster                        | `battle_monster_dat_loader`                |
 | 127 (`0x8F`)| c0m127 garbage / final form    | dedicated stub                             |
 
@@ -43,7 +43,7 @@ The 11 character ids follow the standard FF8 party order:
 | com id | Character | Body file(s)          | Notes                                             |
 |--------|-----------|-----------------------|---------------------------------------------------|
 | 0      | Squall    | `d0c000`, `d0c001`    |                                                   |
-| 1      | Zell      | `d1c003`, `d1c004`    | unarmed — reduced weapon file (`BS_LoadWeaponry_2`)|
+| 1      | Zell      | `d1c003`, `d1c004`    | unarmed — reduced weapon file (`BattleModel_LoadMergedWeapon`)|
 | 2      | Irvine    | `d2c006`              |                                                   |
 | 3      | Quistis   | `d3c007`              |                                                   |
 | 4      | Rinoa     | `d4c009`              |                                                   |
@@ -51,7 +51,7 @@ The 11 character ids follow the standard FF8 party order:
 | 6      | Seifer    | `d6c014`              |                                                   |
 | 7      | Edea      | `d7c016`              | dedicated loader (`linked_edea_sub_5079B0`); **10-section self-contained body, no weapon file** |
 | 8      | Laguna    | `d8c017`, `d8c018`    |                                                   |
-| 9      | Kiros     | `d9c019`, `d9c020`    | reduced weapon file (`BS_LoadWeaponry_2`)          |
+| 9      | Kiros     | `d9c019`, `d9c020`    | reduced weapon file (`BattleModel_LoadMergedWeapon`)          |
 | 10 (a) | Ward      | `dac021`, `dac022`    |                                                   |
 
 The file-name digits are `dXcYYY` where **`X`** is the character id in hex
@@ -64,7 +64,7 @@ Some characters ship two body files (e.g. `d0c000` / `d0c001` for Squall). The
 extra file is a **variant** used to differentiate specific battles — most often a
 second texture/costume set (for instance the SeeD-exam dress uniforms). The
 loader picks the variant through a per-entity *alt-model* byte
-(`getCharDataByte_1CFF1B9`), which indexes the character's entry in the party
+(`Battle_GetPartySlotAltModel`), which indexes the character's entry in the party
 model table before loading.
 
 ## Container header
@@ -123,7 +123,7 @@ for the whole character+weapon entity.
 
 ### Standard weapon — 8 sections
 
-Used by every armed character (`Battle_LoadWeaponry`):
+Used by every armed character (`BattleModel_LoadSeparateWeapon`):
 
 | # | Weapon section            | Shared building block                                                | Notes                                                                             |
 |---|---------------------------|----------------------------------------------------------------------|-----------------------------------------------------------------------------------|
@@ -139,7 +139,7 @@ Used by every armed character (`Battle_LoadWeaponry`):
 ### Reduced weapon — 5 sections
 
 The unarmed fighters — **Zell** (`d1w`) and **Kiros** (`d9w`) — use a shorter
-weapon file loaded by `BS_LoadWeaponry_2`. It drops the separate weapon skeleton
+weapon file loaded by `BattleModel_LoadMergedWeapon`. It drops the separate weapon skeleton
 and the extra-animation block, keeping only the parts needed to hold the sequence
 VM, sounds and (minimal) textures:
 
@@ -204,11 +204,11 @@ so she needs no separate weapon and renders a single model.
 | Address    | Symbol                            | Role                                                        |
 |------------|-----------------------------------|-------------------------------------------------------------|
 | `0x507080` | `BattleTask_DispatchComEntityLoad` | Model-load dispatch (picks loader from com id)              |
-| `0x5077B0` | `Battle_isLoadSquallEtc`          | Character body loader (splits the 7 sections)               |
+| `0x5077B0` | `BattleModel_LoadPartyBody`          | Character body loader (splits the 7 sections)               |
 | `0x5079B0` | `linked_edea_sub_5079B0`          | Edea body loader                                            |
-| `0x507BF0` | `Battle_LoadWeaponry`             | Standard weapon loader (8 sections)                         |
-| `0x507E20` | `BS_LoadWeaponry_2`               | Reduced weapon loader for Zell/Kiros (5 sections)           |
+| `0x507BF0` | `BattleModel_LoadSeparateWeapon`             | Standard weapon loader (8 sections)                         |
+| `0x507E20` | `BattleModel_LoadMergedWeapon`               | Reduced weapon loader for Zell/Kiros (5 sections)           |
 | `0x508480` | `BattleFile_CharacterLoad`        | Kicks off the actual file read into the battle file buffer  |
 | `0x507400` | `BS_RelocateTimsToTexSlots`       | Texture VRAM allocation (TPage/CLUT patching)               |
-| `0x5022C0` | `BS_BindEntityModelFromComData`   | Binds section pointers into the entity com-file data        |
+| `0x5022C0` | `BattleEntity_BindExternalAnimSet`   | Binds section pointers into the entity com-file data        |
 | `0x5027D0` | `BattleEntity_InitAnimationTask` | Merges body s7 + weapon last section; queues entrance seq |

@@ -25,14 +25,14 @@ author: HobbitDur
 | 52     | 16*4 bytes | [Abilities](#abilities), low level                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 116    | 16*4 bytes | [Abilities](#abilities), med level                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 180    | 16*4 bytes | [Abilities](#abilities), high level                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 244    | 1 byte     | Med level start                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| 245    | 1 byte     | High level start                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 244    | 1 byte     | Med level start: the monster uses its medium lists from this level (20 for most) |
+| 245    | 1 byte     | High level start: the monster uses its high lists from this level (30 for most) |
 | 246    | 1 byte     | [Camera category](#byte-246-camera-category) — a small integer selecting how camera sequences frame this monster. See details below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 247    | 1 byte     | [LSB] Zombie / Fly / unused / LvUp-Down Immunity / HP Hidden / Auto-Reflect / Auto-Shell / Auto-Protect [MSB]. Bit `0x04` (third from LSB) is never read by the loader — it has no effect (`setMonsterInfoFromDatInfoSection` at 0x48BBD0 is the only reader of this byte and tests every other bit)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 247    | 1 byte     | [Flags 1](#byte-247-flags-1): Zombie, Fly, auto-statuses... |
 | 248    | 3 bytes    | [Card]({{site.baseurl}}/technical-reference/list/card-list/#card-info) (drop/mod/rare mod)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | 251    | 3 bytes    | [Devour]({{site.baseurl}}/technical-reference/list/devour-list/#devour-effects) (low/med/high)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| 254    | 1 byte     | [LSB] <span id="increase-surprise-rng">[IncreaseSurpriseRNG]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span> / <span id="decrease-surprise-rng">[DecreaseSurpriseRNG]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span>  / <span id="surprise-attack-immunity">[SurpriseAttackImmunity]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span> / <span id="increase-change-escape">[IncreaseChanceEscape]({{site.baseurl}}/technical-reference/battle/escape)</span>  / <span id="decrease-change-escape">[DecreaseChanceEscape]({{site.baseurl}}/technical-reference/battle/escape)</span> / unused / Gravity Immunity / Always obtains card [MSB] |
-| 255    | 1 byte     | [DevourCategory](#byte-255-devour-category). Consumed by the Devour code, which returns it as the "damage" of the devour hit — technically real but invisible in practice, so likely vestigial.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 254    | 1 byte     | [Flags 2](#byte-254-flags-2): surprise attack, escape, gravity, card |
+| 255    | 1 byte     | [Devour category](#byte-255-devour-category). No visible effect |
 | 256    | 2 bytes    | Extra EXP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 258    | 2 bytes    | EXP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | 260    | 8 bytes    | [Draw](#draw-mug-drop) (low)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -184,7 +184,7 @@ accuracy lands when `GetRandomInt() <= 255 * chance / 100`.
 The mug rate (byte 332) and drop rate (byte 333) are raw bytes (0–255), **not** stored as a percentage. The engine compares them directly against a
 uniform battle random number in the range 0–255 (`GetRandomInt`), so the true probability is out of 256, with a `+1` from the `<=` comparison.
 
-**Drop** — `ComputeProbabilityGetItemMug`, rolled on kill inside `applyDamageAndHandleDeath`:
+**Drop** — `Battle_RollDropItem`, rolled on kill inside `applyDamageAndHandleDeath`:
 
 ```
 the drop succeeds when  GetRandomInt() <= DropRate      // GetRandomInt() ∈ [0, 255]
@@ -193,7 +193,7 @@ the drop succeeds when  GetRandomInt() <= DropRate      // GetRandomInt() ∈ [0
 
 There is no zero-guard on the drop, so `DropRate = 0` still yields a 1/256 (≈0.39%) chance, and `DropRate = 255` is a guaranteed drop.
 
-**Mug** — `getMugObjectIdAndQuantity`, used by the steal/Mug path:
+**Mug** — `Battle_RollMugItem`, used by the steal/Mug path:
 
 ```
 if MugRate == 0            => never steal
@@ -209,6 +209,47 @@ formula is close but slightly off (wrong denominator, and it ignores the `+1`).
 The battle module also has generic probability helpers used by the auto-summon / escape / card rolls — `isRandomProbaNumDen255` and
 `isRandomNumeratorDenominator` — which compute `255 * numerator / denominator` and succeed when that value `>= GetRandomInt()`. This is the same
 0–255 convention (a roll quoted as "32/255" means a threshold of 32 against the 0–255 random).
+
+### Which of the four items
+
+Mug and Drop have four items per level. When they succeed, a second random number chooses the item:
+
+| Item | Chance             | Chance with *Rare Item* |
+|------|--------------------|-------------------------|
+| 1    | 178 / 256 (69.5 %) | 128 / 256 (50 %)        |
+| 2    | 51 / 256 (19.9 %)  | 114 / 256 (44.5 %)      |
+| 3    | 15 / 256 (5.9 %)   | 14 / 256 (5.5 %)        |
+| 4    | 12 / 256 (4.7 %)   | 0                       |
+
+With *Rare Item*, the fourth item can never be obtained: the game compares the random number, 255 at most, with 261.
+
+A monster that was mugged does not drop anything, and a battle gives at most 24 items.
+
+### Byte 247: Flags 1
+
+| Bit    | Effect when the monster enters the battle                          |
+|--------|--------------------------------------------------------------------|
+| `0x01` | Zombie, and nothing can remove or add it (resistance 255)          |
+| `0x02` | Fly: starts with Float                                             |
+| `0x04` | Never read. Set on Biggs, Wedge (first fight) and X-ATM092     |
+| `0x08` | Immune to LV Up and LV Down                                        |
+| `0x10` | HP hidden by Scan                                                  |
+| `0x20` | Starts with Reflect                                                |
+| `0x40` | Starts with Shell                                                  |
+| `0x80` | Starts with Protect                                                |
+
+### Byte 254: Flags 2
+
+| Bit    | Effect                                                                                                              |
+|--------|---------------------------------------------------------------------------------------------------------------------|
+| `0x01` | <span id="increase-surprise-rng">Increases the chance of a [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span>      |
+| `0x02` | <span id="decrease-surprise-rng">Decreases the chance of a [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span>      |
+| `0x04` | <span id="surprise-attack-immunity">No [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack) in this battle</span>           |
+| `0x08` | <span id="increase-change-escape">Easier to [escape]({{site.baseurl}}/technical-reference/battle/escape)</span>                                       |
+| `0x10` | <span id="decrease-change-escape">Harder to [escape]({{site.baseurl}}/technical-reference/battle/escape)</span>                                       |
+| `0x20` | Unused                                                                                                              |
+| `0x40` | Immune to gravity attacks (Demi...)                                                                                 |
+| `0x80` | Always gives its card at the end of the battle                                                                      |
 
 ### Byte 246: Camera category
 
@@ -244,7 +285,7 @@ It is an integer, a per-monster *category* consumed by the Devour system:
 
 1. When a Devour command resolves, `computeDevour` picks the devour effect ID from bytes 251–253 (by level tier). If the ID is 255 (Immune) the devour fails
    immediately. Otherwise it stores the effect ID (`DEVOUR_EFFECT_ID`) **and this byte** (`DEVOUR_CATEGORY_OR_SWAP_COM_ID`) into a pending-devour block.
-2. `Battle_DamageGettingRelated`'s `ATTACK_TYPE_DEVOUR` case then rolls the devour: it succeeds only if the devourer's **current HP ≥ the target's current HP**,
+2. `Damage_DispatchByAttackType`'s `ATTACK_TYPE_DEVOUR` case then rolls the devour: it succeeds only if the devourer's **current HP ≥ the target's current HP**,
    with approximate probability `(attacker_hp − target_hp) / attacker_hp`. The [exact roll]({{site.baseurl}}/technical-reference/list/formula/#devour-success)
    truncates `q = 255 × (attacker_hp − target_hp) / attacker_hp`, rejects `q = 0`, then succeeds when `rand(0..255) ≤ q`.
    On success the target gets the *Eject* status (this is how Devour removes a monster without death rewards) and the devour message is printed; on
@@ -254,7 +295,7 @@ It is an integer, a per-monster *category* consumed by the Devour system:
    in game — which is why it stayed unidentified so long. The categorized values strongly suggest it originally had a richer purpose (flavor text or
    per-category outcome).
 4. Side note: the effect ID meanwhile drives everything visible — statuses and heal/damage quantities from the kernel devour table, and the
-   Str/Vit/Mag/Spr/Spd/HP permanent bonuses via `relatedToDevour`.
+   Str/Vit/Mag/Spr/Spd/HP permanent bonuses via `Battle_ApplyDevourStatBonuses`.
 
 **The data itself is a deliberate classification.** No name for the categories survives in the engine or the reference data — the names in the `Name` column
 below are proposed based on which monsters use each value, not something extracted from code. Monster lists come from scanning all vanilla c0m files (144–199
@@ -289,17 +330,17 @@ For readers following along in IDA / a disassembler. Names above are the ones se
 | `BattleEntity_InitAnimationTask` | `0x5027D0`  | Per-entity battle-start init; converts byte 246 into the entity's `cameraDataRelated`                                                 |
 | `getMonsterCameraCategory`           | `0x48B9F0`  | Reads byte 246 (`camera_category`) from a monster's info section                                                            |
 | `CameraSeq_ReadSpecialVar_C3` | `0x509640`  | Camera-sequence VM special-variable reader; C3 var `0x15` returns a target's `cameraDataRelated`                                      |
-| `ComputeProbabilityGetItemMug`       | `0x486650`  | On-kill item drop: reads byte 333 (`DropRate`), drop succeeds when `GetRandomInt() <= DropRate`                                       |
-| `getMugObjectIdAndQuantity`          | `0x4867C0`  | Mug/steal: reads byte 332 (`MugRate`); 0 = never, else succeeds when `GetRandomInt() <= MugRate + attacker_SPD/2`                     |
+| `Battle_RollDropItem`       | `0x486650`  | On-kill item drop: reads byte 333 (`DropRate`), drop succeeds when `GetRandomInt() <= DropRate`                                       |
+| `Battle_RollMugItem`          | `0x4867C0`  | Mug/steal: reads byte 332 (`MugRate`); 0 = never, else succeeds when `GetRandomInt() <= MugRate + attacker_SPD/2`                     |
 | `GetRandomInt`                       | `0x48F020`  | Battle random byte generator, returns a value in `[0, 255]`                                                                           |
 | `setMonsterInfoFromDatInfoSection`   | `0x48BBD0`  | Copies the 20 status resistance bytes into the battle slot's `FF8BattleMentalStatus` (byte 19 is skipped); other statuses get 100 |
 | `Battle_ApplyStatusWithResistRoll`   | `0x48F9F0`  | Status attack roll: immune when the resistance is `>= 200` (`cmp 0C8h`), else the chance formula above                           |
 | `Damage_ComputeMagicAndGF`           | `0x491AD0`  | Magic/GF damage: multiplied by `(900 - elemDef) / 100` for the attack's first element                                          |
 | `Damage_ApplyPhysicalModifiers`      | `0x48F600`  | Physical damage: `+ damage * element_percent * (800 - elemDef) / 10000`                                                        |
 | `computeDevour`                      | `0x48FC60`  | Picks the devour effect ID by level tier, stores it and byte 255 into the pending-devour block                                        |
-| `Battle_DamageGettingRelated`        | `0x4922B0`  | Resolves attack-type-specific damage; `ATTACK_TYPE_DEVOUR` case at `0x4926BC` rolls the devour and returns byte 255 as the hit damage |
-| `relatedToDevour`                    | `0x492220`  | Applies the devour effect's permanent Str/Vit/Mag/Spr/Spd/HP bonuses from the kernel devour table                                     |
-| `isRandomProbaNumDen255`             | `0x48F0F0`  | Generic probability helper: `succeeds if 255*numerator/denominator >= GetRandomInt()` (verified IDA function)                          |
-| `isRandomNumeratorDenominator`       | `0x48F0C0`  | Generic probability helper, same convention as above (verified IDA function)                                                          |
+| `Damage_DispatchByAttackType`        | `0x4922B0`  | Resolves attack-type-specific damage; `ATTACK_TYPE_DEVOUR` case at `0x4926BC` rolls the devour and returns byte 255 as the hit damage |
+| `Battle_ApplyDevourStatBonuses`                    | `0x492220`  | Applies the devour effect's permanent Str/Vit/Mag/Spr/Spd/HP bonuses from the kernel devour table                                     |
+| `isRandomProbaNumDen255`             | `0x48F0F0`  | Generic probability helper: `succeeds if 255*numerator/denominator >= GetRandomInt()`                          |
+| `isRandomNumeratorDenominator`       | `0x48F0C0`  | Generic probability helper, same convention as above                                                          |
 | `DEVOUR_EFFECT_ID`                   | `0x1D28E27` | Pending devour effect ID (from bytes 251–253)                                                                               |
 | `DEVOUR_CATEGORY_OR_SWAP_COM_ID`     | `0x1D28E28` | Pending devour category (byte 255); reused as a scratch com-id by the unrelated party-swap flow                             |

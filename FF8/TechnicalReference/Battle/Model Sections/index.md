@@ -33,7 +33,7 @@ those file-type pages; the blocks below are referenced by name.
 
 | Building block                                        | Purpose                                                              |
 |-------------------------------------------------------|---------------------------------------------------------------------|
-| [Skeleton](skeleton/)                                 | Bone hierarchy and rest pose.                                        |
+| [Skeleton](skeleton/)                                 | Bone hierarchy and size of the model.                                        |
 | [Model geometry](model-geometry/)                     | The mesh — objects, vertices and primitive lists.                   |
 | [Model animation](model-animation/)                   | Key-framed bone animation pool.                                     |
 | [Dynamic texture data](dynamic-texture-data/)         | Runtime VRAM sub-region copy/scroll (blink-eyes, conveyor…).        |

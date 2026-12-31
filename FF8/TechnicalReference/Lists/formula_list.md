@@ -208,7 +208,7 @@ Every "Status attack accuracy" byte across the kernel (Magic, GF, Enemy attacks,
 Battle items, Non-J GF, Command abilities, Blue Magic, Shot, Duel, Rinoa, ...) is the SAME kernel
 field — but which formula actually reads it (if any) depends entirely on the ability's own
 [Attack Type]({{site.baseurl}}/technical-reference/list/kernel#attack-type) byte, which selects a
-damage-compute function in `Battle_DamageGettingRelated`. Each function below was
+damage-compute function in `Damage_DispatchByAttackType`. Each function below was
 individually decompiled — nothing here is inferred from the byte's *name* alone:
 
 | Attack Types | Function | Behaviour |
@@ -238,7 +238,7 @@ otherwise           -> roll floor(chance × 255 / 100) against rand(0..255)
 
 {: .note }
 >All 37 defined Attack Types (0–36) are accounted for above — every one was read out of the
->dispatcher `Battle_DamageGettingRelated`. Only two groups actually consume the
+>dispatcher `Damage_DispatchByAttackType`. Only two groups actually consume the
 >status-accuracy byte (the STR/VIT and MAG/SPR rows); for the rest it is genuinely dead, or the
 >Attack Type has its own success mechanic (Card HP-ratio, Devour HP-ratio, LV Up/Down action gate).
 
@@ -334,7 +334,7 @@ The command ability's status-accuracy byte does not control the consumption roll
 
 ## Permanent stat bonuses {#devour-stat-bonuses}
 
-For a Cure (`0x1E`) record, `relatedToDevour` (`0x492220`) tests each bit in the
+For a Cure (`0x1E`) record, `Battle_ApplyDevourStatBonuses` (`0x492220`) tests each bit in the
 **Raised Stat Flag** byte at kernel offset **0x0A** independently:
 
 | Bit | Saved stat increased |
@@ -755,7 +755,7 @@ Reverse-engineering addresses for the functions referenced above, for readers wh
 | `Damage_ComputeGunblade`                           | 0x48f480  |
 | `HpModifierComputationForPhysical`                 | 0x48f600  |
 | `Damage_RollCrit`                                  | 0x492b30  |
-| `Battle_DamageGettingRelated`                      | 0x4922b0  |
+| `Damage_DispatchByAttackType`                      | 0x4922b0  |
 | `Battle_ApplyStatusWithResistRoll`                 | 0x48f9f0  |
 | `Damage_ComputeCurativeItemSpecial`                | 0x493450  |
 | `Damage_ComputeCurativeMagic`                      | 0x493280  |
@@ -770,7 +770,7 @@ Reverse-engineering addresses for the functions referenced above, for readers wh
 | Devour HP/status follow-up in `Battle_applyDamage` | 0x490479  |
 | `Battle_CureStatusesAndSetFeedback`                | 0x491820  |
 | `sub_4914E0` (status-infliction core)              | 0x4914e0  |
-| `relatedToDevour`                                  | 0x492220  |
+| `Battle_ApplyDevourStatBonuses`                                  | 0x492220  |
 | `increaseCharaStatBy1`                             | 0x495f90  |
 | `sub_495F50` (permanent HP bonus)                  | 0x495f50  |
 | Scan dispatcher case                               | 0x4925a6  |

@@ -7,51 +7,81 @@ nav_order: 1
 author: HobbitDur
 ---
 
+1. TOC
+{:toc}
+
 ## Skeleton
 
-More info on [OpenVIII](https://github.com/MaKiPL/OpenVIII/blob/4ac151daad7cd1475eb0694dd0715bc35d7a4b39/FF8/debug_battleDat.cs)
+The bones of the model: how they are attached, how long they are, and how big the whole model is. The pose itself is not here, it comes from the [model animation](../model-animation/).
 
-| Offset | Length                      | Description                                       |
-|--------|-----------------------------|---------------------------------------------------|
-| 0      | 1 byte                      | Number of bones                                   |
-| 1      | 1 byte                      | Per-bone-scale flag (historically "Extra data")   |
-| 2      | s16                         | Model scale                                       |
-| 4      | 1 byte                      | Anchor bone for selector 0xF0                     |
-| 5      | 1 byte                      | Anchor bone for selector 0xF1 (model centre)      |
-| 6      | 1 byte                      | Anchor bone for selector 0xF2                     |
-| 7      | 1 byte                      | Anchor bone for selector 0xF3                     |
-| 8      | s16                         | Root translation X (animated)                     |
-| 10     | s16                         | Root translation Y (animated)                     |
-| 12     | s16                         | Root translation Z (animated)                     |
-| 14     | 2 bytes                     | Unknown (not read by the PC engine)               |
-| 16     | Number of bones \* 48 bytes | Bones                                             |
+![Raijin: his bones with their numbers, and his four anchor bones]({{site.baseurl}}/assets/monster/skeleton.jpg)
 
-**Per-bone-scale flag** (offset 1): when 1, each bone's `scaleX/scaleY/scaleZ` (below) is applied to the bone transforms. It is 0 in **all** vanilla files at rest — but it is not static: every [model animation](../model-animation/) animation frame carries a *mode bit* that overwrites this flag, so it effectively toggles per frame during playback (this is how the squash-and-stretch monsters animate their scale).
+### Header
 
-**Model scale** (offset 2): the model's global size factor, applied to the root bone matrix and the root translation. It tracks the monster's on-screen size — ≈120–210 for human-sized entities (soldiers ≈ 189, Wedge 73), up to 1822 for Bahamut and 8754 for the final Ultimecia. At battle start the engine also stores this value ×4 on the entity, where it feeds the [animation sequences](../animation-sequences/) distance/speed formulas (C3 `0x10`/`0x11`) — bigger monsters are approached from farther away.
+| Offset | Length                      | Description                                                           |
+|--------|-----------------------------|-----------------------------------------------------------------------|
+| 0      | 1 byte                      | Number of bones (71 at most in vanilla)                               |
+| 1      | 1 byte                      | [Per-bone-scale flag](#per-bone-scale-flag), 0 in the files           |
+| 2      | s16                         | [Model scale](#model-scale)                                           |
+| 4      | 1 byte                      | [Anchor bone](#anchor-bones) `F0`                                     |
+| 5      | 1 byte                      | [Anchor bone](#anchor-bones) `F1`: the centre of the model            |
+| 6      | 1 byte                      | [Anchor bone](#anchor-bones) `F2`                                     |
+| 7      | 1 byte                      | [Anchor bone](#anchor-bones) `F3`                                     |
+| 8      | 3 * s16                     | [Root position](#values-of-the-current-pose) X, Y, Z. Not used in the file |
+| 14     | 2 bytes                     | Always 0, never read                                                  |
+| 16     | Number of bones \* 48 bytes | [Bones](#bone)                                                        |
 
-**Anchor bones** (offsets 4-7): `GetEffectSpawnPosition` turns a bone selector of 0xF0 or more into the byte at offset selector - 0xEC. Its low 7 bits are a bone index and bit 0x80 selects the end of that bone instead of the point the caller asks for. Offset 5 (selector 0xF1) is the model's centre: [Scan]({{site.baseurl}}/technical-reference/exedata/scan/) aims its camera at it.
+### Bone
 
-**Root translation X/Y/Z** (offsets 8/10/12): the model's world-space root offset. Each animation frame *adds* its location-vector deltas to these three fields, and the transform code consumes them as the root position (multiplied by the model scale). The file values are the starting offsets.
+| Offset | Length  | Description                                                                                     |
+|--------|---------|-------------------------------------------------------------------------------------------------|
+| 0      | s16     | Parent bone, -1 for the root. A parent always comes before its children                         |
+| 2      | s16     | Bone size: how far its children are, along its Z axis. Negative in every file, 0 for the root   |
+| 4      | 3 * s16 | [Rotation](#values-of-the-current-pose) X, Y, Z (4096 = 360°). Not used in the file             |
+| 10     | 3 * s16 | [Scale](#values-of-the-current-pose) X, Y, Z (1024 = 1.0). Not used in the file                 |
+| 16     | 20 bytes | Workspace of the game: the rotation matrix of the bone, 3x3 s16 and 2 bytes of padding          |
+| 36     | 3 * s32 | Workspace of the game: the position of the bone                                                 |
 
-### Bone struct
+A bone starts where its parent ends: at the position of the parent, plus the size of the parent along the Z axis of the parent. The three rotations are applied in the order Z, Y, X.
 
-| Offset | Length                 | Description                                              |
-|--------|------------------------|----------------------------------------------------------|
-| 0      | 2 bytes                | Parent id                                                |
-| 2      | s16f (divide by 4096f) | Bone size                                                |
-| 4      | s16f (divide by 4096f) | RotX, multiplied by 360f                                 |
-| 6      | s16f (divide by 4096f) | RotY, multiplied by 360f                                 |
-| 8      | s16f (divide by 4096f) | RotZ, multiplied by 360f                                 |
-| 10     | s16 (1024 = 1.0)       | Bone scale X (written per frame by the animation)        |
-| 12     | s16 (1024 = 1.0)       | Bone scale Y (idem)                                      |
-| 14     | s16 (1024 = 1.0)       | Bone scale Z (idem)                                      |
-| 16     | 20 bytes               | Runtime bone matrix (see below)                          |
-| 36     | 12 bytes               | Runtime scratch                                          |
+### Values of the current pose
 
-The bone **scale** fields (offsets 10/12/14) are the per-bone squash-and-stretch factors, base 1024 = 1.0, hierarchical (a child's effective scale is multiplied by its parent's). They are only consumed on frames whose mode bit sets the per-bone-scale flag, and their values come from the animation stream's [scale channels](../model-animation/#scale-channel) — the rest-pose values in the file are never read (a few big models even carry garbage there).
+The root position, the rotations and the scales are where the game keeps the pose while it plays an animation. Each time an animation starts, the root position and the rotations of all the bones go back to 0, then
+[each frame adds its own](../model-animation/#animation-frame). So what the file has there is never used, and changing it does nothing. The last 32 bytes of each bone are a workspace too.
 
-If the entity is slowed, the RotX, RotY and RotZ are divided by 2.
-The 3 rotation are added to the animation, so it's a fix bone change applied to all animation.
+As each monster needs its own pose, two monsters of the same kind share all the sections of the file except this one: the skeleton is copied for each of them.
 
-The last 32 bytes of each bone are **not file data** — they are the bone's runtime workspace, which is why they are empty (zero) in the files on disk. The first 20 bytes hold the bone's computed **3×3 rotation matrix** (nine `s16` cells plus padding, in PSX column order) that the animation code rebuilds every frame; the remaining 12 bytes are additional per-frame scratch.
+### Per-bone-scale flag
+
+When it is 1, the scale of each bone is applied. The game sets it at each frame, from the [mode bit](../model-animation/#animation-frame) of the animation.
+
+### Model scale
+
+The size of the whole model, 4096 = 1.0 for the bone sizes and the vertices. The root position is multiplied by 16 times more.
+
+| Model                             | Model scale |
+|-----------------------------------|-------------|
+| Fastitocalon-F (the smallest)     | 73          |
+| Most human-sized monsters         | 120 to 210  |
+| Ultimecia, last form (the biggest)| 8754        |
+
+At the start of the battle, the game also keeps this value multiplied by 4 on the entity. The [animation sequences](../animation-sequences/) use it in their distances and speeds (`C3 10` and `C3 11`): a big monster is approached from farther away.
+
+### Anchor bones
+
+Four bones that the rest of the game can ask for without knowing the skeleton: an effect, a camera shot or an [animation sequence](../animation-sequences/) uses the bone number `F0` to `F3`, and gets the bone written here.
+
+- The low 7 bits are the number of the bone.
+- The bit `0x80` means the end of this bone, instead of the point asked. No vanilla monster uses it.
+- `F1` is the centre of the model: [Scan]({{site.baseurl}}/technical-reference/exedata/scan/) aims its camera at it.
+
+### Reference (names & addresses)
+
+FF8_EN.exe:
+
+| Name                                    | Address    | Role                                                        |
+|-----------------------------------------|------------|-------------------------------------------------------------|
+| `Battle_StartAnimation`                 | `0x509440` | Puts the pose back to 0 and reads the first frame           |
+| `BattleModel_BuildBoneMatricesFromPose` | `0x508C90` | Computes the matrix and the position of each bone           |
+| `GetEffectSpawnPosition`                | `0x502170` | Position of a bone, or of an anchor bone (`F0` to `F3`)     |
+| `BattleModelCache_CloneSkeleton`        | `0x507740` | Copies the skeleton for a second monster of the same kind   |

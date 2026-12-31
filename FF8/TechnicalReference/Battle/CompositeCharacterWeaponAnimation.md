@@ -44,7 +44,7 @@ Each battle slot (`FF8BattleEntitySlotData`, see
   body model, `anim_cmd` = the body's animation state).
 - `weaponAnimHeader` — a **pointer** to a separate weapon block (`NULL` for an
   entity with no weapon model). Its `comFileData` is set to the weapon's own
-  com-file data by the weapon loader (`Battle_LoadWeaponry`).
+  com-file data by the weapon loader (`BattleModel_LoadSeparateWeapon`).
 
 `anim_header` starts with a 12-byte `BattleAnimHeader`: `{ uint32 frame_count;
 ComFileData* comFileData; ComFileData* comFileDataBis; }`. The weapon block is a
@@ -78,7 +78,7 @@ delta-stream decodes.
 
 - **Zell** and **Kiros** still show tier-specific weapons (gloves, twin katals) —
   but as **part of the body model**, not a second model. The mechanism
-  (`BS_LoadWeaponry_2`, `0x507E20`):
+  (`BattleModel_LoadMergedWeapon`, `0x507E20`):
   - The **body file ships a stub** as [model geometry](../model-sections/model-geometry/)
     **object 1**: Zell `d1c003` = 6 vertices bound to hand bones 21/22 (bare
     fists), Kiros `d9c019` = 10 vertices on his hand bones 25/29. Object 0 is the
@@ -88,7 +88,7 @@ delta-stream decodes.
     the body's bones**: Zell `d1w008`–`d1w011` = 62 vertices on body bones 21/22
     (one glove per hand), Kiros `d9w037` = 98 vertices on body bones 25/29 (one
     katal per arm).
-  - At load, `BS_LoadWeaponry_2` copies the weapon mesh and **patches the body
+  - At load, `BattleModel_LoadMergedWeapon` copies the weapon mesh and **patches the body
     geometry's object-table entry 1** (a self-relative offset at section +8) to
     point at it — the glove/katal replaces the stub and renders as a body part,
     posed by the body's own skeleton and animations. That is why these weapons
@@ -235,7 +235,7 @@ normal attack, so `attach_transform` is **identity** — the weapon is posed und
 the *plain* entity base.
 
 **The in-hand placement comes from the weapon's own per-frame root position.**
-`ProcessFieldEntitiesTransformation` (`0x508C90`, the per-model matrix rebuild run
+`BattleModel_BuildBoneMatricesFromPose` (`0x508C90`, the per-model matrix rebuild run
 at the end of every `Battle_ReadAnimation`) sets the **root bone's world
 translation** of the model it is processing to
 
@@ -311,9 +311,9 @@ holds the per-action camera — neither affects the weapon.
 | `0x509440` | `Battle_StartAnimation`                | Resets one model's `anim_cmd`/skeleton for a new index, reads frame 0|
 | `0x5094F0` | `AdvanceAnimationBy1AndCheckCompletion`| Per-tick advance of **weapon then body** decode                      |
 | `0x508F90` | `Battle_ReadAnimation`                 | Decodes one frame's delta rot/pos into a skeleton, rebuilds geometry |
-| `0x508C90` | `ProcessFieldEntitiesTransformation`   | Rebuilds a model's bone world matrices; sets the root bone's world translation to `model_scale × root_pos >> 8` — the weapon-placement mechanism |
-| `0x507BF0` | `Battle_LoadWeaponry`                  | Loads the weapon file; sets `weaponAnimHeader->comFileData`          |
-| `0x507E20` | `BS_LoadWeaponry_2`                    | Reduced-weapon loader (Zell/Kiros): splices the weapon mesh into the body geometry's object slot 1 |
+| `0x508C90` | `BattleModel_BuildBoneMatricesFromPose`   | Rebuilds a model's bone world matrices; sets the root bone's world translation to `model_scale × root_pos >> 8` — the weapon-placement mechanism |
+| `0x507BF0` | `BattleModel_LoadSeparateWeapon`                  | Loads the weapon file; sets `weaponAnimHeader->comFileData`          |
+| `0x507E20` | `BattleModel_LoadMergedWeapon`                    | Reduced-weapon loader (Zell/Kiros): splices the weapon mesh into the body geometry's object slot 1 |
 
 The weapon slot layout is captured as `struct BattleWeaponAnimSlot` (68 bytes) in
 the IDB, with the attach mechanism and lockstep documented as comments on

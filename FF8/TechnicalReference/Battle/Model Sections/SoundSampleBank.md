@@ -14,14 +14,14 @@ author: HobbitDur
 
 This section is a single **AKAO ADPCM sample / instrument bank** — the waveform data referenced by the [Sounds](../sounds/) sequences. It can be empty.
 
-Unlike the [sounds](../sounds/) section (which holds several small sequence blocks), this section is **exactly one** large AKAO block, typically **8–18 KB**. It begins directly with the `"AKAO"` magic — there is no per-section position table.
+Unlike the [sounds](../sounds/) section (which holds several small sequence blocks), this section is **exactly one** large AKAO block, **8 to 55 KB**. It begins directly with the `"AKAO"` magic — there is no per-section position table.
 
 ### AKAO bank header
 
 | Offset | Length  | Description                                                                                 |
 |--------|---------|---------------------------------------------------------------------------------------------|
 | 0x00   | 4 bytes | Magic `"AKAO"`                                                                               |
-| 0x04   | 2 bytes | Bank id (`301`, `302`, `303`… — increments per monster file; matches the `bank id` field of the file's category-1 [Sounds](../sounds/) blocks) |
+| 0x04   | 2 bytes | Bank id: 300 + the number of the monster for most files. It matches the `bank id` field of the file's category-1 [Sounds](../sounds/) blocks |
 | 0x06   | 2 bytes | `0`                                                                                          |
 | 0x08   | 4 bytes | `0`                                                                                          |
 | 0x0C   | 4 bytes | `0`                                                                                          |
@@ -29,7 +29,9 @@ Unlike the [sounds](../sounds/) section (which holds several small sequence bloc
 | 0x14   | 4 bytes | Size of the ADPCM sample body to transfer                                                    |
 | 0x18   | 4 bytes | `0xD0` (208) — **constant**. Size of the header / instrument-table region that precedes the sample body |
 | 0x1C   | 4 bytes | `0x10` (16) — **constant**. Instrument / region count in the header block                    |
-| 0x20   | ...     | Instrument headers, then ADPCM sample data                                                   |
+| 0x20   | 32 bytes | `0` |
+| 0x40   | 208 bytes | Instrument table |
+| 0x110  | Varies  | ADPCM sample body, then 0 to 48 bytes of padding |
 
 The field values `0x10`, `0x18`, `0x1C` are constant across all monster files. Their meanings follow the AKAO sample-bank transfer-header layout: the header describes a DMA of the ADPCM body to SPU RAM at address `0x6B000`. They are marked "inferred" because the PC executable never dereferences them (its consumer is a stub — see below).
 
@@ -95,6 +97,6 @@ FF8_EN.exe:
 |--------------------------|------------|-----------------------------------------------------------------|
 | `battle_monster_dat_loader` | 0x507120 | Parses the monster `.dat`; reserves the bank slot     |
 | `return_0`               | 0x46C040   | Null stub (`xor eax,eax; retn`) at the bank upload site    |
-| `BS_SetLocation1`        | 0x508260   | Resets the sound-bank slot mask at battle-location setup         |
+| `BattleModelCache_Init`        | 0x508260   | Resets the sound-bank slot mask at battle-location setup         |
 | `SoundBankSlotAllocMask`   | 0x1D98B38  | 3-bit allocation mask (≤ 3 concurrent monster banks)             |
 | Bank SPU dest addr       | 0x0006B000 | Constant `0x10` header field value (SPU-RAM upload address)      |

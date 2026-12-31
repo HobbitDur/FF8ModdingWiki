@@ -160,7 +160,7 @@ because the total is still 116.
 Using the 12 spare ids means the array really gets longer, so the 13 sections that follow it
 (temporary limit breaks through misc text pointers) all shift. Those sections **are** addressed
 absolutely: **110 instruction operands** in 0x401000–0x570000 reference them — `Battle_applyDamage`
-alone has about 40, plus `computeCommandAction`, `BuildLimitCommandMenu`, `relatedToDevour`,
+alone has about 40, plus `computeCommandAction`, `BuildLimitCommandMenu`, `Battle_ApplyDevourStatBonuses`,
 `getAddressTextMisc`, `Damage_DispatchByAttackType`. Add the nine edits above (with `0x4C2B85` now
 also moving) and it is roughly 120 patched operands.
 

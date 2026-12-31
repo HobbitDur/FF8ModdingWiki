@@ -21,7 +21,7 @@ Battle animations (monster/character .dat section 3) are bit-packed streams of p
 
 - frame 0 is the absolute base pose (bones were zeroed at animation start), read in full;
 - frames 1..N−1 are accumulative deltas: `root_pos += Δpos`, `bone.rot += Δrot` per bone;
-- `current_frame` increments per call; `ProcessFieldEntitiesTransformation` then rebuilds
+- `current_frame` increments per call; `BattleModel_BuildBoneMatricesFromPose` then rebuilds
   the double-buffered render geometry;
 - the bitstream offset and bit-reader state are saved back into `BattleAnimCmd` so the
   next call resumes where this one stopped.
@@ -160,7 +160,7 @@ Hooking notes (FF8 2000 US/EN 1.2):
   [60 poses/s: 30 fps data × the engine's half-step](#60-poses-per-second) below.
 - **Completion early-out gotcha**: when `current_frame >= total_frames`,
   `Battle_ReadAnimation` returns COMPLETE immediately **without calling
-  `ProcessFieldEntitiesTransformation`** — no geometry rebuild. Vanilla never exposes
+  `BattleModel_BuildBoneMatricesFromPose`** — no geometry rebuild. Vanilla never exposes
   this (the choreography VM runs every tick and requeues the looping animation in the
   same call), but any mod that gates the VM to a subset of host frames will see a
   1-frame flicker whenever a completion surfaces on a non-VM frame, since the entity's
@@ -228,5 +228,5 @@ vanilla animation is 128 frames or shorter.
 | `AdvanceAnimationBy1AndCheckCompletion` | `0x5094F0` | Per-tick advance (weapon + entity) |
 | `AnimSeq_UpdateEntityPerFrame` | `0x504290` | Choreography VM driver |
 | `AnimSeq_DispatchActionOpcode` | `0x504BB0` | Sequence opcode dispatcher (audited: no `current_frame` access) |
-| `ProcessFieldEntitiesTransformation` | `0x508C90` | Rebuilds render transform/geometry |
+| `BattleModel_BuildBoneMatricesFromPose` | `0x508C90` | Rebuilds render transform/geometry |
 | `getAnimationFrameCount` | — (see IDA) | Reads nbFrames from animation data (used by opcode `AB`) |

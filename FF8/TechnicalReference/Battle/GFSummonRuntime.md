@@ -281,7 +281,7 @@ au_re_Battle_ReadAnimation_6(&node[3].next, 0..2)     // 0x6574D0
   -> Battle_StartAnimation (0x509440)
     -> Battle_ReadAnimation (0x508F90)                // the same leaf the model gate hooks
 BS_ComputeBonesWorldMatrices((BattleAnimHeader *)(modelBuffer + 136), ...);
-ProcessFieldEntitiesTransformation((BattleAnimHeader *)(modelBuffer + 136));
+BattleModel_BuildBoneMatricesFromPose((BattleAnimHeader *)(modelBuffer + 136));
 ```
 
 So there is no opcode VM and no velocity integrator here — it is a `BattleAnimHeader` skeleton, the

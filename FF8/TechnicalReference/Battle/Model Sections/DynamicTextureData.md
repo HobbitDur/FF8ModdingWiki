@@ -15,6 +15,10 @@ character, and the faces, eyes or patterns that change on 37 monsters (PuPu...).
 
 ### How it works
 
+![Squall: his face texture with the destination in red and the two sprites in green, then his face with each sprite]({{site.baseurl}}/assets/monster/dynamic_squall.jpg)
+
+![PuPu: its texture, then its face with sprite 0 and sprite 2]({{site.baseurl}}/assets/monster/dynamic_pupu.jpg)
+
 Nothing on the model moves: the polygons always sample the same spot of the texture, the
 **destination**. To change what they show, the game copies another rectangle of the same texture,
 a **sprite**, onto the destination in VRAM (a VRAM-to-VRAM copy). Sprite 0 is the resting picture,
@@ -47,7 +51,7 @@ Each entry:
 | 0x03   | 1        | width           | Width of the destination and of every sprite, in VRAM halfwords (x 2 = pixels)      |
 | 0x04   | 1        | height          | Height of the destination and of every sprite, in pixels                            |
 | 0x05   | 1        | nb_extra_sprite | Number of sprites after sprite 0                                                    |
-| 0x06   | 1        | anim_speed      | Speed for opcode `80` (see below), 0 = scroll mode                                  |
+| 0x06   | 1     | anim_speed      | Speed for opcode `80` (see below). 0 = this opcode does nothing, only the other triggers copy the sprites (51 of the 70 vanilla entries) |
 | 0x07   | 1        | frame_counter   | Runtime accumulator of opcode `80`, 0 in the file                                   |
 | 0x08   | 2        | sprite 0        | u (halfwords), v of the resting sprite                                              |
 | 0x0A   | 2 x n    | sprites 1..n    | u, v of each other sprite (n = nb_extra_sprite)                                     |
@@ -86,8 +90,10 @@ timelines.
 [Animation sequences](../animation-sequences/) opcode `80 XX` advances entry `XX`; only
 `anim_speed` comes from the file, `frame_counter` is runtime state (0 on disk):
 
-- **`anim_speed` == 0**: *scroll mode*, the destination region is scrolled in VRAM rather than
-  swapped (`nb_extra_sprite` is 0 in this case).
+- **no extra sprite** (`nb_extra_sprite` == 0): *scroll mode*, the destination is not replaced but
+  scrolled by `anim_speed` rows, and what goes out on one side comes back on the other. No vanilla
+  monster uses it.
+- **`anim_speed` == 0**: nothing moves.
 - **`anim_speed` == 8**: one sprite per tick; `frame_counter` cycles `0 .. nb_extra_sprite`.
 - **any other value**: `anim_speed` is a speed in **1/8-sprite units**: each tick adds it to
   `frame_counter` (which runs `0 .. 8 x (nb_extra_sprite + 1)`), and the sprite copied is
@@ -105,7 +111,7 @@ timelines.
 | `BattleEntity_InitAnimationTask`      | 0x5027D0   | Spawn: arms the blink timer (15-59), blink flag off                     |
 | `updateEntityStatusFlags`                 | 0x509D10   | Sleep / KO sprites of a character                                       |
 | `BS_RelocateTimsToTexSlots`               | 0x507400   | Assigns the texture slots                                               |
-| `Battle_isLoadSquallEtc`                  | 0x5077B0   | Character loader: binds section 4 (`texture_anim_data`)                 |
+| `BattleModel_LoadPartyBody`                  | 0x5077B0   | Character loader: binds section 4 (`texture_anim_data`)                 |
 | `battle_monster_dat_loader`               | 0x507120   | Monster loader: binds section 4 (`texture_anim_data`)                   |
 | `BattleComModelData.texture_anim_data`    | +0x30      | The bound section 4                                                     |
 | `FF8BattleEntitySlotData.idle_blink_timer`| +0x90      | Ticks left before the next blink step                                   |
