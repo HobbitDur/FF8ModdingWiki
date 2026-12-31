@@ -62,7 +62,7 @@ Within the active tick, the engine processes player input, ATB, pending actions,
 
 ## Preemptive / back attack
 
-`computeBattleSurpriseAttack` runs during battle initialization after scene data has been loaded. Scripted battle flags can force or suppress specific outcomes.
+`Battle_InitSurpriseAttackAndAtb` runs during battle initialization after scene data has been loaded. Scripted battle flags can force or suppress specific outcomes.
 
 | Flag | Value | Effect |
 |------|-------|--------|
@@ -103,6 +103,6 @@ Note: Phoenix can intercept party wipe before game-over is committed. See [GF Su
 | Function | Address | Description |
 |---|---|---|
 | `FFModuleHandler_main_loop` | 0x4706B0 | Top-level module dispatcher (verified IDA function) |
-| `computeBattleSurpriseAttack` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
+| `Battle_InitSurpriseAttackAndAtb` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
 | `BACK_PREEMTIVE_INFO` | 0x1D28E08 | Global variable/data, not a function |
 | `BATTLE_RESULT_CODE` | 0x1CFF6E7 | Global variable/data, not a function (also documented as `battle_result_byte` on [Battle transition and module entry](../battle-transition-module/)) |

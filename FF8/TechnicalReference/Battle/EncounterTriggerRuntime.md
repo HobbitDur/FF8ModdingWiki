@@ -182,7 +182,7 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 | `WM_Encounter_wm123456` | 0x541C80 | World-map encounter tick (verified IDA function) |
 | `World_HandleVehicleBoardInput` | 0x54A7F0 | World-map encounter orchestrator (verified IDA function) |
 | `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
-| `computeBattleSurpriseAttack` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
+| `Battle_InitSurpriseAttackAndAtb` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
 | `doesMonsterPartyReduceSurpriseRng` | 0x48B260 | Party ability modifier to the surprise RNG (verified IDA function) |
 | `Field_IsMoviePlaying` | 0x52B3A0 | Cutscene gate: 1 while a movie is playing |
 | `FFWorldInit` | 0x53F310 | World-map state machine (verified IDA function) |

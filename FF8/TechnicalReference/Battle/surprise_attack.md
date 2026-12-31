@@ -8,16 +8,16 @@ permalink: /technical-reference/battle/surprise-attack/
 
 When starting a fight, there is some computation done to decide if you are lucky (or unlucky) for a strike first or a back attack.
 
-PC runtime function: `computeBattleSurpriseAttack`. Scripted battles can force or suppress the result with `ENCOUTER_BATTLE_FLAG`; see [Battle Runtime](../battle-runtime/) and [Encounter Trigger Runtime](../encounter-trigger-runtime/).
+PC runtime function: `Battle_InitSurpriseAttackAndAtb`. Scripted battles can force or suppress the result with `ENCOUTER_BATTLE_FLAG`; see [Battle Runtime](../battle-runtime/) and [Encounter Trigger Runtime](../encounter-trigger-runtime/).
 
 A RNG value is computed
 
 $$
-\text{SurpriseRng} = [0..255] + 20 \times \text{MonsterFlagIncrease} - 20 \times \text{MonsterFlagDecrease} + 20 \times \text{AbilityAlert}
+\text{SurpriseRng} = [0..255] + 20 \times \text{MonsterFlagIncrease} - 20 \times \text{MonsterFlagDecrease} - 20 \times \text{AbilityAlert}
 $$
 
-With [MonsterFlagIncrease]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#increase-surprise-rng), [MonsterFlagDecrease]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#increase-surprise-rng) being bool (so 1 or 0). If one
-monster has the flag on his dat file, then the flag is applied (only once so)
+With [MonsterFlagIncrease]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#increase-surprise-rng), [MonsterFlagDecrease]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#decrease-surprise-rng) being 1 when **all** the living monsters have the flag in their dat file, else 0. One
+monster without the flag is enough to cancel it.
 With AbilityAlert being a bool (0 or 1) set to 1 if the ability [Alert]({{site.baseurl}}/technical-reference/list/ability-list/#passif-abilities) is equipped.
 
 For this RNG, 3 possible values are computed:
@@ -49,4 +49,4 @@ All 4 values are resume here:
 
 | Function | Address | Description |
 |---|---|---|
-| `computeBattleSurpriseAttack` | 0x48AFD0 | Computes the surprise/back-attack RNG result (verified IDA function) |
+| `Battle_InitSurpriseAttackAndAtb` | 0x48AFD0 | Computes the surprise attack, and fills the ATB bars |

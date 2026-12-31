@@ -36,7 +36,7 @@ The table above is the **effect ID** (monster bytes 251-253, one per level tier)
 |---|---|---|
 | What it selects | the row of the table above: statuses, heal/damage amounts, the permanent stat bonuses | a classification of the monster (0 prime beast, 3 plant, 7 machine, 8 inedible...) |
 | What the player sees | everything | nothing |
-| How the engine uses it | the kernel devour table | `computeDevour` stores it and `Damage_DispatchByAttackType` returns it as the devour hit's **damage** — 0-7 points on a monster that is being ejected anyway, and 8 on a failure, hidden behind the miss flag |
+| How the engine uses it | the kernel devour table | `computeDevour` stores it and `Damage_DispatchByAttackType` returns it as the devour hit's **damage** — 0-7 points on a monster that is being ejected anyway. A failure takes 8 HP instead, whatever the category |
 
 So the category is read, but its only vanilla effect is invisible. The value table and the reasoning behind it are in
 [Informations & stats]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#byte-255-devour-category).

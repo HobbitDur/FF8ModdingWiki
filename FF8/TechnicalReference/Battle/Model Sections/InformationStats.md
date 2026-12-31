@@ -242,11 +242,11 @@ A monster that was mugged does not drop anything, and a battle gives at most 24 
 
 | Bit    | Effect                                                                                                              |
 |--------|---------------------------------------------------------------------------------------------------------------------|
-| `0x01` | <span id="increase-surprise-rng">Increases the chance of a [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span>      |
-| `0x02` | <span id="decrease-surprise-rng">Decreases the chance of a [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack)</span>      |
-| `0x04` | <span id="surprise-attack-immunity">No [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack) in this battle</span>           |
-| `0x08` | <span id="increase-change-escape">Easier to [escape]({{site.baseurl}}/technical-reference/battle/escape)</span>                                       |
-| `0x10` | <span id="decrease-change-escape">Harder to [escape]({{site.baseurl}}/technical-reference/battle/escape)</span>                                       |
+| `0x01` | <span id="increase-surprise-rng">Adds 20 to the [surprise attack]({{site.baseurl}}/technical-reference/battle/surprise-attack) roll, when **all** the living monsters have it: better for the monsters</span> |
+| `0x02` | <span id="decrease-surprise-rng">Subtracts 20 from it, when **all** the living monsters have it: better for the party</span> |
+| `0x04` | <span id="surprise-attack-immunity">The party cannot surprise the monsters, as soon as **one** of them has it. The monsters can still surprise the party</span> |
+| `0x08` | <span id="increase-change-escape">Easier to [escape]({{site.baseurl}}/technical-reference/battle/escape), as soon as one living monster has it</span> |
+| `0x10` | <span id="decrease-change-escape">Harder to [escape]({{site.baseurl}}/technical-reference/battle/escape), as soon as one living monster has it. Stronger than `0x08`</span> |
 | `0x20` | Unused                                                                                                              |
 | `0x40` | Immune to gravity attacks (Demi...)                                                                                 |
 | `0x80` | Always gives its card at the end of the battle                                                                      |
@@ -288,12 +288,9 @@ It is an integer, a per-monster *category* consumed by the Devour system:
 2. `Damage_DispatchByAttackType`'s `ATTACK_TYPE_DEVOUR` case then rolls the devour: it succeeds only if the devourer's **current HP ≥ the target's current HP**,
    with approximate probability `(attacker_hp − target_hp) / attacker_hp`. The [exact roll]({{site.baseurl}}/technical-reference/list/formula/#devour-success)
    truncates `q = 255 × (attacker_hp − target_hp) / attacker_hp`, rejects `q = 0`, then succeeds when `rand(0..255) ≤ q`.
-   On success the target gets the *Eject* status (this is how Devour removes a monster without death rewards) and the devour message is printed; on
-   failure the miss flag is set and the byte is overwritten with **8**.
-3. Either way, the function **returns this byte as the "damage" value of the devour hit**. So on PC its gameplay effect is real but essentially invisible: a
-   successful devour deals 0–7 damage to a monster that is being ejected anyway, and on a failure the miss flag suppresses the 8. In practice you cannot see it
-   in game — which is why it stayed unidentified so long. The categorized values strongly suggest it originally had a richer purpose (flavor text or
-   per-category outcome).
+   On success the target gets the *Eject* status and the devour message is printed. The monster gives its AP, and rolls its card and its item like a normal kill, but no EXP.
+   On failure the miss flag is set and the byte is overwritten with **8**.
+3. Either way, the function **returns this byte as the damage of the devour hit**. On success it changes nothing, as the monster is removed. On a failure the hit counts as a miss, but the monster still loses 8 HP.
 4. Side note: the effect ID meanwhile drives everything visible — statuses and heal/damage quantities from the kernel devour table, and the
    Str/Vit/Mag/Spr/Spd/HP permanent bonuses via `Battle_ApplyDevourStatBonuses`.
 

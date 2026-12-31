@@ -131,7 +131,7 @@ Type
 
 ### Speed: Haste and Slow
 
-One frame is read per battle tick (15 per second). Haste and Slow change it when the animation starts, so an animation already playing keeps its speed.
+One frame is read per battle tick (15 per second). Haste and Slow only change the idle animation, when it starts again: the attacks and the other actions keep their speed.
 
 ![The frames of an animation of 8 frames, at each battle tick, with Haste, normal and with Slow]({{site.baseurl}}/assets/monster/animation_speed.png)
 

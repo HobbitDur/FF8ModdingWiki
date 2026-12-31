@@ -91,8 +91,8 @@ timelines.
 `anim_speed` comes from the file, `frame_counter` is runtime state (0 on disk):
 
 - **no extra sprite** (`nb_extra_sprite` == 0): *scroll mode*, the destination is not replaced but
-  scrolled by `anim_speed` rows, and what goes out on one side comes back on the other. No vanilla
-  monster uses it.
+  scrolled by `anim_speed` rows, and what goes out on one side comes back on the other. Only the last form
+  of Ultimecia (`c0m126`) uses it: the stars inside her dress.
 - **`anim_speed` == 0**: nothing moves.
 - **`anim_speed` == 8**: one sprite per tick; `frame_counter` cycles `0 .. nb_extra_sprite`.
 - **any other value**: `anim_speed` is a speed in **1/8-sprite units**: each tick adds it to

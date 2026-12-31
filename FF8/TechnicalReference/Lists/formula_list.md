@@ -305,7 +305,7 @@ On success the monster receives **Eject**, the result suppresses the damage
 number, and the selected Devour message is shown. The dispatcher returns the
 monster's **category byte 255** as its internal hit amount; this is separate from
 the effect ID and from the HP effect below. On a failed HP roll it instead returns
-**8**, sets the **Miss** flag, and clears `DEVOUR_SUCEED`; no Devour benefit is applied.
+**8**, sets the **Miss** flag, and clears `DEVOUR_SUCEED`; no Devour benefit is applied, and the monster loses these 8 HP.
 See [Devour category]({{site.baseurl}}/technical-reference/battle/model-sections/information-stats/#byte-255-devour-category).
 
 ## HP and status effect on the devourer {#devour-hp-effect}
