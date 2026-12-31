@@ -80,7 +80,7 @@ The if opcode allow to execute code only on certain condition
 
 | Opcode | IfritAI name | Size | Short description |
 |--------|--------------|------|-------------------|
-| 0x02   | if           | 1    | Define condition  |
+| 0x02   | if           | 8    | Define condition  |
 
 ### Parameters
 
@@ -95,14 +95,15 @@ Then there is a jump param to define the jump size if the condition is not met
 | 1        | 1    | **SubjectID**          | [SubjectID](#subjectid)                | Define what the if will be about                     |
 | 2        | 1    | **ConditionLeftPart**  | Vary                                   | The left condition                                   |
 | 3        | 1    | **Comparator**         | [Comparator](../opcode-type-list#comparator) | The comparator of the condition                      |
-| 4        | 1    | **ConditionRightPart** | Vary                                   | The right condition                                  |
-| 5        | 1    | **Padding**            | [Unused](../opcode-type-list#unused)         | Always 0x00 (changing it has no impact)              |
+| 4        | 2    | **ConditionRightPart** | Vary                                   | The right condition, 2 bytes in little endian        |
 | 6        | 2    | **Jump**               | [int](../opcode-type-list#int)               | The number of byte to jump if the condition is false |
 
 Note: when the subject makes no use of the left part (_Param left type_ **Unused**, e.g. ENCOUNTER ID or ALIVE), the
 byte is still present in the file and vanilla stores `0xC8` (the SELF value) in it, but the game never reads it —
 verified on the interpreter (`MonsterAI`, FF8_EN.exe: subject 3 at 0x488B27 and subject 9 at 0x4891B8 use only the
 comparator and the right part). Writing `0x00` there instead, as FF8UltimateEditor's AI compiler does, changes nothing.
+
+Note: the second byte of the right part is only used by vanilla for the encounter IDs above 255, like 436 (`0xB4 0x01`). It is 0x00 everywhere else.
 
 ### SubjectID
 
@@ -126,18 +127,22 @@ The _Param list_ can feed the param type with additional info.
 | 4         | STATUS OF SPECIFIC TARGET | STATUS_SPE OF {}                    | target_advanced_specific                                           |                | status_ai                |            |
 | 5         | STATUS OF GENERIC TARGET  | STATUS_GEN OF {}                    | target_advanced_generic                                            |                | status_ai                |            |
 | 6         | NUMBER OF MEMBER          | NUMBER OF MEMBER OF {}              | target_advanced_generic                                            |                | int                      |            |
+| 7         | LEVEL OF SPECIFIC TARGET  | LEVEL OF {}                         | target_advanced_specific                                           |                | int                      |            |
+| 8         | PRESENT                   | PRESENT                             |                                                                    |                | target_advanced_specific |            |
 | 9         | ALIVE                     | ALIVE                               |                                                                    |                | target_advanced_specific |            |
 | 10        | ATTACKER                  | ATTACKER                            | subject10                                                          |                | complex                  |            |
-| 14        | GROUP LEVEL               | GROUP LEVEL OF {}                   | target_advanced_generic                                            |                | int                      |            |
-| 15        | ALIVE IN SLOT             | ALLY IN SLOT {}                     | int_right                                                          | ALIVE          | alive                    |            |
+| 14        | DIFFICULTY                | DIFFICULTY                          |                                                                    |                | int                      |            |
+| 15        | ALIVE IN SLOT             | ENTITY IN SLOT {}                   | int_right                                                          | ALIVE          | alive                    |            |
 | 16        | GENDER CHECK              | AT LEAST ONE ENEMY ALIVE HAS GENDER |                                                                    |                | gender                   |            |
 | 17        | GFORCE OBTAINED           | Gforce to be stolen                 | const                                                              | Not yet stolen | const                    | [200, 204] |
-| 18        | ODIN OBTAINED             | {} POSSESS ODIN                     | target_advanced_generic                                            |                | int                      |            |
-| 19        | COUNTDOWN                 | COUNTDOWN                           |                                                                    |                | int                      |            |
-| 20        | STATUS OF ALL IN TEAM     | STATUS OF ALL IN {}                 | target_advanced_generic                                            |                | status_ai                |            |
+| 18        | SPECIAL BYTE CHECK        | SPECIAL BYTE CHECK                  |                                                                    |                | special_byte_check       |            |
+| 19        | COUNTDOWN                 | COUNTDOWN                           |                                                                    |                | unused                   |            |
+| 20        | STATUS OF ALL IN TEAM     | STATUS OF ALL IN ENEMY TEAM         |                                                                    |                | status_ai                |            |
 | \>20      | Var                       | var                                 | var_name                                                           |                | int                      |            |
 
-If the **SubjectID** is > 20, it means the subject is of type var, the **ConditionLeftPart** is the ID of the var and the **ConditionRightPart** the value of the var to be compared
+If the **SubjectID** is > 20, it means the subject is of type var: the **SubjectID** itself is the ID of the var (see [Variable Check](#12-variable-check)) and the **ConditionRightPart** the value of the var to be compared
+
+The IDs that are neither in this table nor a var are always considered as true.
 
 #### Additional info:
 
@@ -153,9 +158,11 @@ The **ConditionLeftPart** 0xCB (203) is persists across battles
     - 0xC9 (201): Unused / Any ally's HP
     - 0xCB (203): Last command user's HP (persists across battles) / Unused
 - **Byte #4:** Remaining HP percentage
-    - 0x0A (10) = 100%
-    - 0x09 (9)  = 90%
+    - 0x01 (1)  = 10%
     - . . .
+    - 0x09 (9)  = 90%
+    - 0x0A (10) = 25%
+    - 0x00 and more than 0x0A: the number of HP itself, not a percentage
 
 ##### 2. **Random Number Check**
 
@@ -177,8 +184,8 @@ The **ConditionLeftPart** 0xCB (203) is persists across battles
 ###### All members of party:
 - **Byte #1:** 0x14 (20)
 - **Byte #2:**
-    - 0xC8 (200): Opposing part
-    - 0xC9 (201): Own party
+    - Unused: always the opposing party, even with 0xC9 (201)
+- **Byte #3:** Unused: always checks that they have the status
 - **Byte #4:** Status ID
 
 ##### 4. **Alive Count Check**
@@ -191,8 +198,8 @@ The **ConditionLeftPart** 0xCB (203) is persists across battles
 
 ##### 5. **Specific Entity Alive Check**
 
-- **Byte #1:** 0x09
-- **Byte #2:** 0xC8 (Unused?)
+- **Byte #1:** 0x09 (0x08 does the same check but also counts the dead ones)
+- **Byte #2:** 0xC8 (Unused)
 - **Byte #4:** Entity ID
 
 ##### 6. **Last Action / Turn Count Check**
@@ -205,17 +212,18 @@ The **ConditionLeftPart** 0xCB (203) is persists across battles
     - 0x03: Command (Byte #4: 0x01 = Attack, 0x02 = Magic, 0x04 = Item, 0x06 = Draw, 0xFE = GF)
     - 0x04: ID (Byte #4: Magic/Item/GF ID)
     - 0x05: Element (Byte #4 = Element ID)
-    - 0xCB (203): Last command user party (Byte #4: 0xC8 = Own part, 0xC9 = Opposing party)  **TO BE TESTED**
+    - 0xCB (203): Last command user (Byte #4: 0xC8 = this monster itself, else Entity ID)
 
 ##### 7. **Entity Alive Check (In specific slot)**
 
 - **Byte #1:** 0x0F (15)
-- **Byte #2:** 0xC8 (Unused?)
-- **Byte #4:** Target slot + 3 (e.g., 0x03 for slot 0)
+- **Byte #2:** 0xC8 (Unused)
+- **Byte #4:** Target slot + 3 (e.g., 0x03 for slot 0). 0x00 to 0x02 are the characters
 
 ##### 8. **Sex check**
 
 - **Byte #1:** 0x10 (16)
+- **Byte #3:** `==`: at least one living character has this gender, `!=`: none has it
 - **Byte #4:**
     - 0xCA (202): Male
     - 0xCB (203): Female
@@ -223,33 +231,37 @@ The **ConditionLeftPart** 0xCB (203) is persists across battles
 ##### 9. **GF Check (Not yet obtained)**
 
 - **Byte #1:** 0x11 (17)
-- **Byte #2:** 0xC8 (Unused?)
-- **Byte #4:** 0xCC (204)
+- **Byte #2:** 0xC8 (Unused)
+- **Byte #3:** `==`: this monster still has a GF to draw, `!=`: it has none, or not anymore
+- **Byte #4:** 0xCC (204) (Unused)
 
 ##### 10. **Odin Acquisition Check (true if obtained)**
 
 - **Byte #1:** 0x12 (18)
-- **Byte #2:** 0xC8 (Unused?)
-- **Byte #4:** 0x00 / 0x01 (true / false)
+- **Byte #2:** 0xC8 (Unused)
+- **Byte #3:** `==`: true if obtained, `!=`: true if not
+- **Byte #4:** What to check
+    - 0x00: In Laguna's dream
+    - 0x01: Odin (the only one used by vanilla)
+    - 0x03: Gilgamesh
+    - 0x05: Angel Wing
 
 ##### 11. **Timer Check**
 
 - **Byte #1:** 0x13 (19)
-- **Byte #2:** 0xC8 (Unused?)
+- **Byte #2:** 0xC8 (Unused)
+- **Byte #3:** `==`: there is no time left (or no countdown), `!=`: the countdown is running
+- **Byte #4:** Unused
 
 ##### 12. **Variable Check**
 
-- **Byte #1:** Variable ID
-- **Byte #2:** 0xC8 (Unused?)
+- **Byte #1:** Variable ID (80 to 87: savemap var, 96 to 103: battle var, 220 to 227: local var)
+- **Byte #2:** For a local var, the monster it belongs to. Unused for the others (0xC8)
+    - 0xC8 (200): This monster (the only one used by vanilla)
+    - 0xCB (203): Last command user
+    - 220 to 227: The one in the battle slot stored in this local var
+    - Else: Entity ID
 - **Byte #4:** Value to compare against
-
-
-Some info for memory help on variable check for local variable:
-To work as expect, it needs to be 0xC8 (200). But values of 0xCB and value from 220 to 227 (like the local variable ID).
-
-For local var. If var == subjectID, then v93 = BATTLE_VAR
-if 0xC8, v92 = attacker_slot_id
-if 0xCB, v92 = last_attacker_slot_id
 
 ---
 
@@ -257,11 +269,11 @@ if 0xCB, v92 = last_attacker_slot_id
 
 ### Summary
 
-Stores a magic ID in the monster's *stored action*, so that it may be used by the opcode **_silentUse_**.  
+Stores a magic ID in the monster's *stored action*, so that it may be used by the opcode **_usePrepared_**.  
 
 | Opcode | IfritAI name | Size | Short description             |
 |--------|--------------|------|-------------------------------|
-| 0x03   | prepareMagic | 1    | Stores magic ID for later use |
+| 0x03   | prepareMagic | 2    | Stores magic ID for later use |
 
 ### Parameters
 
@@ -276,12 +288,12 @@ Stores a magic ID in the monster's *stored action*, so that it may be used by th
 ### Summary
 
 This opcode defines a target, it must be used before any opcode that requires a target (like launching an ability).  
-If the target is a specific playable character who isn't currently targetable, the character in the slot of the original target -1 will be targeted, if the original target was slot 0, the new target will be slot 1 instead.  
-Note that the original target will still be targeted by opcodes **_draw_** and **_blowAway_** (TO BE TESTED: silentUse).
+If the target is a specific playable character who isn't currently targetable, the next slots are tried first, then the previous ones: slot 0 gives slot 1, slot 1 gives slot 2, slot 2 gives slot 1.  
+Note that the original target will still be targeted by opcodes **_draw_** and **_blowAway_**, but not by **_usePrepared_**.
 
 | Opcode | IfritAI name | Size | Short description |
 |--------|--------------|------|-------------------|
-| 0x04   | target       | 2    | Print text        |
+| 0x04   | target       | 2    | Defines a target  |
 
 ### Parameters
 
@@ -323,11 +335,11 @@ None
 
 ### Summary
 
-Stores an monster ability ID in the monster's *stored action*, so that it may be used by the opcode **_silentUse_**.  
+Stores an monster ability ID in the monster's *stored action*, so that it may be used by the opcode **_usePrepared_**.  
 
 | Opcode | IfritAI name          | Size | Short description                       |
 |--------|-----------------------|------|-----------------------------------------|
-| 0x07   | prepareMonsterAbility | 1    | Stores monster ability ID for later use |
+| 0x07   | prepareMonsterAbility | 2    | Stores monster ability ID for later use |
 
 ### Parameters
 
@@ -372,6 +384,8 @@ Requires **_target_** to have been used.
 | 2        | 1    | **MonsterLineAbility2** | [MonsterLineAbility](../opcode-type-list#monster-line-ability) | The second ability line |
 | 3        | 1    | **MonsterLineAbility3** | [MonsterLineAbility](../opcode-type-list#monster-line-ability) | The third ability line  |
 
+If the ability picked has the value 253, nothing is used and the script goes on.
+
 ---
 
 ## Opcode 0x0C (12) - use
@@ -408,7 +422,7 @@ Reads its 1-byte parameter into a scratch variable that nothing consumes, then c
 ### Summary
 
 Sets local variable that will be only accessible by this monster during the battle.  
-Can also be used to initialize a battle variable, in case the battle variable already has a value this opcode will be ignored.
+It cannot be used on a battle variable: the value is lost, and written over the data of another battle slot.
 
 | Opcode | IfritAI name | Size | Short description               |
 |--------|--------------|------|---------------------------------|
@@ -421,7 +435,7 @@ Can also be used to initialize a battle variable, in case the battle variable al
 | 1        | 1    | **Var**   | [LocalVar](../opcode-type-list#local-var) | The var to store the data     |
 | 2        | 1    | **Value** | [int](../opcode-type-list#int)            | The value var is set to       |
 
-If **Value** is 203, the ID of the _Last Attacker_ will be stored in the variable. 
+If **Value** is 203, the battle slot of the _Last Attacker_ will be stored in the variable. 
 
 ---
 
@@ -441,7 +455,7 @@ Sets global variable (accessible by all monsters)
 
 | Position | Size | Name      | Type                                 | Short description             |
 |----------|------|-----------|--------------------------------------|-------------------------------|
-| 1        | 1    | **Var**   | [LocalVar](../opcode-type-list#local-var) | The var to store the data     |
+| 1        | 1    | **Var**   | [GlobalVar](../opcode-type-list#global-map)| The var to store the data     |
 | 2        | 1    | **Value** | [int](../opcode-type-list#int)             | The value var is set to       |
 
 ---
@@ -450,7 +464,7 @@ Sets global variable (accessible by all monsters)
 
 ### Summary
 
-Sets savemap variable (not sure how it it stored).
+Sets savemap variable. There are 8 of them (80 to 87), of 4 bytes each, stored in the [save](../../miscellaneous/game-save-format/) from 0x0CE4 to 0x0D03.
 
 | Opcode | IfritAI name | Size | Short description        |
 |--------|--------------|------|--------------------------|
@@ -509,7 +523,7 @@ Adds value to battle var (accessible by all monsters).
 
 ### Summary
 
-Adds value to savemap var (not sure where it is stored).
+Adds value to savemap var.
 
 | Opcode | IfritAI name | Size | Short description        |
 |--------|--------------|------|--------------------------|
@@ -585,11 +599,12 @@ Each text has an ID, starting from 0 and incrementing with each subsequent text.
 
 ### Summary
 
-Waits for a specified amount of texts to finish displaying before resuming the battle.
+Waits for a specified amount of texts to finish displaying before resuming the battle.  
+It does not look at the texts themselves: it waits 30 battle frames (2 seconds) per text, the time **_print_** shows one.
 
 | Opcode | IfritAI name | Size | Short description                     |
 |--------|--------------|------|---------------------------------------|
-| 0x18   | waitText     | 2    | Waits for text/s to finish displaying |
+| 0x1C   | waitText     | 2    | Waits for text/s to finish displaying |
 
 ### Parameters
 
@@ -616,7 +631,7 @@ Makes the monster in a specified encounter slot leave combat.
 |----------|------|------------|--------------------------|------------------------------|
 | 1        | 1    | **Target** | [int](../opcode-type-list#int) | Monster that's made to leave |
 
-**Target** is the slot in which the monster currently is in the fight.  
+**Target** is the slot in which the monster currently is in the fight, 0 being the first monster (battle slot 3).  
 Note that if 200 is used, the monster executing this opcode will be used as **Target**.
 
 ---
@@ -625,7 +640,8 @@ Note that if 200 is used, the monster executing this opcode will be used as **Ta
 
 ### Summary
 
-Makes the monster in a specified encounter slot enter combat, by setting it's Enabled, NOT Targetable and NOT Loaded flags to true.  
+Makes the monster in a specified encounter slot enter combat, by setting it's Enabled flag to true, and its NOT Targetable, NOT Visible and NOT Loaded flags to false. Its **init** section is then executed.  
+The monster goes in the first free battle slot.  
 Whilst possible, it is not advisable to use **_enter_** on an encounter slot if the monster in that slot is currently in the fight.
 
 | Opcode | IfritAI name | Size | Short description            |
@@ -647,9 +663,7 @@ Whilst possible, it is not advisable to use **_enter_** on an encounter slot if 
 
 ### Summary
 
-This is not used by any monster, analyse of the code is not complete, but it seems to be like waitText but 2 times faster.
-
-Wait the previous message like wait text
+This is not used by any monster. It is like **_waitText_** but 2 times faster: 15 battle frames per text.
 
 | Opcode | IfritAI name | Size | Short description                     |
 |--------|--------------|------|---------------------------------------|
@@ -699,7 +713,8 @@ This text can be found in the bottom left section of the scan screen, where info
 
 Texts are defined in [section 7](../model-sections/information-stats/) of c0mxxx.dat files.  
 Each text has an ID, starting from 0 and incrementing with each subsequent text.  
-**TextID** corresponds to this ID.
+**TextID** corresponds to this ID.  
+255 (0xFF) removes the extra scan text.
 
 ---
 
@@ -818,11 +833,12 @@ None
 
 ### Summary
 
-Sets this monster's Enabled flag to _True_.
+Loads the monster of a specified encounter slot in the first free battle slot, and sets its Enabled flag to _True_.  
+Unlike **_enter_**, it keeps the NOT Targetable, NOT Visible and NOT Loaded flags of [scene.out](../battle-structure-sceneout/) and does not execute its **init** section: this is done by **_loadAndTargetable(209)_**.
 
 | Opcode | IfritAI name | Size | Short description |
 |--------|--------------|------|-------------------|
-| 0x34   | enable       | 1    | Enables monster   |
+| 0x34   | enable       | 2    | Enables monster   |
 
 ### Parameters
 
@@ -836,32 +852,32 @@ Sets this monster's Enabled flag to _True_.
 
 ## Other opcodes
 
-IfritAI's reference data (`ai_vanilla.json`) has 59 opcodes. Those without a section of their own:
+IfritAI's reference data (`ai_vanilla.json`) has 59 opcodes. Those without a section of their own (here, Size only counts the parameters):
 
 | Opcode | IfritAI name | Size | Description | Notes |
 |--------|--------------|------|--------------|-------|
-| 0x05 (5) | prepareAnim | 1 | Sets the animation-sequence ID ([section 5](../model-sections/animation-sequences/)) that will be used when the stored action is launched with **_usePrepared_**. Note that **_use_**/**_useRandom_** overwrite this with the ability's own animation from section 7, so it only has an effect on the prepare→usePrepared path | Used by monsters 11, 12, 91, 109, 122, 124, 126 |
+| 0x05 (5) | prepareAnim | 1 | Sets the animation-sequence ID ([section 5](../model-sections/animation-sequences/)) that will be used when the stored action is launched with **_usePrepared_**. Note that **_use_**/**_useRandom_** overwrite this with the ability's own animation from section 7, so it only has an effect on the prepare→usePrepared path | Used by monster 91 |
 | 0x09 (9) | **setHitAnim** | 1 | Sets the hit/death **reaction** animation (a [section 5](../model-sections/animation-sequences/) sequence ID) that this monster plays for the **hit currently being resolved**. How it works: when a hit lands, the engine first derives the default reaction animation from the attack's kernel data (its `targetHitAnimation` byte, with miss = dodge and crit = stagger overrides), *then* runs the monster's pre-counter section, *then* commits the value into the hit data. An opcode 9 call inside pre-counter therefore lands in exactly the right window to override the reaction. Outside pre-counter (Init/Turn/Counter/Death) the value is recomputed before being read, so it does nothing. The engine's own default for a normal death is sequence **3**, which is why almost every vanilla usage is `setHitAnim(3)` guarded by a Death-status check (force the standard death animation), while special monsters use custom sequences (12–16, 36, 49, 59) for unique death/hit reactions | Used by ~25 vanilla monsters, exclusively in the pre-counter section |
 | 0x19 (25) | doNothing | 1 | Reads and discards one padding byte; a true no-op | |
 | 0x1A (26) | printAndLock | 1 | Displays a battle message and blocks further script execution until that message finishes displaying | |
 | 0x1B (27) | **enterWithAnim** | 2 | Makes the monster in encounter slot `{param1}` enter combat **with an entrance action/animation played immediately** (battle slot = param1 + 3). Internally it queues and executes the same command family as the Phoenix-Pinion/kamikaze effects (sub-type 3), raises the same internal flag as **_prepareSummon_**, then makes the monster present (loaded, visible, targetable) once the entrance animation unlocks. This is the "scripted reinforcement with fanfare" variant of **_enter_**: compare `c0m074` (Biggs), which uses `enterWithAnim(1, 0)` for Wedge's dramatic entrance but plain `enter(2)` for a silent reinforcement | Param2 is passed down as the command's target-slot sub-parameter; its exact role is still unconfirmed |
-| 0x1E (30) | specialAction | 1 | Queues a special action by ID, indexing the special action list | |
+| 0x1E (30) | attackAnimation | 1 | Queues a special action by ID, indexing the special action list | |
 | 0x22 (34) | **printWithDelay** | 2 | Displays battle text `{param1}` **after a delay** of `{param2}` text-queue ticks, where **_print_** (0x01) shows it at once. It registers a text-queue task whose callback counts `param2` down each tick and queues the caption (speed 0x1E, priority 0xF0, vs 0x80 for **_print_**) when it reaches 0. The delay is a wait before showing, not a display duration. Not used by any vanilla monster script (all 200 `c0m` files scanned) | Both parameter bytes are read by the game (text id, then delay) |
 | 0x23 (35) | jump | 2 | The raw unconditional jump — this is what implements **_if_**'s else/endif branches under the hood | See [Enemy AI VM Runtime](../enemy-ai-vm-runtime/) |
-| 0x26 (38) | targetStatus | 4 | Builds a target mask from all actors matching a status condition (target type, comparator, status ID) | |
+| 0x26 (38) | targetStatus | 4 | Targets the actors matching a status condition. Params: several (1 = all of them, 0 = one at random), target type, comparator, status ID | |
 | 0x27 (39) | autoStatus | 2 | Sets or clears a status flag on self. Status IDs ≥ 16 write to the status_2 field (offset by 16), IDs < 16 write to status_1 | |
 | 0x2B (43) | **targetBattleSlot** | 1 | Targets a **battle slot** directly: sets the pending target mask to `1 << param`, with **no +3 conversion** — so the parameter is a raw battle slot (0–2 = characters, 3+ = monsters), *not* an encounter slot, and nothing in the code restricts it to allies. Its only vanilla user is `c0m124` (Mobile Type 8): the script first pins its two probes with `assignSlot(4, 4)` and `assignSlot(5, 5)` (encounter slot into that *same-numbered* battle slot), then uses `targetBattleSlot(4)` / `targetBattleSlot(5)` to aim its revival abilities at them. Without the assignSlot pinning, the probes' battle slots wouldn't be predictable and the hardcoded values would miss | |
 | 0x2C (44) | **vanish** | 0 | Silently removes this monster from battle: sets Death status, Not Targetable, and clears the "enabled" flag — with no death sequence/message. | Only known to be used by monster IDs 87 and 91 — worth checking those scripts to see if it's used to hide a "shell" slot while another part of the same monster keeps fighting |
 | 0x2D (45) | elemDmgMod | 3 | Writes the monster's own elemental resistance at runtime. Params: `elem_index` (1 byte), then a 16-bit little-endian value. Effective address is `BATTLE_SLOT_DATA + 0x44 + 208*slot + 2*elem_index`, i.e. `elem_def[elem_index]` in [Battle Slot Data](../battle-slot-data/) — not a generic local-var slot. Readers apply `800 - v` (physical) or `900 - v` (magic), which matches IfritAI encoding an authored percentage as `900 - percent`. **No bounds check on `elem_index`**: it is a raw 0-255 bytecode byte, so the opcode can write a word anywhere from `+0x44` to `+0x242` from the slot base — over `timer`, coordinates, `flag_data`, `status_1`, `mental_res` and into following slots (index 8 lands in `timer[0]`) | See [Element System](../element-system/) |
-| 0x31 (49) | giveGF | 1 | Gives the player a specific GF and records it in the save data | Used by Tomberry |
-| 0x32 (50) | prepareSummon | 0 | Sets an internal "preparing a summon" flag; no parameters | |
+| 0x31 (49) | giveGF | 1 | Gives the player a specific GF and records it in the save data | Used by Diablos (Diablos), Tonberry King (Tonberry) and Jumbo Cactuar (Cactuar) |
+| 0x32 (50) | prepareSummon | 0 | The next action keeps its target even if this one cannot be targeted yet, like a monster that is entering; no parameters | Used by monsters 11, 12, 109, 122 |
 | 0x33 (51) | activate | 0 | Queues an "activate" battle task; no parameters | |
 | 0x35 (53) | loadAndTargetable | 1 | Finalizes a monster's entrance: once the current animation unlocks, clears the NOT Loaded, NOT Visible **and** NOT Targetable flags on the given battle slot, recomputes the enable masks and starts the slot's periodic effects (Regen ticks etc.). Parameter value 209 means "the slot filled by the most recent **_enter_**/**_assignSlot_**" | Typical pattern: `assignSlot` → … → `loadAndTargetable(209)` |
-| 0x36 (54) | gilgamesh | 0 | Sets the savegame flag that marks Gilgamesh as available | |
+| 0x36 (54) | gilgamesh | 0 | Sets the savegame flag that marks Gilgamesh as available, and removes the one of Odin | |
 | 0x37 (55) | giveCard | 1 | Adds a specific Triple Triad card to the battle's card-drop list | |
 | 0x38 (56) | giveItem | 1 | Adds a specific item to the battle's item drop/steal list | |
 | 0x39 (57) | gameOver | 0 | Forces a Game Over | |
 | 0x3A (58) | targetableSlot | 1 | Clears **only** the NOT Targetable flag on the given **battle slot** (unlike **_loadAndTargetable_**, it does not touch NOT Loaded / NOT Visible), then queues an enable-mask recompute. The slot must already be loaded and visible | |
 | 0x3B (59) | assignSlot | 2 | Brings the monster from encounter slot `{param1}` into battle slot `{param2}` — identical to **_enter_** except the destination battle slot is explicit. Battle slot `0` = auto-search the first free monster slot (confirmed in code; fails with slot 255 if none is free). Loads the monster's skeleton/weapon/animations, records the slot as "last entered" (consumable by `loadAndTargetable(209)`), and makes it present once the animation unlocks | Used by monsters 124 and 126 |
-| 0x3C (60) | **addCurrentHP** | 2 | Adds a signed 16-bit little-endian value directly to the monster's **current** HP. The parameter is **2 bytes** (handler reads `(int16)(b0 + (b1 << 8))`). It never changes `max_hp` | Negative values presumably work as direct damage; worth confirming there's no clamp to max HP |
+| 0x3C (60) | **addCurrentHP** | 2 | Adds a signed 16-bit little-endian value directly to the monster's **current** HP. The parameter is **2 bytes** (handler reads `(int16)(b0 + (b1 << 8))`). It never changes `max_hp` | Negative values remove HP. There is no limit: the HP can go over the max HP. Used by monster 126 |
 | 0x3D (61) | proofOfOmega | 0 | Gives the player "Proof of Omega". The item ID (127) is hardcoded in the engine function, not passed as a script parameter | Only used by monster ID 114 (Omega Weapon) |

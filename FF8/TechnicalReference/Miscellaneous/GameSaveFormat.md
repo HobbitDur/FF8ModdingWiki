@@ -81,10 +81,10 @@ PC steam version: Offsets start from at 384 (0x0180). File is compressed with LZ
 | 0x0CDC | 4 bytes             | **Battle:** victory count                                                           |
 | 0x0CE0 | 2 bytes             | **Battle:** battles lost (defeat or time out)                                       |
 | 0x0CE2 | 2 bytes             | **Battle:** battle escaped                                                          |
-| 0x0CE4 | 4 bytes             | Unknown                                                                             |
+| 0x0CE4 | 4 bytes             | **Battle:** Biggs fought a second time (AI savemap var 80)                          |
 | 0x0CE8 | 4 bytes             | **Battle:** Tonberry killed count                                                   |
 | 0x0CEC | 4 bytes             | **Battle:** Tonberry Sr killed (yeah, this is a boolean)                            |
-| 0x0CF0 | 4 bytes             | Unknown                                                                             |
+| 0x0CF0 | 4 bytes             | **Battle:** UFO defeated (AI savemap var 83)                                        |
 | 0x0CF4 | 4 bytes             | **Battle:** First "Bug" battle (R1 tip)                                             |
 | 0x0CF8 | 4 bytes             | **Battle:** First "Bomb" battle (Elemental tip)                                     |
 | 0x0CFC | 4 bytes             | **Battle:** First "T-Rex" battle (Mental tip)                                       |

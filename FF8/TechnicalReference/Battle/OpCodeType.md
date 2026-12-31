@@ -117,7 +117,7 @@ So the value is the ID of the ability line, starting from 0. The line contains 3
 
 # Local var
 
-Local variable of unsigned byte type, used by AIs.    
+Local variable of 4 bytes, used by AIs. **_var_** can only store 0 to 255 in it, but **_add_** can go over.    
 Here the list of all available local vars and their respective IDs:
 
 | Opcode dec | Opcode hex | IfritAI name |
@@ -130,7 +130,6 @@ Here the list of all available local vars and their respective IDs:
 | 225        | 0xE1       | varF         |
 | 226        | 0xE2       | varG         |
 | 227        | 0xE3       | varH         |
-| 228        | 0xE4       | varI         |
 
 When used as a parameter for the opcode [**_target_**](../battle-scripts/#opcode-0x04-4---target):
 
@@ -149,14 +148,15 @@ _Battle slots_ from 0 to 2 represent the playable characters in menu order, 3 to
 
 # Savemap var
 
-Not sure what does it correspond, but this is info that can be re-used between fight
+Variables stored in the save (80 to 87), so this is info that can be re-used between fight
 
 # Global map
 
-This are variable that can be reused anywhere in the game. Here the list known and when it is used for AI
+The variables 80 to 87 are the savemap var. The variables 96 to 103 are the battle var: shared by all the monsters, and reset to 0 at each battle. Here the list known and when it is used for AI
 
 | Opcode dec | Opcode hex | var_name     | Used for                                        |
 |------------|------------|--------------|-------------------------------------------------|
+| 80         | 0x50       | GlobalVar80  | BiggsSecondFight                                |
 | 81         | 0x51       | GlobalVar81  | TonberryDefeated                                |
 | 82         | 0x52       | GlobalVar82  | TonberrySrIsDefeated                            |
 | 83         | 0x53       | GlobalVar83  | UfoIsDefeated                                   |
