@@ -10,17 +10,21 @@ By myst6re.
 
 # Gateways/Triggers
 
-| Offset | Size     | Data                                                                                  |
-|--------|----------|---------------------------------------------------------------------------------------|
-| 0      | 9        | Name of field (\\0 terminated)                                                        |
-| 9      | 1        | Control Direction                                                                     |
-| 10     | 6        | Unknown                                                                               |
-| 16     | 2        | Like \[PVP\] value                                           |
-| 18     | 2        | Height to focus the camera on the character (0= Focus on the feet, 200= normal focus) |
-| 20     | 8\*8     | Camera Ranges                                                                         |
-| 84     | 2\*8     | Screen Ranges                                                                         |
-| 100    | 32 \* 12 | Gateways                                                                              |
-| 484    | 16 \* 12 | Triggers                                                                              |
+| Offset | Size     | Data                                                                                                 |
+|--------|----------|------------------------------------------------------------------------------------------------------|
+| 0      | 9        | Name of field (\\0 terminated)                                                                       |
+| 9      | 1        | Direction of the controls for camera 0 (0 to 255, 256 for a full turn)                               |
+| 10     | 1        | Direction of the controls for camera 1, the one of [SETCAMERA](../../field-opcodes/10a-setcamera/) 1 |
+| 11     | 2 \* 1   | Angle added for the analog stick, one byte for each camera                                           |
+| 13     | 1        | 1 in 41 fields: another place in the video memory for the textures of the models                     |
+| 14     | 1        | 1 = the field has a [mask](../mask-files/) for its movie                                             |
+| 15     | 1        | One bit for each background layer that repeats when it leaves the screen                             |
+| 16     | 2        | Texture page of the particles (same as the `.pvp` file)                                              |
+| 18     | 2        | Height to focus the camera on the character (0= Focus on the feet, 200= normal focus)                |
+| 20     | 8\*8     | Camera Ranges                                                                                        |
+| 84     | 2\*8     | Screen Ranges                                                                                        |
+| 100    | 32 \* 12 | Gateways                                                                                             |
+| 484    | 16 \* 12 | Triggers                                                                                             |
 
 ## Range data
 
@@ -46,17 +50,17 @@ Always (0, 224, 320, 0) twice. The first range change the screen resolution, the
 Passage between fields (the exits the player walks through). There are always 12 records; unused ones have field ID 0x7FFF.  
 For each gateway (32 bytes, all values little-endian):
 
-| Offset | Size   | Data                                                                                     |
-|--------|--------|------------------------------------------------------------------------------------------|
-| 0      | 2 \* 3 | Exit line point 1: X, Y, Z (int16)                                                        |
-| 6      | 2 \* 3 | Exit line point 2: X, Y, Z (int16)                                                        |
-| 12     | 2      | Destination X (int16)                                                                    |
-| 14     | 2      | Destination Y (int16)                                                                    |
-| 16     | 2      | Destination walkmesh triangle ID, in the **destination** field's `.id` (int16)            |
-| 18     | 2      | Destination field ID (0x7FFF = unused gateway; below 0x48 = world map, see below)          |
-| 20     | 2 \* 4 | Unknown, not read by the gateway test (usually 0; 0x7FFF, 0xFF... in a few fields)        |
-| 28     | 1      | Facing direction on arrival (0–255 angle units)                                          |
-| 29     | 3      | Copies of byte 28 in 1595 of the 1632 used gateways; not read by the gateway test          |
+| Offset | Size   | Data                                                                               |
+|--------|--------|------------------------------------------------------------------------------------|
+| 0      | 2 \* 3 | Exit line point 1: X, Y, Z (int16)                                                 |
+| 6      | 2 \* 3 | Exit line point 2: X, Y, Z (int16)                                                 |
+| 12     | 2      | Destination X (int16)                                                              |
+| 14     | 2      | Destination Y (int16)                                                              |
+| 16     | 2      | Destination walkmesh triangle ID, in the **destination** field's `.id` (int16)     |
+| 18     | 2      | Destination field ID (0x7FFF = unused gateway; below 0x48 = world map, see below)  |
+| 20     | 2 \* 4 | Unknown, not read by the gateway test (usually 0; 0x7FFF, 0xFF... in a few fields) |
+| 28     | 1      | Facing direction on arrival (0–255 angle units)                                    |
+| 29     | 3      | Copies of byte 28 in 1595 of the 1632 used gateways; not read by the gateway test  |
 
 "Destination vertex" in older documents is really X, Y and the triangle ID: there is no destination Z, because the height comes from the triangle.
 
@@ -69,12 +73,12 @@ For each gateway (32 bytes, all values little-endian):
 
 When both are true, the game copies the record into the jump globals, exactly like the [MAPJUMP](../../field-opcodes/029-mapjump/) opcode:
 
-| Gateway value | Global | Used on arrival as |
-|---|---|---|
-| Destination field ID | `MenuState_opcode_menu_id` | New `CURRENT_FIELD_ID` (the line number in `maplist`) |
-| Destination X / Y | `wm2field_FieldX` / `wm2field_FieldY` | Spawn position |
-| Destination triangle | `wm2field_FieldZ` | Spawn walkmesh triangle (the height is computed from it) |
-| Byte 28 | `wm2field_FieldTarget` | Facing direction |
+| Gateway value        | Global                                | Used on arrival as                                       |
+|----------------------|---------------------------------------|----------------------------------------------------------|
+| Destination field ID | `MenuState_opcode_menu_id`            | New `CURRENT_FIELD_ID` (the line number in `maplist`)    |
+| Destination X / Y    | `wm2field_FieldX` / `wm2field_FieldY` | Spawn position                                           |
+| Destination triangle | `wm2field_FieldZ`                     | Spawn walkmesh triangle (the height is computed from it) |
+| Byte 28              | `wm2field_FieldTarget`                | Facing direction                                         |
 
 A field ID below 0x48 selects the world map module (`globalFieldNextModuleID` = 7) instead of the field module (1).
 
@@ -89,20 +93,33 @@ Across the 893 retail `.inf` files, 1632 gateways are used and 9084 are disabled
 Doors interactions.  
 For each trigger:
 
-| Offset | Size | Data              |
-|--------|------|-------------------|
-| 0      | 6    | Vertex of corner1 |
-| 6      | 6    | Vertex of corner2 |
-| 12     | 1    | Door ID (or 0xFF) |
-| 13     | 3    | *Blank*           |
+| Offset | Size | Data                                            |
+|--------|------|-------------------------------------------------|
+| 0      | 6    | Vertex of corner1                               |
+| 6      | 6    | Vertex of corner2                               |
+| 12     | 1    | Door ID (or 0xFF)                               |
+| 13     | 1    | Not read                                        |
+| 14     | 1    | Mode, see below. Always 0 in the original files |
+| 15     | 1    | Not read                                        |
+
+| Mode | The door opens                                | The door closes                               |
+|------|-----------------------------------------------|-----------------------------------------------|
+| 0    | When the player comes near and faces the line | –                                             |
+| 1    | –                                             | When the player comes near and faces the line |
+| 2    | When the player comes near and faces the line | When the player goes away                     |
+| 3    | When the player goes away                     | When the player comes near and faces the line |
+| 4    | Like 2                                        | Like 2, but only on one side of the line      |
+| 5    | Like 3, but only on one side of the line      | Like 3                                        |
+
+A door opens by running its open script. On PC, a trigger never starts the close script: the game only notes that the door is closed.
 
 ## Function addresses
 
-| Function | Address | Description |
-|---|---|---|
-| `Field_Collision_CheckGatewayCrossing` | 0x477980 | Tests the 12 gateways against the player's move and starts the jump |
-| `Field_Collision_PointToLineDistSq` | 0x4774A0 | Squared distance from a point to a segment (touch range test) |
-| `Field_Walkmesh_PlaceEntitiesOnLoad` | 0x477C90 | Places the party on the destination triangle when the new field loads |
+| Function                               | Address  | Description                                                           |
+|----------------------------------------|----------|-----------------------------------------------------------------------|
+| `Field_Collision_CheckGatewayCrossing` | 0x477980 | Tests the 12 gateways against the player's move and starts the jump   |
+| `Field_Collision_PointToLineDistSq`    | 0x4774A0 | Squared distance from a point to a segment (touch range test)         |
+| `Field_Walkmesh_PlaceEntitiesOnLoad`   | 0x477C90 | Places the party on the destination triangle when the new field loads |
 
 Addresses are for FF8_EN.exe (2000 PC release), image base 0x400000.
 
