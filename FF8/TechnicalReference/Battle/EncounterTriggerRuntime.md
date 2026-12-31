@@ -183,7 +183,7 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 | `World_HandleVehicleBoardInput` | 0x54A7F0 | World-map encounter orchestrator (verified IDA function) |
 | `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
 | `Battle_InitSurpriseAttackAndAtb` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |
-| `doesMonsterPartyReduceSurpriseRng` | 0x48B260 | Party ability modifier to the surprise RNG (verified IDA function) |
+| `Battle_GetAdjustmentIfAllLivingMonstersHaveFlag` | 0x48B260 | Changes the surprise roll when all the living monsters have a flag |
 | `Field_IsMoviePlaying` | 0x52B3A0 | Cutscene gate: 1 while a movie is playing |
 | `FFWorldInit` | 0x53F310 | World-map state machine (verified IDA function) |
 | `FFModuleHandler_main_loop` | 0x4706B0 | Module dispatcher and battle handoff (verified IDA function) |

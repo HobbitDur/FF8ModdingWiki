@@ -56,11 +56,11 @@ Byte 246 is the **camera category**, a small number (0-4 in vanilla), not eight 
 | 6            | 0x40       | Gravity Immunity        |
 | 7 (MSB)      | 0x80       | Always obtains card     |
 
-Every bit above was checked against the code. Bit `0x04` of byte 1 and bit `0x20` of byte 2 have **no reader at all**: `setMonsterInfoFromDatInfoSection`
+Bit `0x04` of byte 1 and bit `0x20` of byte 2 have **no reader at all**: `setMonsterInfoFromDatInfoSection`
 (0x48BBD0) is the only function that reads byte 247, and it never tests `0x04`; byte 254's readers are `Battle_InitSurpriseAttackAndAtb` /
-`doesMonsterPartyReduceSurpriseRng` / `doesMonsterPartyImmuneToSurpriseAttack` (`0x01`/`0x02`/`0x04`), `computeEscape` (`0x08`/`0x10`),
-`setMonsterInfoFromDatInfoSection` (`0x40`, sets `BATTLE_FLAG_GRAVITY_IMMUNITY` - this is what makes Demi miss) and `computeCardDrop` (`0x80`, which
-raises the card roll from 8/256 to 255/256). Setting either unused bit in a .dat changes nothing.
+`Battle_GetAdjustmentIfAllLivingMonstersHaveFlag` / `doesMonsterPartyImmuneToSurpriseAttack` (`0x01`/`0x02`/`0x04`), `computeEscape` (`0x08`/`0x10`),
+`setMonsterInfoFromDatInfoSection` (`0x40`, sets `BATTLE_FLAG_GRAVITY_IMMUNITY` - this is what makes Demi miss) and `Battle_RollCardDrop` (`0x80`, which
+raises the chance of the card from 9/256 to 100 %). Setting either unused bit in a .dat changes nothing.
 
 ## Byte 3 (byte 255) — not a bitfield
 
