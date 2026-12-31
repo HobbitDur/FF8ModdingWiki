@@ -32,7 +32,7 @@ From the .dat info_stat 4-byte curves: **STR/MAG** `= ⌊(C + ⌊lvl·A/10⌋ + 
 dmg = ⌊ ⌊ P × ⌊(265 − VIT) × (STR + ⌊STR²/16⌋) / 256⌋ / 16 ⌋ × randVar / 256 ⌋
 ```
 
-Vit 0 sets VIT = 0. Hit roll (`Damage_RollPhysicalHit`): `⌊255×(HIT + ⌊LUCK_atk/2⌋ − EVA_tgt − LUCK_tgt)/100⌋ ≥ rand255` (attacker Darkness quarters HIT); Sleep/Stop on target or accuracy 255 = auto-hit. Crit roll (`Damage_RollCrit`): `LUCK + critBonus ≥ rand255` → damage ×2. Modifiers (`Damage_ApplyPhysicalModifiers`): Protect ÷2, back attack ×2, zombie target ÷2; attack element: `dmg += ⌊dmg × elem% × (800 − elemDef)/10000⌋`.
+Vit 0 sets VIT = 0. Hit roll (`Damage_RollPhysicalHit`): `⌊255×(HIT + ⌊LUCK_atk/2⌋ − EVA_tgt − LUCK_tgt)/100⌋ ≥ rand255` (attacker Darkness quarters HIT); Sleep/Stop on target or accuracy 255 = auto-hit. Crit roll (`Damage_RollCrit`): `LUCK + critBonus ≥ rand255`, never when the sum is 0 → damage ×2. Modifiers (`Damage_ApplyPhysicalModifiers`): Protect ÷2, back attack ×2, zombie target ÷2; attack element: `dmg += ⌊dmg × elem% × (800 − elemDef)/10000⌋`.
 
 ⚠ **Defend fully nullifies physical damage** (returns 0, *not* a ÷2). Every physical attack type is gated before the formula: the dispatcher (`Damage_DispatchByAttackType`, cases Attack / %-physical / Renzokuken finisher) and the built-in-roll variant (`Damage_ComputePhysicalWithHitCritRoll`, Everyone's Grudge / ignore-VIT) both bail out with `return 0` if the target has **Defend** (status_2 bit 19), **Invincible**, **Immune Physical attack** (status_2 bit 20), or **Petrify** (status_1). It is the same immunity gate for all four statuses — Defend behaves identically to Immune-Physical/Invincible here — and only the "ignore immunity" hit flag (`STATUS2_LINK_DRAIN_MAYBE_IGNORE_IMMUNITY`) bypasses it. Defend does **not** protect against magic/GF, where it only halves — see below.
 
@@ -44,7 +44,7 @@ Vit 0 sets VIT = 0. Hit roll (`Damage_RollPhysicalHit`): `⌊255×(HIT + ⌊LUCK
 dmg = ⌊ ⌊ P × ⌊(265 − SPR) × (P + MAG) / 4⌋ / 256 ⌋ × randVar / 256 ⌋
 ```
 
-⚠ **Enemy-cast magic is halved**: if the caster slot is ≥ 3 (a monster), `dmg >>= 1` — confirmed in the PC code. Shell ÷2, Defend ÷2. Element: `⌊dmg × (900 − elemDef)/100⌋` where 800 = neutral (so 100 % absorb → negative); a zombie target treats Holy at 700 (×2). Drain spells heal `⌊dmg × (acc − drainResist)/100⌋`, inverted on zombies. Cap 9999.
+⚠ **Enemy-cast magic is halved**: if the caster slot is ≥ 3 (a monster), `dmg >>= 1` — confirmed in the PC code. Vit 0 sets SPR = 0. Shell ÷2, Defend ÷2. Element: `⌊dmg × (900 − elemDef)/100⌋` where 800 = neutral (so 100 % absorb → negative); a zombie target treats Holy at 700 (×2). Drain spells heal `⌊dmg × (acc − drainResist)/100⌋`, inverted on zombies. Cap 9999.
 
 ## GF damage (same function)
 
@@ -100,7 +100,7 @@ queues the hit reaction, fires the crit screen flash, spawns the eject/death FX,
 | 0x01 | `HIT_TYPE_RESTORATIVE` | curative magic, resurrection, **negative final damage** (elemental absorb); *cleared* when a Zombie flips a heal into damage | green number, steady-rise animation |
 | 0x02 | `HIT_TYPE_CRIT` | the crit rolls | white screen flash in `ApplyActionResultToTarget`; damage already ×2 |
 | 0x04 | `HIT_TYPE_MISS` | evade roll, gravity-immune, dead/invincible targets, earth-vs-Float, reflected-away, zero-power attacks whose statuses all failed | single glyph 16 (the "Miss" icon) instead of digits |
-| 0x08 | `HIT_TYPE_REACTION_NEEDED` | (consumer not yet traced) | — |
+| 0x08 | `HIT_TYPE_COVERED` | Cover: another character takes the hit | the covering character steps in front of the target |
 | 0x10 | `HIT_TYPE_CERBERUS_POPUP` | **one site in the whole exe** (0x491E62): the Cerberus ability, when it didn't miss | stacked glyph pair 69+70, and **overrides** the no-number suppression — Cerberus deals no damage, so without this bit its popup would never show |
 
 ### `BattleActionResultFlag` (staging +2) — side effects on the target
@@ -138,16 +138,16 @@ attacker from the drain-back half of the same ring entry.
 | Formula | Code |
 |---------|------|
 | Kamikaze | `5 × attacker maxHP` |
-| Everyone's Grudge | `P × character NumKills` |
+| Everyone's Grudge | `P × NumKills` of the target |
 | LV Up/Down | `newLvl = clamp(⌊P×lvl/8⌋, 1, 100)`, gated by `acc > rand255` |
 | Devour | `q = floor(255×(atkHP−tgtHP)/atkHP)`; success requires a nonimmune target, `atkHP ≥ tgtHP`, **`q != 0`**, and `rand255 ≤ q`; HP effect `floor(HPHeal × devourerMaxHP/16)`. [Full Devour formulas]({{site.baseurl}}/technical-reference/list/formula/#devour) |
-| Card | success when `256 − 255×curHP/maxHP ≥ rand255` (≈1/256 at full HP, never 0 below max); rare card when `rand255 < 16` |
+| Card | success when `256 − 255×curHP/maxHP ≥ rand255` (2/256 at full HP); rare card when `rand255 < 16` |
 | Draw quantity | `⌊(⌊(atkLvl − tgtLvl + 10)/2⌋ − drawResist + rand(1..32) + MAG)/5⌋ − stockAmount`, clamp 0–9 |
 | Draw-cast damage | `⌊dmg × (rand255 + 10)/150⌋` (×0.067–×1.767, average ×0.917; the Magic command has no such factor), after a draw-quantity check that fails the cast at 0. [Details]({{site.baseurl}}/technical-reference/list/formula/#draw-cast) |
 | Mug | success when `rand255 ≤ MugRate + ⌊SPD/2⌋` |
 | Drop/Mug slots | weights **178/51/15/12** (community docs often say /1 — the last slot spans rand 244–255) |
 | Rare Item bug | with Rare Item, the 4th-slot compare compiles to `rand ≥ 261` — **impossible for a byte**, so weights become 128/114/14/**0** |
-| EXP | `⌊(HP lost) × (⌊5·Exp·enemyLvl/avgPartyLvl⌋ − Exp) / maxHP⌋`, clamp 1..60000; killer gets the same with own level; Card/Devour/Doom kills give 0 |
+| EXP | `⌊(HP lost) × (⌊5·Exp·enemyLvl/avgPartyLvl⌋ − Exp) / maxHP⌋`, clamp 1..60000; killer gets the same with own level; Card and Devour kills give none, Doom, Odin and Gilgamesh kills give no killer bonus; AP are always given |
 | GF XP | character XP / number of junctioned GFs; compatibility per cast: `+= tableByte − 100`, clamped 1000..6000 |
 | Multipliers | Darkside ×3, Angel Wing ×5, Berserk ×1.5, Cover ÷2; damage cap 9999 (60000 with Break Damage Limit flag) |
 
@@ -157,7 +157,7 @@ attacker from the drain-back half of the same ring entry.
 2. **Drop/mug fourth slot weight is 12, not 1**.
 3. **Rare Item makes the rarest slot unreachable** (`rand ≥ 261` bug).
 4. **HP junction is `hpJ × count`** with no /100.
-5. Crit chance is exactly `(LUCK + bonus)/256` — the compiled `255·x/255` is a no-op.
+5. Crit chance is exactly `(LUCK + bonus + 1)/256`, and 0 when `LUCK + bonus` is 0 — the compiled `255·x/255` is a no-op.
 6. Status accuracy 250–254 vs 255 behave differently (auto-success vs full resist bypass).
 
 Key functions: `Damage_DispatchByAttackType` · `Damage_ComputePhysicalWithHitCritRoll` · `Damage_ApplyPhysicalModifiers` · `Battle_RollDropItem` · `Battle_RollMugItem` · `Battle_ComputeDrawQuantity` · `Battle_RollCardCommand` · `Battle_ComputeExpDistribution` · `Stat_RefreshCharaBattleStats`.

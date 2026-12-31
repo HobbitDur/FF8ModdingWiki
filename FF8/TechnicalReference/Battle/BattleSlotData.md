@@ -16,13 +16,12 @@ permalink: /technical-reference/battle/battle-slot-data/
 |-------|-------|
 | Base address | `0x1D27B10` |
 | Stride | `0xD0` bytes |
-| Count | 11 slots (`0..10`) |
+| Count | 7 slots (`0..6`) |
 
 | Slot range | Use |
 |------------|-----|
 | `0..2` | Party members |
-| `3..7` | Enemies (up to 5 active) |
-| `8..10` | GF-related runtime slots |
+| `3..6` | Enemies (up to 4 active) |
 
 Slot addresses are computed as:
 

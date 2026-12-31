@@ -38,7 +38,7 @@ $$
 $$
 
 {: .note }
->`ComputeMagicAndGFDamage` reads TargetSpr from the same `BATTLE_SLOT_DATA[]` slot array for players and monsters: the SPR term is one shared code path. The only monster-related asymmetry found is on the attacker side: if the caster is a monster, magic damage dealt is halved (rounded down) after this formula. Then the [modifiers](#damage-modifiers) apply.
+>`ComputeMagicAndGFDamage` reads TargetSpr from the same `BATTLE_SLOT_DATA[]` slot array for players and monsters: the SPR term is one shared code path. The only monster-related asymmetry found is on the attacker side: if the caster is a monster, magic damage dealt is halved (rounded down) after this formula. **Vit 0 also makes TargetSpr 0**, for the damage and for the chance of the statuses. Then the [modifiers](#damage-modifiers) apply.
 
 ## Demi, Percent
 
@@ -174,11 +174,11 @@ that follow are the same.
 
 ## Compute crit {#compute-crit}
 
-Rolled in `Damage_RollCrit`: **crit if a random byte `0..255` ≤ `CritBonus + LUCK`** (the
+Rolled in `Damage_RollCrit`: **crit if `CritBonus + LUCK` is not 0 and a random byte `0..255` ≤ `CritBonus + LUCK`** (the
 `255×x/255` in the code is a no-op), so
 
 $$
-P(\text{crit}) = \frac{\text{CritBonus} + \text{LUCK}}{256}
+P(\text{crit}) = \frac{\text{CritBonus} + \text{LUCK} + 1}{256}
 $$
 
 `CritBonus` is the weapon's crit bonus (or the enemy attack's / Shot's crit increase), staged in
@@ -188,7 +188,7 @@ $$
 is always 0** — `setMonsterInfoFromDatInfoSection` zeroes that byte at load and nothing writes it
 again (monster stat data has no LUCK curve), so an
 [enemy attack]({{site.baseurl}}/technical-reference/main/kernel/enemy-attacks/)'s crit chance is
-exactly `CritBonus/256`. The same applies to the `LUCK/2` term of the hit% below.
+exactly `(CritBonus + 1)/256`, and 0 when `CritBonus` is 0. The same applies to the `LUCK/2` term of the hit% below.
 
 ## Hit % {#hit-rate}
 
@@ -220,7 +220,7 @@ individually decompiled — nothing here is inferred from the byte's *name* alon
 | Revive, Revive At Full HP | `GetReviveHP` | Clears Death unconditionally if present and not sealed — accuracy never read. **Byte is dead**, except reviving a Zombie-status target instead deals unmissable magic damage via the Magic-dispatch path |
 | LV Down, LV Up | `computeLvlUpDown` | `succeeds if accuracy > rand(0..255)` — gates the WHOLE level-change action (not a status roll at all); also fails outright if the target is level-change-immune |
 | Fixed Damage, Target Current HP - 1, Fixed Magic Damage Based on GF Level, 1 HP Damage | `Damage_ComputeFixedSpecial` | No reference to `HIT_ATTACK_ACCURACY` anywhere in the function. **Byte is dead** |
-| Card | `Battle_RollCardCommand` | Capture depends on the **target's HP ratio**, not this byte: `chance = (256 − 255×curHP/maxHP)/256` (~0.4% at full HP → 100% near 0 HP); a second `rand < 16` (6.25%) gives the rare card. **Byte is dead** |
+| Card | `Battle_RollCardCommand` | Capture depends on the **target's HP ratio**, not this byte: `T = 256 − 255×curHP/maxHP`, chance `(T + 1)/256` (2/256 = 0.8% at full HP → 100% near 0 HP); a second `rand < 16` (6.25%) gives the rare card. **Byte is dead** |
 | Devour | Devour dispatcher case | Uses the [Devour HP-ratio roll](#devour-success), including integer rounding and a nonzero-threshold check. The effect comes from the Devour kernel section. **Byte is dead** |
 | Scan, Angelo Search, Moogle Dance | Scan / Angelo Search / Moogle Dance dispatcher cases | Utility actions (reveal info / find item / GF HP recovery) — no roll, accuracy never read. **Byte is dead** |
 | None, `0x1E`, `0x1F` | dispatcher `LABEL_46` / no-op default | No damage or status roll at all. **Byte is dead** |
@@ -233,7 +233,7 @@ accuracy = 255      -> guaranteed (stat/resistance check skipped entirely)
 chance ≤ 0          -> fails (0%)
 accuracy 250..254   -> guaranteed, as long as chance > 0
 otherwise           -> roll floor(chance × 255 / 100) against rand(0..255)
-(fails outright if the target already has the status, or per-status resistance ≥100)
+(fails outright if the target already has the status, or per-status resistance ≥ 200)
 ```
 
 {: .note }
@@ -507,7 +507,8 @@ $$
 $$
 
 {: .note }
->Minimum of 1, provided X > 0 and it's not a boss.
+>Minimum of 1, provided X > 0 and it's not a boss. The result is multiplied by the share of its HP that the monster has lost, which is 1
+>for a killed monster.
 
 ### Kill bonus
 
@@ -517,6 +518,18 @@ $$
 
 {: .note }
 >Minimum of 1, provided Y > 0 and it's not a boss.
+
+### What each kind of kill gives
+
+| Kill | Regular experience | Kill bonus | AP |
+|------|--------------------|------------|----|
+| Attack, magic, GF, item, limit break... | yes | yes | yes |
+| End of the Doom countdown, Odin, Gilgamesh | yes | no | yes |
+| Card, Devour | no | no | yes |
+
+{: .warning }
+>Regular experience, kill bonus and their totals are limited to 60000, but the test only looks at the low 16 bits of the number: a
+>result above 65535 becomes `result − 65536`.
 
 M = monster level  
 P = average party level (active members only, rounded down)  
@@ -717,8 +730,18 @@ $$
 | 3            | 180 | 181/256 = 70.7% |
 | 4            | 240 | 241/256 = 94.1% |
 
-The finisher itself is then picked by a second random roll among the ones enabled in the weapon's
-Renzokuken finisher bits.
+The finisher itself is then picked by a second random roll, `0..3` with equal chances (Rough Divide, Fated Circle, Blasting Zone,
+Lion Heart). If the weapon does not have that one, the game goes down to the next lower one it has. So the finishers of a weapon do not
+have equal chances:
+
+| Finishers of the weapon | Chances |
+|-------------------------|---------|
+| Rough Divide only | 100% |
+| Rough Divide, Fated Circle | 25%, 75% |
+| Rough Divide, Fated Circle, Blasting Zone | 25%, 25%, 50% |
+| All four | 25% each |
+
+A weapon with finishers but without Rough Divide makes the game hang each time the roll falls under its lowest finisher.
 
 # Stat formula per level
 ## GF HP

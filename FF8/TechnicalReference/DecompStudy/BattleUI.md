@@ -22,10 +22,10 @@ The battle UI is a tiny widget system: a **9-slot window table** at 0x1D76628 (2
 | 2 | Active sub-window (magic / GF / item / draw / target / specials) |
 | 3 | Command companion layer |
 | 4 | Command window |
-| 5 | Party status panel (Select key detail view) |
+| 5 | Party status panel |
 | 6 | Zell Duel input window |
 | 7 | Party HUD rows |
-| 8 | Description/caption window (drawn even when the HUD is hidden) |
+| 8 | Pause window: PAUSE, and Vibration ON / OFF (drawn even when the HUD is hidden) |
 
 Draws are **cached**: a window with redraw state 2 only re-renders when explicitly invalidated (`BattleUI_InvalidateWindowsUpTo`) — HP or ATB changes trigger that invalidation. `BattleUI_UpdateAllWindows` / `DrawAllWindows` / `DrawAllWindowOverlays` run the three passes each frame (the overlay pass draws the target cursor above everything).
 
@@ -36,17 +36,21 @@ Three 13-px rows in the (122,165,190,51) region, backed by `BATTLE_CHARA_UI` (0x
 * **HP digits** (x+97): displayed HP *rolls* toward the real value at maxHP/96 per tick; CLUT color white normally, **yellow below 25 % HP, red at 0**.
 * **ATB bar** (x+135): a 48-px gradient quad; colors come from two table pairs (0xB8790C/1C filling, 0xB8792C/3C ready) modulated by the status word — and when the gauge is full and it's that character's turn, the bar pulses with a triangle wave on the frame counter (the "ready blink").
 * **GF summon overlay**: while a GF is called, an overlay slides over the row showing the GF name, GF HP and the compatibility-driven countdown bar.
-* The status panel (window 5, (218,164) 94×52) shows detailed cur/max HP with digit glyph helpers; Select cycles status detail modes.
+* The status panel (window 5, (218,164) 94×52) shows detailed cur/max HP with digit glyph helpers; Square switches it to the list of ailments. Holding Select hides the windows.
 
 ## Command window (slot 4)
 
 `BattleMenu_CommandWindow_Update` is a 25-state machine: init (reads the character's 4 junctioned command entries from `F_CHAR_DATA[].commandData`, names resolved from kernel.bin) → scale-in animation (+409/frame to 4096) → input states → optional inline Double/Triple sub-list → flush selection to the [command queue]({{ site.baseurl }}/technical-reference/battle/module-runtime/) → executed/character-switch states. Cursor position is remembered per character when the config "cursor memory" flag is set.
 
-**Limit display**: pressing LEFT on a command whose kernel flag allows it slides in the limit command with an eased crossfade; a blinking arrow icon marks crisis; Renzokuken's R1 caption and timing gauges are drawn by the caption window (slot 8) from the combo message pointer.
+**Limit display**: pressing RIGHT on a command whose kernel flag allows it slides in the limit command with an eased crossfade; a blinking arrow icon marks crisis.
+
+**Renzokuken**: the trigger is drawn in window 6, like the other limit breaks. Each hit opens a window of 27 ticks (60 per second). R1 is a
+critical hit from tick 15 to the end; pressed earlier, the hit is normal and cannot be tried again. With the Auto option the game presses at
+tick 25, and one time in four the hit is a normal one.
 
 ## Sub-windows (slot 2)
 
-Magic list (with Draw-stock counts), GF list, two-column item list, the Draw window (draw/cast choice), and four special list types share a generic scrolling-list engine (`BattleMenu_ListWindow_*`, 0x4FDD90). Zell's Duel input replaces slot 6. Target selection (`BattleMenu_OpenTargetSelection`, 8 states) polls a target bitmask, supports the ALL toggle for spells flagged multi-target, and confirms into the pending-selection buffer.
+Magic list (with Draw-stock counts), GF list, two-column item list, the Draw window (draw/cast choice), and four special list types share a generic scrolling-list engine (`BattleMenu_ListWindow_*`, 0x4FDD90). Zell's Duel input replaces slot 6. Target selection (`BattleMenu_OpenTargetSelection`, 8 states) polls a target bitmask, switches between pointing at the models and the list of names with L1, and confirms into the pending-selection buffer.
 
 `BattleMenu_ExecuteSelectedCommand` is what opens each of these sub-windows; the full bit layout and id-to-function table lives in [Menu flags]({{site.baseurl}}/technical-reference/list/battle/#menu-flags).
 
@@ -98,7 +102,7 @@ In short: the menu isn't "running at 15 fps" logically — it ticks at 60 Hz —
 | `BattleMenu_OpenDrawWindow` | 0x4ADD10 | Opens the Draw sub-window |
 | `BattleMenu_OpenTargetSelection` | 0x4C7030 | Opens target selection |
 | `BattleMenu_ListWindow_Update` | 0x4FDD90 | Generic scrolling-list engine shared by sub-windows |
-| `BattleMsg_ComboCaption_Draw` | 0x4C8DC0 | Draws the Renzokuken combo caption/timing gauges |
+| `BattleMsg_ComboCaption_Draw` | 0x4C8DC0 | Draws the box of the pause window |
 | `BattleMenu_ZellDuel_Update` | 0x4AF840 | Zell's Duel input window state machine |
 | `computeGFBoost` | 0x56DD70 | GF Boost mini-game gauge/phase logic |
 | `BattleUI_WindowTable` | 0x1D76628 | Global variable/data, not a function — 9-slot window table (20 B/slot) |

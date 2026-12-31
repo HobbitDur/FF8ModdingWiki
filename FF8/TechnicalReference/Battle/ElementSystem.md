@@ -132,13 +132,14 @@ Two consumers read it:
 A Zombie target hit by Holy uses a forced value of **700** (double damage) instead of the
 stored resistance, in both paths.
 
-### The Aura / Charged drain reads Thunder
+### Charged: the melee attacker takes Thunder damage
 
-In `Damage_ApplyPhysicalModifiers`, the Charged-status melee drain bonus is computed as
-`⌊⌊attacker_maxHP / 10⌋ * (900 - elem_def[2]) / 100⌋` — i.e. scaled by the **attacker's Thunder
-resistance**. Verified at byte level: `66 8B 88 58 7B D2 01` = `mov cx, [eax+1D27B58h]`, and
-`0x1D27B58 - BATTLE_SLOT_DATA(0x1D27B10) = 0x48` = `elem_def[2]`. The same read appears at
-`0x491622`. This looks like an original-code quirk rather than a deliberate design.
+A character or monster with the status **Charged** hurts whoever hits it with a melee attack:
+
+`damage to the attacker = ⌊⌊attacker maxHP / 10⌋ * (900 - elem_def[2]) / 100⌋`
+
+`elem_def[2]` is the **attacker's** own Thunder resistance: 800 (neutral) gives a tenth of their maximum HP, a character who absorbs
+Thunder is healed. `Damage_ApplyPhysicalModifiers` and `Damage_ComputeGunblade` both do it.
 
 ## Enemy AI
 

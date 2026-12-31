@@ -18,7 +18,7 @@ How a battle runs in the engine: module lifecycle, the battle state machine, the
 `wanted_game_mode = 3` makes the module handler enter **`FFBattleTransitionModule`**, which plays the swirl (normal or boss variant) and then registers the battle module: `FFBattleInitSystem` / `FFBattleExitSystem` / `battle_cardgame_main_loop` (shared with the card game).
 
 * **Init** zeroes the 0x1344-byte battle runtime state, sets the logic rate (battle = 15 fps logic, card game = 60) and switches the viewport.
-* **Main loop** handles pause, updates and draws the HUD **three times per frame** while the UI phase is active, then calls **`FFBattleDirector_battleLoop`**.
+* **Main loop** handles pause, updates the HUD **four times per frame** while the UI phase is active (three hidden updates, then one that is drawn), then calls **`FFBattleDirector_battleLoop`**.
 * The director's `GLOBAL_BATTLE_MOD_STATE` sub-machine: countdown/load → transition → `btitle.ovl` (battle title) → in-battle. In-battle setup: stage `.x` load → `scene.out` encounter read into `CURRENT_ENCOUNTER_DATA_SCENE_OUT` → party parse → monster `.dat` loads → FIGHTING.
 * **Exit**: when the end fade completes, the stage unloads and `Battle_ExitWritebackPartyItemsAndResult` writes HP/statuses back to the savemap, merges the battle inventory into the item list, and routes by the result byte (1/3 = game over, 2 = escaped, 4 = victory, 5 = other). Victory goes to the `menu_endcombat_victory` module (EXP/AP/item screens); everything else returns to the module handler.
 
@@ -38,7 +38,7 @@ Game-over/victory/escape checks → run-away animation tasks → the 3 player co
 
 * **Gauge size**: `max_atb = 4000 × (BattleSpeed setting + 1)` (config 0 = fastest).
 * **Starting fill**: `cur_atb = max_atb/100 × (SPD/4 + rand(0..127) + 1 − 35)`, clamped to [0, max]. The Initiative ability starts the gauge full.
-* **Tick** (3× per frame while the HUD updates): `cur_atb += rate × atb_multiplier × (SPD + 30) / 100`, where rate = 10 normally, 15 hasted, 5 slowed, and `atb_multiplier` comes from kernel Misc data. No fill while dead/petrified/stopped/sleeping.
+* **Tick** (4× per frame, once per HUD update): `cur_atb += rate × atb_multiplier × (SPD + 30) / 100`, where rate = 10 normally, 15 hasted, 5 slowed, and `atb_multiplier` comes from kernel Misc data. No fill while dead/petrified/stopped/sleeping.
 * Gauge full → berserk/confusion/Angel Wing act automatically; otherwise the command window opens and the slot is flagged ready.
 * A summoned **GF countdown** decrements by 2 per tick (3 hasted, 1 slowed).
 

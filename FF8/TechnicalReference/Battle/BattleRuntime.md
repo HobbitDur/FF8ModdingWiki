@@ -67,10 +67,10 @@ Within the active tick, the engine processes player input, ATB, pending actions,
 | Flag | Value | Effect |
 |------|-------|--------|
 | bit 7 | `0x80` | Suppress preemptive/back-attack; force normal start |
-| bit 5 | `0x20` | Force preemptive attack |
-| bit 6 | `0x40` | Force back attack |
+| bit 5 | `0x20` | The enemies act first ("Struck first!") |
+| bit 6 | `0x40` | The party is attacked from behind |
 | bit 2 | `0x04` | Enable inherited battle countdown timer |
-| bit 1 | `0x02` | Suppress normal battle music handling |
+| bit 1 | `0x02` | Keep the current music, no victory fanfare |
 | bit 0 | `0x01` | Set cannot-run state |
 
 Random encounters normally use `ENCOUTER_BATTLE_FLAG == 0`. When no flag forces the result, the engine rolls `GetRandomInt()` and applies modifiers from enemy death immunity, party abilities and Initiative.
@@ -78,10 +78,10 @@ Random encounters normally use `ENCOUTER_BATTLE_FLAG == 0`. When no flag forces 
 | Result value | Outcome | Effect |
 |--------------|---------|--------|
 | `0` | Normal | Normal starting positions |
-| `1` | Preemptive | Party starts forward |
-| `2` | Back Attack | Party receives back-attack status |
-| `3` | Pincer | Known value, details not confirmed here |
-| `4` | Side Attack | Enemy side receives back-attack status |
+| `1` | Struck first | The enemies start with a full ATB, the party with an empty one (characters with Initiative keep a full one) |
+| `2` | Back attacked | Same as `1`, and the party has the back attack status |
+| `3` | Chance for first strike | The party starts with a full ATB, the enemies with an empty one |
+| `4` | Back attack | Same as `3`, and the enemies have the back attack status |
 
 The result is stored in `BACK_PREEMTIVE_INFO`.
 
@@ -92,9 +92,11 @@ Battle end detection is part of the battle initialization/state machine family, 
 | Value | Meaning |
 |-------|---------|
 | `0` | Battle still active / no final result |
-| `1` | Victory |
-| `2` | Defeat or game-over path |
-| `3` | Escape |
+| `1` | Defeat |
+| `2` | Escape |
+| `3` | Countdown over |
+| `4` | Victory |
+| `5` | Reset to the title screen (Ctrl + R) |
 
 Note: Phoenix can intercept party wipe before game-over is committed. See [GF Summon Runtime](../gf-summon-runtime/) for the Phoenix auto-trigger path.
 
