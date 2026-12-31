@@ -383,14 +383,14 @@ One of the [targets](../opcode-type-list/#target-basic): `SELF`, `RANDOM ENEMY`,
 
 | Position | Size | Name       | Description                                                                                                                        |
 |----------|------|------------|------------------------------------------------------------------------------------------------------------------------------------|
-| 1        | 1    | several    | `True` (1): all the ones that match. `False` (0): one of them at random                                                            |
+| 1        | 1    | several    | `False` (0): one of the matches, at random. `True` (1): the whole team, even the ones who do not match                                                            |
 | 2        | 1    | team       | `ENEMY TEAM`, `ALLY TEAM`, or an ID                                                                                                |
 | 3        | 1    | comparator | `==`: who has the status, `!=`: who does not                                                                                       |
 | 4        | 1    | status     | A [status](../opcode-type-list/#status), or one of the special ones: a man, a woman, the highest HP, the lowest Fire resistance... |
 
-IfritAI writes them in another order than the file.
+IfritAI writes them in another order than the file. The original game always uses `False`: with `True`, the status changes nothing, as with `target(ALL_ENEMIES)`.
 
-**With `False`, someone must match, or the game freezes**: it draws a random target until it finds one. So the original scripts always check it first:
+**With `False`, someone must match, or the game freezes**: it draws a random target until it finds one. With `==`, a highest or lowest value always matches someone. For the other statuses, check first:
 
 ```
 if(STATUS_IN, ENEMY_TEAM, ==, HAS_MAGIC)
