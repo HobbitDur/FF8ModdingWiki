@@ -39,7 +39,7 @@ Designates a single combatant. Used by the IF subjects that read one actor (HP O
 | 16 + N     | 0x10 + N   | Monster       | Monster with com file ID N (c0mNNN), see resolution below      |
 | 200        | 0xC8       | SELF          |                                                                |
 | 203        | 0xCB       | LAST ATTACKER |                                                                |
-| 220-227    | 0xDC-0xE3  | varA-varH     | The local var contains a battle slot ID (0-7)                  |
+| 220-227    | 0xDC-0xE3  | varA-varH     | The local var contains a battle slot ID (0-6)                  |
 
 ## Target advanced generic
 
@@ -63,21 +63,22 @@ Used by opcode [**_target_**](../battle-scripts/#opcode-0x04-4---target) (0x04).
 | 202        | 0xCA       | RANDOM ALLY           | Random alive monster; falls back to slot 3 if none alive       |
 | 203        | 0xCB       | LAST ATTACKER         |                                                                |
 | 204        | 0xCC       | ALL ENEMIES           | Slots 0-2                                                      |
-| 205        | 0xCD       | ALL ALLIES            | Slots 3-7                                                      |
-| 206        | 0xCE       | EVERYONE              | Slots 0-7                                                      |
+| 205        | 0xCD       | ALL ALLIES            | Slots 3-6                                                      |
+| 206        | 0xCE       | EVERYONE              | Slots 0-6                                                      |
 | 207        | 0xCF       | RANDOM NONSELF ALLY   | Arconada; targets self if it is the only ally left             |
 | 208        | 0xD0       | RANDOM ENEMY EACH HIT | Meteor, Omega Weapon with Terra Break                          |
 | 209        | 0xD1       | NEW ALLY              | Shiva; the slot of the last monster that entered combat        |
-| 220-227    | 0xDC-0xE3  | varA-varH             | The local var contains a battle slot ID (0-7)                  |
-| 228-255    | 0xE4-0xFF  | Slot pairs (modded)   | Vanilla: unmatchable, fizzles. With the TargetTwoSlot FFNx patch: fixed battle-slot pairs (see below) |
+| 220-227    | 0xDC-0xE3  | varA-varH             | The local var contains a battle slot ID (0-6)                  |
+| 228-248    | 0xE4-0xF8  | Slot pairs (FFNx)     | With FFNx: two battle slots at once ([list](#target-value-pairs-228-248-ffnx)). Without it: no target |
+| 249-255    | 0xF9-0xFF  | Unused                | No target                                                      |
 
 ### Target byte resolution
 
-The interpreter resolves the target byte into a 16-bit battle target mask, where bit N = battle slot N (bit 0-2 = characters, bit 3-7 = monsters), plus flag bits:
+The interpreter resolves the target byte into a 16-bit battle target mask, where bit N = battle slot N (bit 0-2 = characters, bit 3-6 = monsters), plus flag bits:
 
 | Bit    | Meaning                                            |
 |--------|----------------------------------------------------|
-| 0x0001-0x0084 | Battle slots 0-7                            |
+| 0x0001-0x0040 | Battle slots 0-6                            |
 | 0x2000 | New random target on each hit (set by value 208)   |
 | 0x4000 | Can target dead actors (revive)                    |
 | 0x8000 | Multi-target (set by values 204, 205, 206 and 208) |
@@ -88,8 +89,8 @@ Resolution rules:
 
 - Values **200-209** and **220-227** follow the comment column above. For the local vars, the mask is computed as `1 << var`: the variable holds a single battle slot ID, so it always resolves to exactly one slot.
 - Any **other value** is looked up against the com file ID of each battle slot, in slot order: character slots hold their character ID (0-15 range), monster slots hold their com file ID + 16. The **first** matching slot is taken, so targeting a monster by ID reaches only one instance of it. If no slot matches, a "no target found" flag (bit 31 of the internal 32-bit mask) is set and the action has no target.
-- Every value therefore resolves to either a single slot or one of the fixed multi-slot groups (204/205/206/208). There is no encoding for an arbitrary combination of slots (for example slots 0 and 2 only): to hit such a combination a script has to run the action once per slot, using a local var (values 220-227) as the target, or an exe patch has to add a new target value.
-- Values **210-219** are dead space: they fall through to the com file ID scan, but monster com file IDs stop at 215 (c0m199 + 16, and only c0m000-143 are reachable in vanilla), so 216-219 can never match anything and always resolve to "no target found". This makes them safe values for mods to repurpose via an exe patch (the switch dispatches through a byte index table at `0x48A61C` indexed by value-200, then a 12-entry jump table at `0x48A5EC` whose base address sits at `0x489B28`). Values **11-15** are equally dead in every possible setup (character IDs stop at 10, monster com file IDs start at 16), and values **228-255** as well; both of these ranges bypass the jump table (the range check `value-200 > 27` at `0x489B17` sends them straight to the com scan), so repurposing them requires detouring that branch rather than extending the jump table.
+- Every value therefore resolves to either a single slot or one of the fixed multi-slot groups (204/205/206/208). There is no encoding for an arbitrary combination of slots (for example slots 0 and 2 only): to hit such a combination a script has to run the action once per slot, using a local var (values 220-227) as the target, or use one of the [pairs added by FFNx](#target-value-pairs-228-248-ffnx).
+- Values **210-219** are dead space: they fall through to the com file ID scan, but monster com file IDs stop at 215 (c0m199 + 16, and only c0m000-143 are reachable in vanilla), so 216-219 can never match anything and always resolve to "no target found". This makes them safe values for mods to repurpose via an exe patch (the switch dispatches through a byte index table at `0x48A61C` indexed by value-200, then a 12-entry jump table at `0x48A5EC` whose base address sits at `0x489B28`). Values **11-15** are equally dead in every possible setup (character IDs stop at 10, monster com file IDs start at 16), and values **228-255** as well; both of these ranges bypass the jump table (the range check `value-200 > 27` at `0x489B17` sends them straight to the com scan), so giving them a use requires to change this range check too, as FFNx does for **228-248**.
 
 Vanilla scripts do use the sub-200 value space (scan of all c0m000-143 AI sections, opcode 0x04 + IF specific targets):
 
@@ -102,7 +103,7 @@ Vanilla scripts do use the sub-200 value space (scan of all c0m000-143 AI sectio
 | 139-140 (Griever fusion forms) | Griever and the fusion, chaining the final boss forms |
 | 17, 23, 55-56, 87-88, 111-112, 124, 143 | IF conditions on partner monsters (GIM52A/SAM08G, Vysage's Lefty/Righty, G-Soldier/Elite Soldier, Granaldo/Raldo, Paratrooper, Ultimecia's check of com ID 143) |
 
-All other sub-200 values (177 of them) are never referenced by any vanilla AI. Within those, values **160-199** deserve a special mention: since only c0m000-143 are loadable in vanilla, com file IDs stop at 159 and this whole range is unmatchable — dead space like 216-219. However, a mod that lifts the c0m144 load cap makes com IDs run up to 215, which reclaims 160-215 as real monster targets; a mod combining such an unlock with repurposed target values should therefore only repurpose 11-15, 216-219 and 228-255, which stay dead under every configuration.
+All other sub-200 values (177 of them) are never referenced by any vanilla AI. Within those, values **160-199** deserve a special mention: since only c0m000-143 are loadable in vanilla, com file IDs stop at 159 and this whole range is unmatchable — dead space like 216-219. However, a mod that lifts the c0m144 load cap makes com IDs run up to 215, which reclaims 160-215 as real monster targets; a mod combining such an unlock with repurposed target values should therefore only repurpose 11-15, 216-219 and 249-255, which stay dead under every configuration.
 
 # Monster line ability
 
@@ -142,9 +143,8 @@ When used as a parameter for the opcode [**_target_**](../battle-scripts/#opcode
 | 4     | Battle slot 4    |
 | 5     | Battle slot 5    |
 | 6     | Battle slot 6    |
-| 7     | Battle slot 7    |
 
-_Battle slots_ from 0 to 2 represent the playable characters in menu order, 3 to 7 represent monsters, in [scene.out](../battle-structure-sceneout/) declaration order.  
+_Battle slots_ from 0 to 2 represent the playable characters in menu order, 3 to 6 represent monsters, in [scene.out](../battle-structure-sceneout/) declaration order.  
 
 # Savemap var
 
@@ -192,32 +192,32 @@ The variables 80 to 87 are the savemap var. The variables 96 to 103 are the batt
 | `expandTargetMaskToValidSide` (0x8000 path, side expansion) | `0x48EE50` |
 | `getClosestTargetMaskValid` (exact bits + closest fallback) | `0x48EEB0` |
 
-### Target-value pairs 228-255 (TargetTwoSlot patch)
+### Target-value pairs 228-248 (FFNx)
 
-The FFNx **TargetTwoSlot** patch repurposes the 28 unconditionally-free `target`
-values 228-255 so each one hits a fixed pair of battle slots in a single action
+[FFNx](https://github.com/julianxhokaxhiu/FFNx/pull/961) gives a use to the `target`
+values 228-248: each one hits a fixed pair of battle slots in a single action
 (each target rolled independently). The value byte is used as-is (opcode 0x04
-stays size 1), so IfritAI authors them directly and the tool needs no code
-change. Enumeration is `a < b` over slots 0-7; the engine sets
-`target_info_mask = (1<<a)|(1<<b)` with the 0x8000 flag clear so the exact two
-bits survive validation. Slots 0-2 are the party characters, 3-7 the monsters.
+stays size 1), so IfritAI authors them directly. Enumeration is `a < b` over
+slots 0-6; `target_info_mask = (1<<a)|(1<<b)` with the 0x8000 flag clear, so the
+exact two bits survive validation. When only one of the two slots can be targeted,
+only this one is hit. Slots 0-2 are the party characters, 3-6 the monsters.
 
-| Val | Slots | Val | Slots | Val | Slots | Val | Slots |
-|-----|-------|-----|-------|-----|-------|-----|-------|
-| 228 | 0+1 | 235 | 1+2 | 242 | 2+4 | 249 | 3+7 |
-| 229 | 0+2 | 236 | 1+3 | 243 | 2+5 | 250 | 4+5 |
-| 230 | 0+3 | 237 | 1+4 | 244 | 2+6 | 251 | 4+6 |
-| 231 | 0+4 | 238 | 1+5 | 245 | 2+7 | 252 | 4+7 |
-| 232 | 0+5 | 239 | 1+6 | 246 | 3+4 | 253 | 5+6 |
-| 233 | 0+6 | 240 | 1+7 | 247 | 3+5 | 254 | 5+7 |
-| 234 | 0+7 | 241 | 2+3 | 248 | 3+6 | 255 | 6+7 |
+| Val | Slots | Val | Slots | Val | Slots |
+|-----|-------|-----|-------|-----|-------|
+| 228 | 0+1   | 235 | 1+3   | 242 | 2+6   |
+| 229 | 0+2   | 236 | 1+4   | 243 | 3+4   |
+| 230 | 0+3   | 237 | 1+5   | 244 | 3+5   |
+| 231 | 0+4   | 238 | 1+6   | 245 | 3+6   |
+| 232 | 0+5   | 239 | 2+3   | 246 | 4+5   |
+| 233 | 0+6   | 240 | 2+4   | 247 | 4+6   |
+| 234 | 1+2   | 241 | 2+5   | 248 | 5+6   |
 
-Implementation: the target sub-switch range check `cmp edi,0x1B; ja 0x489CD5`
-(edi = value-200) at `0x489B17` fires for value 228-255; the patch repoints that
-`ja` (rel32 at `0x489B19`) to a stub that looks the value up in a 28-byte
-pair-mask table, writes the mask to the interpreter local `target_info_mask`
-(`[esp+0x78]`), and rejoins the opcode loop. Values that are not 228-255 fall
-through to the untouched com-file-id scan (`dl` = value byte is preserved).
+Implementation: the target sub-switch at `0x489B17` starts with the range check
+`cmp edi,0x1B` (edi = value-200), then reads a byte index table and a jump table.
+FFNx raises this check to 248 and points both tables to its own copies, where the
+index of a pair value is its slot mask. The handler of value 200 then stores this index as
+the target mask, and the opcode loop goes on. No code is added, and the values 249-255 still go
+to the com file ID scan.
 
 ### Adding a mask-target opcode (mod)
 
