@@ -37,7 +37,7 @@ Battle_applyDamage (per target)
   -> computeTargetData                                   // commits hit data (incl. reaction animation)
 ```
 
-This inline timing is what allows the `setHitAnim` opcode to override the reaction animation of the very hit being processed (see [Battle Scripts](../battle-scripts/)), and why launching attacks from the Pre-hit section crashes: the engine is still resolving the current action. Counter (2) and Death (3) behavior is queued as battle tasks and runs after the hit resolves.
+This inline timing is what allows the `setHitAnim` opcode to override the reaction animation of the very hit being processed (see [Battle Scripts](../battle-scripts/)), and why launching attacks from the Pre-hit section does not work: the engine is still resolving the current action, and both get mixed. Counter (2) and Death (3) behavior is queued as battle tasks and runs after the hit resolves.
 
 ## Data source
 
@@ -118,7 +118,7 @@ Battle_applyDamage(target)
   3. computeTargetData(target)  — commits the hit data (incl. reaction animation)
 ```
 
-Because it runs between steps 1 and 3, pre-counter is the only place where the **_setHitAnim_** opcode can override the reaction animation of the very hit being resolved — and because the engine is mid-action, queuing a new attack from here crashes the game.
+Because it runs between steps 1 and 3, pre-counter is the only place where the **_setHitAnim_** opcode can override the reaction animation of the very hit being resolved — and because the engine is mid-action, a new attack started from here gets mixed with it: the action of the attacker is not shown and the one of the monster is played twice.
 
 **Gating flags — now fully traced.** The two pre-counter dispatch sites use two *different* per-slot flags (verified from the raw disassembly of `setMonsterInfoFromDatInfoSection`, the .dat stat loader):
 
@@ -133,7 +133,7 @@ Together these two flags explain the long-standing empirical note precisely: "pr
 
 **Execution order for one hit** therefore is: pre-counter (mid-hit, synchronous) → death (queued, if killed) → counter (queued, if survived) — matching the empirically documented order, and explaining *why* it holds.
 
-**What is safe inside pre-counter:** ifs, variable writes, stat/status changes, `setHitAnim`. **What is not:** anything that launches an action (attack, magic, item) — the action pipeline is busy resolving the current hit.
+**What is safe inside pre-counter:** ifs, variable writes, stat/status changes, `setHitAnim`. **What is not:** anything that launches an action (attack, magic, item) — the action pipeline is busy resolving the current hit — and `die`, which blocks the battle. See the [list of opcodes](../battle-scripts/#precounter-opcodes).
 
 ## VM interpreter
 

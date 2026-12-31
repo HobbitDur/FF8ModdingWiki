@@ -26,7 +26,7 @@ The offsets are from the start of the AI sub-section.
 | 4      | 4 bytes | Offset to code executed at enemy's turn |
 | 8      | 4 bytes | Offset to counterattack code             |
 | 12     | 4 bytes | Offset to death code                     |
-| 16     | 4 bytes | Offset to "before dying or taking a hit" |
+| 16     | 4 bytes | Offset to pre-counter code               |
 
 The runtime interpreter and section dispatch are documented in [Enemy AI VM Runtime](../../enemy-ai-vm-runtime/). The per-opcode authoring reference
 is [Battle Scripts](../../battle-scripts/).

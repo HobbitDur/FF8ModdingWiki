@@ -47,13 +47,33 @@ A monster with *Berserk* does not execute its turn section: it uses its ability 
 
 ### Pre-counter
 
-It runs while the game is applying the hit: the damage is known and the reaction of the monster is chosen, but not played yet.
+It runs while the game is applying the hit, before anything is shown on the screen: the HP are already reduced, and the reaction of the monster is chosen but not played yet.
 
 - It is the only section where [`setHitAnim`](#op-09) works, because it can still replace this reaction. The original game mostly uses it to check for *Death* and choose another death animation.
-- Conditions, variables, stats and statuses can be changed safely.
-- **Using an ability here crashes the game**, which is still busy with the action that hits.
+- **Not all the opcodes can be used here**: see the [list](#precounter-opcodes) below. An ability breaks the action that hits, and `die` blocks the battle.
+- The conditions on the [attacker](#cond-10), the HP and the statuses describe this hit, not the one before.
 - For an attack with several hits, it runs once, on the last one.
 - **On the hit that kills, it only runs if the death section is not empty.** On the other hits it always runs.
+
+#### What can be used in the pre-counter
+{: #precounter-opcodes }
+
+| Opcodes                                                                                                                                   | Result                                                                                                                                           |
+|-------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`if`](#op-02), [`var`](#op-0e), [`add`](#op-12), [`bvar`](#op-0f), [`badd`](#op-13), [`gvar`](#op-11), [`gadd`](#op-15)                  | Work                                                                                                                                             |
+| [`setHitAnim`](#op-09)                                                                                                                    | Works, and only here                                                                                                                             |
+| [`statChange`](#op-28), [`elemDmgMod`](#op-2d), [`autoStatus`](#op-27)                                                                    | Work, from the next hit                                                                                                                          |
+| [`recover`](#op-16)                                                                                                                       | Cancels the damage of this hit. On the hit that kills, the monster stays alive, and its death section is still executed                          |
+| [`addCurrentHP`](#op-3c), [`fillAtb`](#op-24), [`untargetable`](#op-30), [`cannotEscape`](#op-17)                                         | Work                                                                                                                                             |
+| [`print`](#op-01), [`printSpeed`](#op-18), [`printAndLock`](#op-1a), [`printWithDelay`](#op-22), [`setScanText`](#op-25)                  | Work. The text comes before the blow is seen                                                                                                     |
+| [`enter`](#op-1f), [`assignSlot`](#op-3b), [`enable`](#op-34) with [`loadAndTargetable`](#op-35)                                          | Work                                                                                                                                             |
+| [`leave`](#op-1d), [`vanish`](#op-2c)                                                                                                     | Work: the monster disappears, and the battle can end                                                                                             |
+| [`giveItem`](#op-38), [`giveCard`](#op-37)                                                                                                | Work                                                                                                                                             |
+| [`die`](#op-08)                                                                                                                           | **Blocks the battle**: the monster disappears, but nobody plays anymore, even if other monsters are alive                                        |
+| [`use`](#op-0c), [`useRandom`](#op-0b), [`usePrepared`](#op-06), [`cast`](#op-2a), [`attackAnimation`](#op-1e), [`enterWithAnim`](#op-1b) | **Not usable**: the action of the attacker is not shown, and the one of the monster is played twice, with its damage. It can also crash the game |
+| [`draw`](#op-29), [`blowAway`](#op-2e)                                                                                                    | Do nothing alone: they need an ability before                                                                                                    |
+
+To answer an attack with an ability, set a variable here and use the ability in the counter section.
 
 ## How a script reads
 
@@ -206,7 +226,7 @@ The original game never uses `prepareMagic`, `prepareMonsterAbility`, `usePrepar
 | 17        | [`GFORCE DRAWABLE`](#cond-17)      | This monster still has a GF to draw (yes or no)               | Not used                                             | Not used                                             |
 | 18        | [`SPECIAL BYTE CHECK`](#cond-18)   | Something about the save (yes or no)                          | Not used                                             | [What](#cond-18)                                     |
 | 19        | [`COUNTDOWN`](#cond-19)            | There is no time left                                         | Not used                                             | Not used                                             |
-| 20        | [`STATUS OF ALL ENEMIES`](#cond-4) | Every living character has a status (no comparator)             | Not used                                             | [Status](../opcode-type-list/#status)                |
+| 20        | [`STATUS OF ALL ENEMIES`](#cond-4) | Every living character has a status (no comparator)           | Not used                                             | [Status](../opcode-type-list/#status)                |
 | 80 to 227 | [A variable](#cond-var)            | A variable compares with a value                              | [Whose](#cond-var)                                   | Number                                               |
 
 ### HP, HP IN
@@ -238,7 +258,7 @@ The game takes a number from 0 to the bound - 1. Each condition takes a new one,
 |-----------------------------------------|------------------------------------------------------------------------|--------------------------------|
 | `if(STATUS, SELF, ..., HASTE)`          | The monster has Haste                                                  | It does not                    |
 | `if(STATUS_IN, ENEMY_TEAM, ..., HASTE)` | **At least one** character has Haste                                   | **Nobody** in the party has it |
-| `if(STATUS_OF_ALL_ENEMIES, HASTE)` | **Every** living character has Haste. The ones who are KO do not count | Does not exist |
+| `if(STATUS_OF_ALL_ENEMIES, HASTE)`      | **Every** living character has Haste. The ones who are KO do not count | Does not exist                 |
 
 `STATUS OF ALL ENEMIES` always looks at the party: it cannot check the monsters. It has no comparator in IfritAI, because the game does not read the one of the file (0 in the original scripts). The original scripts use it with *Reflect*, before casting a spell on the party.
 
@@ -383,7 +403,7 @@ One of the [targets](../opcode-type-list/#target-basic): `SELF`, `RANDOM ENEMY`,
 
 | Position | Size | Name       | Description                                                                                                                        |
 |----------|------|------------|------------------------------------------------------------------------------------------------------------------------------------|
-| 1        | 1    | several    | `False` (0): one of the matches, at random. `True` (1): the whole team, even the ones who do not match                                                            |
+| 1        | 1    | several    | `False` (0): one of the matches, at random. `True` (1): the whole team, even the ones who do not match                             |
 | 2        | 1    | team       | `ENEMY TEAM`, `ALLY TEAM`, or an ID                                                                                                |
 | 3        | 1    | comparator | `==`: who has the status, `!=`: who does not                                                                                       |
 | 4        | 1    | status     | A [status](../opcode-type-list/#status), or one of the special ones: a man, a woman, the highest HP, the lowest Fire resistance... |
@@ -645,7 +665,7 @@ The extra text at the bottom left of the [Scan]({{site.baseurl}}/technical-refer
 
 `die()`
 
-Mandatory in a [death section](#death) that is not empty.
+Mandatory in a [death section](#death) that is not empty. In the [pre-counter](#pre-counter) it blocks the battle: use [`leave`](#op-1d) or [`vanish`](#op-2c) there.
 
 ### `0x2C` vanish: the monster disappears
 {: #op-2c }
@@ -995,6 +1015,6 @@ FF8_EN.exe:
 | `MonsterAI_DispatchSection`          | `0x4877F0`  | Chooses the section                                |
 | `MonsterAI_TestTargetGroupCondition` | `0x48A830`  | `HP IN` and `STATUS IN`                            |
 | `MonsterAI_CompareSlotStatus`        | `0x48A7A0`  | `STATUS` and `STATUS OF ALL ENEMIES`               |
-| `MonsterAI_SelectTargetsByStatus`             | `0x486E70`  | `targetStatus`                                     |
+| `MonsterAI_SelectTargetsByStatus`    | `0x486E70`  | `targetStatus`                                     |
 | `BATTLE_SLOT_DATA`                   | `0x1D27B10` | Data of the battle slots, with the local variables |
 | `BATTLE_VAR`                         | `0x1D28D98` | The battle variables                               |
