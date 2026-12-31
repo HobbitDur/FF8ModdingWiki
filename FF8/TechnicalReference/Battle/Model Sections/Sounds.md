@@ -48,7 +48,7 @@ Typical layout: two category-`1` blocks (referencing the file's embedded sample 
 
 ### How the PC engine handles this section
 
-The section is parsed at battle-load time by `battle_monster_dat_loader`. The whole model blob **plus this section** is copied into battle work RAM in one shot:
+The section is parsed at battle-load time by `BattleModel_LoadMonster`. The whole model blob **plus this section** is copied into battle work RAM in one shot:
 
 ```c
 BattleMem_MoveBytes(dest,
@@ -94,7 +94,7 @@ The full extracted `BattleActorSoundTable` table (every `com_id` and its sound s
 ### Modding implications
 
 - Editing this section's AKAO blocks has **no audible effect** on the PC release (the data is parsed but never played).
-- The section must still be kept structurally valid (correct `nbAKAO`, positions and end offset): `battle_monster_dat_loader` copies it as part of the model blob and computes downstream pointers from `offset[9] - offset[0]`. A wrong length for this section shifts every pointer after it.
+- The section must still be kept structurally valid (correct `nbAKAO`, positions and end offset): `BattleModel_LoadMonster` copies it as part of the model blob and computes downstream pointers from `offset[9] - offset[0]`. A wrong length for this section shifts every pointer after it.
 
 ### Reference (names & addresses)
 
@@ -102,7 +102,7 @@ FF8_EN.exe:
 
 | Name                          | Address   | Role                                                                    |
 |-------------------------------|-----------|-------------------------------------------------------------------------|
-| `battle_monster_dat_loader`   | 0x507120  | Parses the monster `.dat`; copies sections 1–9 into work RAM            |
+| `BattleModel_LoadMonster`   | 0x507120  | Parses the monster `.dat`; copies sections 1–9 into work RAM            |
 | `BattleMem_MoveBytes`             | —         | Bulk copy of the model blob + this section                                 |
 | `AnimSeq_DispatchActionOpcode`| 0x504BB0  | AnimSeq VM opcode dispatcher; issues the sound opcodes                |
 | `AnimSeq_PlaySoundOpcode`        | 0x505AB0  | Reads `sound_id`/`flags` from the sequence and routes to the players    |

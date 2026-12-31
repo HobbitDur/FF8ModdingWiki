@@ -32,7 +32,7 @@ Every battle actor has a `com_id`. The value decides which loader runs
 |-------------|--------------------------------|--------------------------------------------|
 | 0 – 15      | **Character** body             | `BattleModel_LoadPartyBody` (Edea: dedicated) |
 | + `0x1000`  | **Weapon** for that character  | `BattleModel_LoadSeparateWeapon` / `BattleModel_LoadMergedWeapon`|
-| 16 – 126    | Monster                        | `battle_monster_dat_loader`                |
+| 16 – 126    | Monster                        | `BattleModel_LoadMonster`                |
 | 127 (`0x8F`)| c0m127 garbage / final form    | dedicated stub                             |
 
 When a character is spawned the loader queues the body with com id `N`, then
@@ -105,7 +105,7 @@ either supplied elsewhere or handled by the weapon:
 At battle start (`BattleEntity_InitAnimationTask`), for characters only, the
 body's section 7 and the weapon's last section are merged into a per-slot com-file
 record and bound into **both** the body's and the weapon's animation headers with
-`setComFileData`. The result is that the body and the held weapon behave as one
+`BattleEntity_BindModelSections`. The result is that the body and the held weapon behave as one
 model driven by a single animation clock.
 
 For how that single clock actually drives the two models at runtime — the
@@ -208,7 +208,7 @@ so she needs no separate weapon and renders a single model.
 | `0x5079B0` | `linked_edea_sub_5079B0`          | Edea body loader                                            |
 | `0x507BF0` | `BattleModel_LoadSeparateWeapon`             | Standard weapon loader (8 sections)                         |
 | `0x507E20` | `BattleModel_LoadMergedWeapon`               | Reduced weapon loader for Zell/Kiros (5 sections)           |
-| `0x508480` | `BattleFile_CharacterLoad`        | Kicks off the actual file read into the battle file buffer  |
+| `0x508480` | `BattleFile_StartLoad`        | Kicks off the actual file read into the battle file buffer  |
 | `0x507400` | `BS_RelocateTimsToTexSlots`       | Texture VRAM allocation (TPage/CLUT patching)               |
 | `0x5022C0` | `BattleEntity_BindExternalAnimSet`   | Binds section pointers into the entity com-file data        |
 | `0x5027D0` | `BattleEntity_InitAnimationTask` | Merges body s7 + weapon last section; queues entrance seq |

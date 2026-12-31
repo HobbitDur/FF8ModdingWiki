@@ -167,7 +167,7 @@ Their init does almost nothing: it **stashes the context into globals and delega
 
 ```c
 TaskQueueExample *__cdecl MAG_188_SHOT_NORMAL_SHOT_Init(MagicCastContext *cast_context) {
-    MAG_188_texBuffer   = Magic_TextureOFF_ToEAX1();
+    MAG_188_texBuffer   = Magic_GetBuffer();
     MAG_188_castCtx     = cast_context;              // stash the pointer
     MAG_188_attackerSlot = cast_context->attacker_slot;
     MAG_188_SHOT_Setup_BySequenceMode();             // no args — reads the globals
@@ -255,7 +255,7 @@ machine**, used by the heal/status family), see [Case study: Cure animation](../
 ```c
 MAG143_timFilePtr = IO_GetFile_MAGIC("mag142.tim");
 ```
-`IO_GetFile_MAGIC` (0x571B80) → `Magic_LoadTexture_IO_GetsFile` (0x571900) reads
+`IO_GetFile_MAGIC` (0x571B80) → `Magic_LoadFileToBuffer` (0x571900) reads
 `\FF8\Data\Magic\<name>` through the virtual archive (magic.fs), allocates a buffer, and
 registers it in `MAGIC_ALLOC_PTRS[MAGIC_ALLOC_COUNT++]` (0x21DFAC0 / 0x21DFABC, max 256) so
 `Magic_ClearMemoryForTex` can free everything when the next spell loads.
@@ -295,7 +295,7 @@ and spawns/does things:
 | 36–48 | spawn 3 **area flames** per frame around the target, clamped near ground height |
 | 44 | multi-target: queue a new Director node for the **next target** |
 | 48 | `ApplyActionResultToTarget` @0x506690 — **damage numbers / HP change happen here** |
-| 52–60 | `Effect_SetScreenFlash((60−t)<<8, color)` — fade the screen flash out |
+| 52–60 | `Effect_FadeStageToColor((60−t)<<8, color)` — fade the screen flash out |
 | >60 | return 2 → director dies; when last particles die, effect ends |
 
 ### 5. Particle tick tasks
@@ -305,7 +305,7 @@ E.g. `MAG_143_FIRAGA_SparkParticle_Tick` (see [Function and variable names](#fun
 1. Build a rotation from stored axis/angle (`BuildAxisAngleRotationMatrix` @0x5714F0 —
    Rodrigues, 4096 = 1.0 fixed point), scale it, compose with the battle camera matrix
    (`ComposeAffineTransform` @0x56C2F0).
-2. `Field_Alloc(88)` a render header: `+0` prim model ptr, `+8/9/10` RGB tint, `+12`
+2. `Scratch_Alloc(88)` a render header: `+0` prim model ptr, `+8/9/10` RGB tint, `+12`
    colour/alpha param, `+28` blend flags (48 / 240 observed).
 3. `Effect_RenderPrimModel` @0x572200 — transforms the **prim model** (PSX-style section
    list compiled into `.data`, e.g. `MAG143_primModel_Spark` @0xDDCE48), clips, and emits GPU
@@ -325,7 +325,7 @@ why the 60 fps frame-skip gate flickers; see
 | `GetDefaultEffectPosition` | 0x571400 | midpoint of anchors 0xF0/0xF1 + ground rotation |
 | `Battle_PlayCameraAnimation` | 0x5099A0 | play a keyframed camera track (data ptr) |
 | `Battle_QueueTIMUpload_GetEOF` | 0x505E30 | queue TIM VRAM upload, return end-of-TIM ptr |
-| `Effect_SetScreenFlash` | 0x5713E0 | full-screen tint/flash (intensity, packed colour) |
+| `Effect_FadeStageToColor` | 0x5713E0 | tints the stage, not the models (intensity, packed colour) |
 | `BdPlaySE3D` | 0x5013A0 | positional sound effect from a `.data` sound def |
 | `ApplyActionResultToTarget` | 0x506690 | apply damage/heal + spawn damage numbers |
 | `Effect_RenderPrimModel` | 0x572200 | draw a prim model with a transform + tint |
@@ -333,8 +333,8 @@ why the 60 fps frame-skip gate flickers; see
 | `GetRotationBetweenVectors_AxisAngle` | 0x571480 | angle + normalized axis between two vectors |
 | `NormalizeVectorToFixedPoint` / `FixedPointCrossProduct` | 0x56BC50 / 0x56BBF0 | 4096-based vector math |
 | `computeSin` / `computeCosine` | 0x56D130 / 0x56D100 | game-angle (0..4095) trig |
-| `Field_Alloc` / `Field_Free` | 0x5082B0 / 0x5082D0 | per-frame scratch allocator (render headers) |
-| `Magic_LoadTexture_IO_GetsFile` | 0x571900 | read any file from `\FF8\Data\Magic\` |
+| `Scratch_Alloc` / `Scratch_Free` | 0x5082B0 / 0x5082D0 | per-frame scratch allocator (render headers) |
+| `Magic_LoadFileToBuffer` | 0x571900 | read any file from `\FF8\Data\Magic\` |
 | `Magic_ClearMemoryForTex` | 0x571870 | free all `MAGIC_ALLOC_PTRS` allocations |
 | `InitEffectSequenceFromData` | 0x571C80 | data-driven sub-effect sequences (AnimSeq 99/B0/B1/B4/A5 path) |
 | `Effect_DecodeModelPrimLayout` | 0x7016B0 | decodes a prim-model's section-flags word → per-primitive command strides (the format in "Tier-2" below); pre-sizes the render-command buffer |
@@ -434,7 +434,7 @@ then 2 pad bytes. The seven remaining section types are parsed by 0x572500, 0x57
 decompile the one you need; same count-prefixed layout, different entry sizes).
 
 The 88-byte render header passed to `Effect_RenderPrimModel` (built per draw with
-`Field_Alloc(88)`; typed as `struct EffectPrimModelHeader` in the IDB): +0 `model_data` ptr, +4 (auto)
+`Scratch_Alloc(88)`; typed as `struct EffectPrimModelHeader` in the IDB): +0 `model_data` ptr, +4 (auto)
 `vertex_ptr`, +8/9/10 `rgb_r/g/b` tint, +12 `color_param` (colour/alpha, frame-driven),
 +28 `tpage_flags` (observed 48/240 for fire, **243** for the additive glow tier; bit 0x40 enables the
 +12 path; bits |0xC/0xC3 switch blend), +32 (auto) `section_cursor`, +36 `depth`, +44 `ot_index`.
@@ -527,7 +527,7 @@ by end users.
 Functions: `BdLink_InitTaskQueuePool` (0x508300), `Effect_AddTaskAndInitFromCtx`
 (0x8DC540), `BattleActionSequence_Tick_MagicCast_Simple` (0x50B0C0),
 `Magic_IsEffectOrCameraStillRunning` (0x50AE80), `Magic_EffectEnd_ResetCameraAndEntityFlags`
-(0x50AED0), `Effect_SetScreenFlash` (0x5713E0), `BuildAxisAngleRotationMatrix` (0x5714F0),
+(0x50AED0), `Effect_FadeStageToColor` (0x5713E0), `BuildAxisAngleRotationMatrix` (0x5714F0),
 `GetRotationBetweenVectors_AxisAngle` (0x571480), `Effect_RenderPrimModel` (0x572200),
 `Battle_QueueTIMUpload_GetEOF` (0x505E30), and the Firaga family
 `MAG_143_FIRAGA_RootTask_RunEffectQueue` / `_Director_Tick` / `_SparkParticle_Tick` /

@@ -136,7 +136,7 @@ Each tick it reads the counter and acts:
 | 36–48 | spawn **3 ground flames per frame** around the target, spread by `rand`, clamped near the shadow/ground height | `MAG_143_FIRAGA_AreaFlame_Tick` |
 | 44 | if the action has more targets, chain a **new director** for the next target | `AddTaskToQueue(… Director_Tick)` |
 | 48 | **apply the result** — damage number + HP change | `ApplyActionResultToTarget` |
-| 52–60 | **fade the flash out** (`(60 − frame) << 8`) | `Effect_SetScreenFlash` |
+| 52–60 | **fade the flash out** (`(60 − frame) << 8`) | `Effect_FadeStageToColor` |
 | > 60 | director returns 2 → dies; last-target run clears the flash | |
 
 Two things worth stressing:
@@ -163,12 +163,12 @@ their own state and return 2 when their life expires. What differs is the **mode
 
 The recurring helper calls — `BuildAxisAngleRotationMatrix`, `scale3DMatrix`,
 `ComposeAffineTransform`, `Field_readCamRotationScale`, `Effect_RenderPrimModel`,
-`Field_Alloc`/`Field_Free` — are the shared "effect SDK" listed in
+`Scratch_Alloc`/`Scratch_Free` — are the shared "effect SDK" listed in
 [Magic Effect Anatomy & Authoring](../magic-effect-anatomy/#shared-helper-library-the-effect-sdk-inside-the-exe).
 
 ### Render header fields (built per draw by each task)
 
-`Field_Alloc(88)` then:
+`Scratch_Alloc(88)` then:
 
 | Offset | Meaning (from the Firaga tasks) |
 |---|---|
@@ -298,12 +298,12 @@ Mirror Firaga's structure:
 6. **Director `WindMaker_Director`.** Your timeline. Use a frame counter in the node payload;
    at chosen frames `AddTaskToQueue(effect queue, WindMaker_Particle_Tick)`, spawn positions
    from `GetDefaultEffectPosition`, play sound with `BdPlaySE3D`, flash with
-   `Effect_SetScreenFlash`, and — critically — call **`ApplyActionResultToTarget` on your "hit"
+   `Effect_FadeStageToColor`, and — critically — call **`ApplyActionResultToTarget` on your "hit"
    frame** so damage lands. Handle multi-target by chaining a new director (Firaga frame 44).
 7. **Particle ticks `WindMaker_*_Tick`.** For each: build a transform
    (`BuildAxisAngleRotationMatrix` / `scale3DMatrix` / `ComposeAffineTransform`),
-   `Field_Alloc(88)` a render header, set +0 = your model, +8/9/10 tint, +12 colour, +28 blend,
-   `Effect_RenderPrimModel(...)`, `Field_Free(88)`, advance, return 2 at end of life.
+   `Scratch_Alloc(88)` a render header, set +0 = your model, +8/9/10 tint, +12 colour, +28 blend,
+   `Effect_RenderPrimModel(...)`, `Scratch_Free(88)`, advance, return 2 at end of life.
 8. **Register** (from the DLL, at load): write `MagicList_Logic[223] = &WindMaker_Init` and
    `MagicList_TextureLoad[223] = &WindMaker_FL`.
 9. **Point a spell:** kernel magic entry +0x04 = 224.
@@ -343,6 +343,6 @@ Shared helpers used: `BdLink_InitTaskQueuePool` (0x508300), `AddTaskToQueue` (0x
 `ExecuteTaskQueue` (0x508420), `Battle_PlayCameraAnimation` (0x5099A0),
 `Battle_QueueTIMUpload_GetEOF` (0x505E30), `GetDefaultEffectPosition` (0x571400),
 `Effect_RenderPrimModel` (0x572200), `InitEffectSequenceFromData` (0x571C80),
-`BuildAxisAngleRotationMatrix` (0x5714F0), `Effect_SetScreenFlash` (0x5713E0),
+`BuildAxisAngleRotationMatrix` (0x5714F0), `Effect_FadeStageToColor` (0x5713E0),
 `BdPlaySE3D` (0x5013A0), `ApplyActionResultToTarget` (0x506690),
-`Field_Alloc`/`Field_Free` (0x5082B0/0x5082D0).
+`Scratch_Alloc`/`Scratch_Free` (0x5082B0/0x5082D0).

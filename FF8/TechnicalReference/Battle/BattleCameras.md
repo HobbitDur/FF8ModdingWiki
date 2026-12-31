@@ -167,7 +167,7 @@ BS_Camera_StartShot(actor.command_queue->camera_animation_collection,
 ```
 
 Both camera numbers are **zero-based entries in the acting monster's own section 6**,
-not entries in the battle stage's camera collection. `battle_monster_dat_loader` binds
+not entries in the battle stage's camera collection. `BattleModel_LoadMonster` binds
 that collection to the actor at load time.
 
 The two values in the condition have different roles:
@@ -347,7 +347,7 @@ See [Camera category](../model-sections/information-stats/#byte-246-camera-categ
 
 The engine saves a return pose through `BS_Camera_CaptureReturnView`. When an effect ends,
 `Magic_EffectEnd_ResetCameraAndEntityFlags` requests a return if the internal camera mode
-is not 3 and either `g_BattleCam_ScriptShotActive` is nonzero or `CAMERA_FLAG_RELATED & 0x8000`
+is not 3 and either `g_BattleCam_ScriptShotActive` is nonzero or `g_BattleVisibleEntityMask & 0x8000`
 is set. It clears the active marker and sets `g_BattleCam_ReturnBlend = 4096`.
 
 `updateBattleCamera` snaps to the saved pose when that blend value is at least 4096;
@@ -461,7 +461,7 @@ the region. A patch made for one language's addresses does not fit the others.
 | `au_re_BS_GetRandomCamera_Probably` | `0x5060E0` | Shared-branch frequency and encounter/model exclusions |
 | `BattleCam_PlayOpeningShot` | `0x506190` | Per-command opening-camera selection |
 | Monster base/sequence test | `0x506283` | Monster 0/1 index choice |
-| `battle_monster_dat_loader` | `0x507120` | Binds monster sections, including its camera collection |
+| `BattleModel_LoadMonster` | `0x507120` | Binds monster sections, including its camera collection |
 | `BS_UpdateCameraSequence` | `0x509610` | Camera-setting byte-code driver |
 | `CameraSeq_ReadSpecialVar_C3` | `0x509640` | Camera context/category reads |
 | `CameraSeq_WriteSpecialVar_E5` | `0x5097C0` | Camera variable writes (globals, never the track) |

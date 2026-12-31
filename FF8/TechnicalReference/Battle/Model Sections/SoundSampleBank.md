@@ -47,7 +47,7 @@ If `offset[9] == offset[10]` the section is empty (no bank).
 
 ### How the PC engine handles this section
 
-At battle-load time, `battle_monster_dat_loader` processes this section in its load phase:
+At battle-load time, `BattleModel_LoadMonster` processes this section in its load phase:
 
 ```c
 sec10 = &file[ offset[9] ];                 // this section start
@@ -95,7 +95,7 @@ FF8_EN.exe:
 
 | Name                     | Address    | Role                                                             |
 |--------------------------|------------|-----------------------------------------------------------------|
-| `battle_monster_dat_loader` | 0x507120 | Parses the monster `.dat`; reserves the bank slot     |
+| `BattleModel_LoadMonster` | 0x507120 | Parses the monster `.dat`; reserves the bank slot     |
 | `return_0`               | 0x46C040   | Null stub (`xor eax,eax; retn`) at the bank upload site    |
 | `BattleModelCache_Init`        | 0x508260   | Resets the sound-bank slot mask at battle-location setup         |
 | `SoundBankSlotAllocMask`   | 0x1D98B38  | 3-bit allocation mask (≤ 3 concurrent monster banks)             |

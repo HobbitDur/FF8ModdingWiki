@@ -532,7 +532,7 @@ That is **57 free effect ids**, each needing a logic fn + a loader fn wired into
 | 340 | Renzokuken (vs Ultimecia Final Form) | `0x57bc00` `MAG_340_UNKNOWN` | timeline (Fire/Blizzard archetype) |
 | 341 | Renzokuken (vs Jumbo Cactuar) | `0x579a80` `MAG_341_UNKNOWN` | timeline (Fire/Blizzard archetype) |
 | 342 | Renzokuken (vs Griever + Ultimecia) | `0x5776d0` `MAG_342_UNKNOWN` | timeline (Fire/Blizzard archetype) |
-| 343 | Renzokuken (vs Griever) | `0x575650` `MAG_343_UNKNOWN` | timeline (Fire/Blizzard archetype) |
+| 343 | Renzokuken (vs Griever) | `0x575650` `MAG343_RenzokukenGriever_Setup` | timeline (Fire/Blizzard archetype) |
 | 344 | Final Battle Music | `0x62a650` `MAG_344_UNKNOWN` | timeline (Fire/Blizzard archetype) |
 | 345 | LV5 Death | `0x705a80` `MAG_345_UNKNOWN` | timeline (Fire/Blizzard archetype) |
 

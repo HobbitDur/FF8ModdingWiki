@@ -112,4 +112,4 @@ Some things resist interpolation by nature and are better accepted than fought.
 | Cinematic bone VM stepper                            | 0xAA4F60 |
 | `GfCinematic_CommitBoneAngles`                       | 0xAA17D0 |
 | `Effect_BindModelContainerSetAnim` (reaper)          | —        |
-| `Effect_SetScreenFlash`                              | 0x5713E0 |
+| `Effect_FadeStageToColor`                              | 0x5713E0 |

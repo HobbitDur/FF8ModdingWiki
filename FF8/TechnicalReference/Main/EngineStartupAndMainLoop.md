@@ -169,7 +169,7 @@ When the battle module returns, `battle_result_byte` decides what happens:
 | 3 | Game over unless bit 1 of the same byte is set; when set, it also clears bit 0x40 of the savemap misc flags |
 | other | Normal victory path |
 
-On the normal path the handler saves whether the battle started from the field or the world map (`mode_to_restore_after_battle` = 1 or 2) and enters mode 11: for each of up to three entries in `LINKED_TO_GF_OBTAINED` that is not 0xFF, it launches the menu module with menu ID `entry + 5` (the "GF obtained" tutorial screens), then restores the saved mode.
+On the normal path the handler saves whether the battle started from the field or the world map (`mode_to_restore_after_battle` = 1 or 2) and enters mode 11: for each of up to three entries in `BATTLE_NEW_GF_IDS` that is not 0xFF, it launches the menu module with menu ID `entry + 5` (the "GF obtained" tutorial screens), then restores the saved mode.
 
 ### Menu return (modes 6/10)
 
@@ -231,6 +231,6 @@ The menu module communicates its result through `menu_result_flags`. Bit 0 means
 | `gf_tutorial_index` | 0x1CD2ED0 | Mode 11 loop counter (0..2) |
 | `mode_to_restore_after_battle` | 0x1CD2ED4 | Mode restored after the GF tutorials |
 | `menu_result_flags` | 0x1D2BB9C | Result flags returned by the menu module |
-| `LINKED_TO_GF_OBTAINED` | 0x1CFF6E4 | Three bytes listing GFs obtained in the last battle (0xFF = none) |
+| `BATTLE_NEW_GF_IDS` | 0x1CFF6E4 | Three bytes listing GFs obtained in the last battle (0xFF = none) |
 
 Addresses are for FF8_EN.exe (2000 PC release) as mapped in IDA (image base 0x400000).

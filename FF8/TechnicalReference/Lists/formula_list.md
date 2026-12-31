@@ -759,7 +759,7 @@ $$
 
 ## GF exp for next level needed
 
-`getGFExpNeededForNextLevel` (÷256 confirmed). `NextLvlMod_1/2` = the
+`GF_GetExpForNextLevel` (÷256 confirmed). `NextLvlMod_1/2` = the
 `nextLevelModifier1/2` bytes at kernel offsets 0x18/0x19.
 
 $$
@@ -817,6 +817,6 @@ Reverse-engineering addresses for the functions referenced above, for readers wh
 | `Stat_ComputeLevelFromExp`                         | 0x4961d0  |
 | `getGFhpForLvl`                                    | 0x496120  |
 | `computeGFBattleStats`                             | 0x495e6b  |
-| `getGFExpNeededForNextLevel`                       | 0x496080  |
+| `GF_GetExpForNextLevel`                       | 0x496080  |
 
 

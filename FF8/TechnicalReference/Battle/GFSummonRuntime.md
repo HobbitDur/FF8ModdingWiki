@@ -160,7 +160,7 @@ Shared cinematic globals are reused across all GFs; only one GF cinematic runs a
 
 Odin is checked only at battle init (`mode_3_subsubsubstep == 3`). `rollOdinAutoSummon` requires the Odin flag and skips if any enemy has death immunity. The RNG is `32/255`, about 12.5%.
 
-Gilgamesh can trigger during battle init (`8/255`, about 3.1%) or during the active tick through `summonGilgaAngelStartFight` at `12/255` per checked tick. `GILGAMESH_ONESHOT_FLAG` prevents more than one Gilgamesh action in the same battle.
+Gilgamesh can trigger during battle init (`8/255`, about 3.1%) or during the active tick through `Battle_TickAutoSummonRolls` at `12/255` per checked tick. `GILGAMESH_ONESHOT_FLAG` prevents more than one Gilgamesh action in the same battle.
 
 In the Seifer disc-3 battle, monster AI opcode 54 clears Odin and sets Gilgamesh:
 
@@ -191,7 +191,7 @@ Angelo requires Rinoa in the party (`com_file_id == 4`) and bit `0x10` of `SG_OD
 
 | Path | Function | Behavior |
 |------|----------|----------|
-| Per-frame auto-trigger | `summonGilgaAngelStartFight` | Recover, Reverse, Rush-like or Search priority cascade |
+| Per-frame auto-trigger | `Battle_TickAutoSummonRolls` | Recover, Reverse, Rush-like or Search priority cascade |
 | Turn counter | `Angelo_TurnCounter_TriggerCheck` (`0x482E80`) | Rinoa turn: Recover or Rush |
 | Damage counter | `Angelo_DamageCounter_ReverseCheck` (`0x482F10`) | Enemy attacks Rinoa: Angelo Reverse |
 
@@ -290,7 +290,7 @@ region (Griever, Phoenix, Carbuncle, Pandemona, Diablos), so **FF8's GFs are spl
 unrelated animation implementations** — see the [census](../../list/magic-effect-census/).
 
 **Why a ctx-windowed frame-hold cannot work on it.** `GF116_QUEZACOTL_modelBuffer` is
-`Magic_TextureOFF_ToEAX1()` — the **magic texture buffer** (~`0x20DFAB8`), filled in `SetupSummon`
+`Magic_GetBuffer()` — the **magic texture buffer** (~`0x20DFAB8`), filled in `SetupSummon`
 by `qmemcpy`ing `0x109FC` + `0x4D9C` bytes out of `.data`. The creature's skeleton and animation
 state therefore live at `modelBuffer + 136`, roughly **4.4 MB away** from the effect's own globals
 (`0x25216D8`…`0x25217B0`) and from the root queue it returns (`0x2521748`). A snapshot/restore hold
@@ -339,7 +339,7 @@ with all addresses, is on [Summon Creature Models](../summon-creature-models/).
 | Diablos real entry (`GF_325Diablos_SetupSummon` in IDA) | 0x654210 | Diablos GF entry point (verified IDA function) |
 | `Effect_AddTaskAndInitFromCtx` | 0x8DC540 | Shared task constructor used by multiple GFs (verified IDA function) |
 | `rollOdinAutoSummon` | 0x482E00 | Battle-start Odin roll (verified IDA function) |
-| `summonGilgaAngelStartFight` | 0x482F80 | Per-frame Gilgamesh/Angelo auto-action tick (verified IDA function) |
+| `Battle_TickAutoSummonRolls` | 0x482F80 | Per-frame Gilgamesh/Angelo auto-action tick |
 | `managePhoenixInvocWhenGameOver` | 0x486450 | Scans party slots for a wipe each active battle frame (verified IDA function) |
 | `computePhoenixInvoc` | 0x483270 | Phoenix trigger roll; same function as on Enemy AI VM Runtime (verified IDA function) |
 | `MAG_201_IFRIT_SUMMON_HELL_FIRE_FL` (`MagicList_TextureLoad[200]`) | 0xB25750 | Ifrit's texture loader entry (verified IDA function) |

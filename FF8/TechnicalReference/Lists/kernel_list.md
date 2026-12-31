@@ -212,8 +212,8 @@ is acting.
 
 `MonsterAI_DispatchSection` also calls `getTargetMaskFromInfo` (`0x487C96`, `0x487CE1`), which
 looks at first like player polarity in a monster function — but those two calls read
-`K_NONJ_GF_ATTACK_NAME_OFFSET.targetInfo`, the **non-junctionable GF attack** table, right
-beside `IS_ODIN_GILGA_PHOENIX_SUMMONED_THIS_FIGHT`. They dispatch the *player-side*
+`K_NONJ_GF_ATTACK.targetInfo`, the **non-junctionable GF attack** table, right
+beside `AUTO_SUMMON_ATTACK_ID`. They dispatch the *player-side*
 auto-summons (Odin, Gilgamesh, Phoenix, Angelo, Boko, MiniMog), so player polarity is
 correct there despite the function's name. The data confirms it: under player polarity the
 four entries without `0x40` come out as party-targeting, and they are exactly Moogle Dance,
@@ -406,19 +406,19 @@ reads (`BattleMenu_ListWindow_Update`, `0x4FDD90`), and reaches target selection
 ```c
 *(_BYTE *)(v9 + 10) = a4 & 1;                    // a4 = the menu status byte
 if ( (a4 & 1) != 0 )
-    v19 = MASK_MONSTER_CHARA_ENABLE;             // low word
+    v19 = g_BattleUI_TargetMasks;             // low word
 else
-    v19 = HIWORD(MASK_MONSTER_CHARA_ENABLE);     // high word
+    v19 = HIWORD(g_BattleUI_TargetMasks);     // high word
 ```
 
-`MASK_MONSTER_CHARA_ENABLE` (`0x1D750BC`) is two 16-bit valid-target masks packed in one
+`g_BattleUI_TargetMasks` (`0x1D750BC`) is two 16-bit valid-target masks packed in one
 dword. The **low word includes KO'd units, the high word is living-only** — provable from
 the very next block, which computes the default cursor slot for a revive spell as the
 targets present in the low mask but absent from the high one:
 
 ```c
 if ( *(_BYTE *)(v9 + 10) && (a2 & 1) != 0 )       // a2 = TargetInfo, bit 0 = Dead
-    v12 = MASK_MONSTER_CHARA_ENABLE & ~BYTE2(MASK_MONSTER_CHARA_ENABLE) & 7;
+    v12 = g_BattleUI_TargetMasks & ~BYTE2(g_BattleUI_TargetMasks) & 7;
 ```
 
 So `0x80` is the precondition for [TargetInfo]({{site.baseurl}}/technical-reference/list/kernel#target-info)

@@ -47,4 +47,4 @@ BATTLERESULT
 | Function | Address | Role |
 |---|---|---|
 | `SCRIPT_BATTLERESULT` | 0x5232E0 | Opcode handler |
-| `battle_result_byte_1CFF6E7` | 0x1CFF6E7 | Result of the last battle |
+| `BATTLE_END_RESULT` | 0x1CFF6E7 | Result of the last battle |

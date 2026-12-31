@@ -102,7 +102,7 @@ In short: the menu isn't "running at 15 fps" logically — it ticks at 60 Hz —
 | `BattleMenu_OpenDrawWindow` | 0x4ADD10 | Opens the Draw sub-window |
 | `BattleMenu_OpenTargetSelection` | 0x4C7030 | Opens target selection |
 | `BattleMenu_ListWindow_Update` | 0x4FDD90 | Generic scrolling-list engine shared by sub-windows |
-| `BattleMsg_ComboCaption_Draw` | 0x4C8DC0 | Draws the box of the pause window |
+| `BattlePause_Box_Draw` | 0x4C8DC0 | Draws the box of the pause window |
 | `BattleMenu_ZellDuel_Update` | 0x4AF840 | Zell's Duel input window state machine |
 | `computeGFBoost` | 0x56DD70 | GF Boost mini-game gauge/phase logic |
 | `BattleUI_WindowTable` | 0x1D76628 | Global variable/data, not a function — 9-slot window table (20 B/slot) |

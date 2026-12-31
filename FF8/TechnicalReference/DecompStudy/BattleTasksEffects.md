@@ -17,7 +17,7 @@ The battle module's internal scheduler — the task system that sequences window
 30 task slots of 12 bytes at `BATTLE_TASK_SLOT`, linked-list managed by `BATTLE_TASK_MANAGER`:
 
 ```
-+0  u8   list index
++0  u8 counter of the tasks queued so far
 +1  u8   priority (high nibble) | state (low nibble: 0 pending, 8 deferred, 0xF done)
 +2  u16  task id
 +4  ptr  callback (or data pointer, per task)
@@ -28,18 +28,38 @@ Tasks enter through `addElementBattleStack(id, priority, data)` and run each fra
 
 ### Task id table
 
-| Id | Effect | Id | Effect |
-|----|--------|----|--------|
-| 1 | camera reset | 0x68 | **execute action sequence** |
-| 3/4 | fade/transition helpers | 0x69 | hide selection triangle |
-| 8 | print caption text | 0x6A | AI death (transform) |
-| 9 | load b0wave.dat | 0x6C/0x6D | set/unset RUNNING anim (all) |
-| 0xA | execute callback | 0x6E/0x72 | set/unset PREPARING_ATTACK |
-| 0x11 / 0x12 | open command window / next character (UI queue) | 0x6F | chain transformation |
-| 0x40 / 0x41 | HUD show / hide (UI queue) | 0x70 | enable AI |
-| 1002 | load battle stage file | 0x71 | callback when anim unlocked |
-| 1003 | stage post-load | 0x73 | victory pose (R0WIN) |
-| | | 0x74–0x77 | wait-ready / status→anim / anim status bits |
+| Id          | What it does                                                           |
+|-------------|------------------------------------------------------------------------|
+| 1           | Resets the camera                                                      |
+| 2           | Hides the picture (nothing on PC, never used)                          |
+| 3           | Fades in from black                                                    |
+| 4           | Fades out to black                                                     |
+| 8           | Prints a message                                                       |
+| 9           | Loads `b0wave.dat`                                                     |
+| 0xA         | Calls a function                                                       |
+| 0xD         | Uses the bigger drawing buffer of the GFs                              |
+| 0x11        | Opens the command window of a character (UI queue)                     |
+| 0x12        | Closes it, next character (UI queue)                                   |
+| 0x40        | Shows the windows (UI queue)                                           |
+| 0x41        | Hides the windows (UI queue)                                           |
+| 0x50        | Opens the HP rows at the start of the battle (UI queue)                |
+| 0x66        | Loads the model of an entity                                           |
+| 0x67        | Puts a loaded entity in the scene and starts its entrance (sequence 8) |
+| 0x68        | **Runs the sequence of an action**                                     |
+| 0x69        | Makes a monster leave the battle, once its fade is over                |
+| 0x6A        | Death of a monster by its script                                       |
+| 0x6B        | Removes the waiting action tasks under a priority                      |
+| 0x6C / 0x6D | Sets / clears the running animation of the party (escape)              |
+| 0x6E / 0x72 | Sets / clears the preparing animation (cast, command)                  |
+| 0x6F        | Starts an animation sequence on an entity                              |
+| 0x70        | `activate` of a monster script                                         |
+| 0x71        | Calls a function once an entity is free                                |
+| 0x73        | Victory: fanfare, win poses and camera (`r0win.dat`)                   |
+| 0x74        | Escape: the party runs away (sequence 17)                              |
+| 0x75        | Gives an entity the look of its current statuses                       |
+| 0x76 / 0x77 | Sets / clears the look of one status                                   |
+| 0x3EA       | Loads the stage file                                                   |
+| 0x3EB       | Starts drawing the stage                                               |
 
 ## Action execution pipeline
 
@@ -54,16 +74,16 @@ Tasks enter through `addElementBattleStack(id, priority, data)` and run each fra
 
 `BattleFx_DamageNumbers_Spawn` — one per target (and a second for drain-back on the attacker), suppressed when the result is reported as text (LV Up/Down…) unless it's a MISS.
 
-* **Glyphs** come from the AICON.SP1 sprite atlas: digits = glyph 56+digit (up to 4, leading zeros trimmed), MISS = glyphs 70+69 stacked, reflected = wide glyph 16; 8 px x-advance, centered by 4 px per digit.
+* **Glyphs** come from the AICON.SP1 sprite atlas: digits = glyph 56+digit (up to 5, leading zeros trimmed), MISS = glyph 16, the Cerberus popup = glyphs 70 and 69, one above the other; 8 px x-advance, centered by 4 px per digit.
 * **Colors**: white modulate (0x808080) for damage, green (0x408040) for healing; frames 8–9 fade out with a palette scaler + semi-transparency.
 * **Animation**: 10 frames, y-offsets from the animation table — damage **bounces** (−12,−16,−17,−17,−16,−12,−13,−13,−12,−12), healing **rises steadily** (−12…−21).
-* **Position**: projected **once** at spawn — an anchor 0xF0 above the target model (`GetEffectSpawnPosition`) through the battle camera (`TransformWorldCoordinateToProjectedSpace`), clamped to x∈[32,288], y∈[32,152]. The popup does not track the target afterwards.
+* **Position**: projected **once** at spawn — the hit point of the target model (bone byte 0xF0 of `GetEffectSpawnPosition`) through the battle camera (`TransformWorldCoordinateToProjectedSpace`), clamped to x∈[32,288], y∈[32,152]. The popup does not track the target afterwards.
 
 ## Function addresses
 
 | Function | Address | Description |
 |---|---|---|
-| `BattleTask_InitManager` | 0x500C00 | Initializes the task manager |
+| `BattleTask_InitStageQueue` | 0x500C00 | Initializes the task manager |
 | `BattleTaskMainHandler` | 0x500CC0 | Per-frame task-list runner |
 | `addElementBattleStack` | 0x500DF0 | Enqueues a task |
 | `BattleTask_UI_Enqueue` | 0x4AD620 | Enqueues a UI window request |
@@ -83,4 +103,4 @@ Tasks enter through `addElementBattleStack(id, priority, data)` and run each fra
 | `BATTLE_TASK_68_DATA` | 0x1D280C4 | Global variable/data, not a function — action-sequence task data |
 | `BattleFx_DamageNumbers_AnimTable` | 0xB8B830 | Global variable/data, not a function — popup y-offset animation table |
 
-Addresses are for FF8_EN.exe (2000 PC release) as mapped in IDA (image base 0x400000).
+Addresses are for FF8_EN.exe (2000 PC release) (image base 0x400000).

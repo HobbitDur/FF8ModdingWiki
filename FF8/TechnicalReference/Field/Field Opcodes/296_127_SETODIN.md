@@ -32,4 +32,4 @@ SETODIN
 | Function | Address | Role |
 |---|---|---|
 | `SCRIPT_SETODIN` | 0x5231C0 | Opcode handler |
-| `seetOdinPossessed` | 0x56DAE0 | Sets the flag |
+| `setOdinPossessed` | 0x56DAE0 | Sets the flag |

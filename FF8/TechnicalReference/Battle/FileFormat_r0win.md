@@ -72,7 +72,7 @@ a four-state machine driven by a state byte in its task node:
 
 | State | Action                                                                                                                                                                                                                                       |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | `BattleFile_CharacterLoad(766, BS_FILE_MEMORY)` — loads `R0WIN.DAT` into the shared battle buffer, registers the async load callback, advances.                                                                                              |
+| 0     | `BattleFile_StartLoad(766, BS_FILE_MEMORY)` — loads `R0WIN.DAT` into the shared battle buffer, registers the async load callback, advances.                                                                                              |
 | 1     | Waits for `BATTLE_FILE_LOADING_STATE >= 0` (load complete), then issues battle-music command 4 with parameter 3 (`BS_Music_SetCommand(3)`), a volume transition that ducks the battle music before the fanfare.                              |
 | 2     | `BS_R0win_QueueVictoryFanfare(SECTION 1, &done_flag)` — registers the fanfare sub-block pointers and queues the fanfare playback task on the AnimSeq task queue.                                                                             |
 | 3     | Waits for the fanfare task's done flag, sets the fanfare channel volume to 127, then for each of the 3 party slots binds that character's **win-pose section** (Sections 3–8) onto the entity, and plays the **victory camera** (Section 2). |
@@ -83,7 +83,7 @@ Only entities that are loaded and not in a blocking animation state (`entity_fla
 ### Per-character pose selection
 
 In state 3 the handler matches each entity's [`com_id`](../battle-slot-data/) against a
-small lookup table, `R0win_WinPoseComIdMap` — six `{com_id, section_field}` byte pairs
+small lookup table, `R0win_WinPoseMap` — six `{com_id, section_field}` byte pairs
 (stride 2). A match binds that character's pose section and queues chain-transformation
 **1**. A **miss** queues the generic fallback chain-transformation **18** and binds
 nothing.
@@ -248,7 +248,7 @@ database (FF8 2013 PC, `FF8_EN.exe`, ImageBase `0x400000`).
 | Name                               | Address    | Role                                                                                                 |
 | ---------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
 | `BS_R0win_PlayVictorySequence`     | `0x503040` | The victory-sequence task; loads R0WIN.DAT, ducks the music, queues the fanfare, binds poses/camera. |
-| `BattleFile_CharacterLoad`         | `0x508480` | Wrapper over the battle file loader used with index 766.                                             |
+| `BattleFile_StartLoad`         | `0x508480` | Wrapper over the battle file loader used with index 766.                                             |
 | `LoadBattleFile`                   | `0x482610` | Resolves `BattleFilesArray[id]`, opens from the battle folder / `data\battle`, loads into a buffer.  |
 | `BS_R0win_QueueVictoryFanfare`     | `0x501A20` | Registers Section 1's sample-bank/sequence pointers and queues the fanfare task.                     |
 | `BS_R0win_PlayVictoryFanfareTask`  | `0x501A70` | 3-state fanfare playback task: bank upload command, sequence copy + play command, done flag.         |
@@ -264,7 +264,7 @@ database (FF8 2013 PC, `FF8_EN.exe`, ImageBase `0x400000`).
 | `BS_GetCameraHeaderPointers`       | `0x509970` | Resolves the blob's two relative offsets into the live camera pointers.                              |
 | `BattleFilesArray`                 | `0xB84CCC` | Master battle-file name pointer table; entry 766 → `"R0WIN.DAT"`.                                    |
 | `aR0winDat`                        | `0xB83C58` | The `"R0WIN.DAT"` filename string.                                                                   |
-| `R0win_WinPoseComIdMap`            | `0xB8B7E0` | 6× `{com_id, section_field}` pairs (com_id → pose section).                                          |
+| `R0win_WinPoseMap`            | `0xB8B7E0` | 6× `{com_id, section_field}` pairs (com_id → pose section).                                          |
 | `R0win_WinPoseSectionField`        | `0xB8B7E1` | Interleaved "section field" column of the map (stride 2).                                            |
 | `R0win_WinPoseComIdMap_End`        | `0xB8B7EC` | End marker used as the map's loop bound.                                                             |
 | `AKAO_Pointer`                     | `0x1CE075C`| Buffer the fanfare AKAO sequence is copied into before playback (`Pointer_AKAOPointer` points at it).|

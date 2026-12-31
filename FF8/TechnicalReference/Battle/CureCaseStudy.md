@@ -547,7 +547,7 @@ The geometry underneath all of it — vertex transforms, backface culling, the o
   (see §6) — `ringSprite` and `glowSprite` each set one non-zero.
 - **Entity-slot count.** `BattleEntitySlotData` (0x1D972C0, stride 156) is **exactly 7 slots** —
   proven by `Magic_EffectEnd_ResetCameraAndEntityFlags`, whose loop walks it in 0x9C steps until it
-  reaches the next global (`CAMERA_FLAG_RELATED` @0x1D97704), and
+  reaches the next global (`g_BattleVisibleEntityMask` @0x1D97704), and
   `(0x1D97704 − 0x1D972C0) / 156 = 7` exactly. This does **not** obviously reconcile with the
   11-slot `BATTLE_SLOT_DATA` map (3 party / 5 enemies / 3 GF) in
   [Battle Slot Data](../battle-slot-data/): those are gameplay slots on a different array

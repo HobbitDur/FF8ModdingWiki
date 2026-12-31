@@ -109,10 +109,10 @@ timelines.
 | `AnimSeq9F_UpdateTextureToggleTimeline`   | 0x5057D0   | Opcode `9F` timeline task                                               |
 | `BattleEntity_TickAnimationAndRender`       | 0x502AB0   | Per-entity task: idle blink                                             |
 | `BattleEntity_InitAnimationTask`      | 0x5027D0   | Spawn: arms the blink timer (15-59), blink flag off                     |
-| `updateEntityStatusFlags`                 | 0x509D10   | Sleep / KO sprites of a character                                       |
+| `BattleEntity_SetAnimStatusOfOnePart`                 | 0x509D10   | Sleep / KO sprites of a character                                       |
 | `BS_RelocateTimsToTexSlots`               | 0x507400   | Assigns the texture slots                                               |
 | `BattleModel_LoadPartyBody`                  | 0x5077B0   | Character loader: binds section 4 (`texture_anim_data`)                 |
-| `battle_monster_dat_loader`               | 0x507120   | Monster loader: binds section 4 (`texture_anim_data`)                   |
+| `BattleModel_LoadMonster`               | 0x507120   | Monster loader: binds section 4 (`texture_anim_data`)                   |
 | `BattleComModelData.texture_anim_data`    | +0x30      | The bound section 4                                                     |
 | `FF8BattleEntitySlotData.idle_blink_timer`| +0x90      | Ticks left before the next blink step                                   |
 | `BATTLE_ENTITY_STATUS_FLAG_IDLE_BLINK`    | 0x04       | Status flag (entity +0x01): idle blink on                               |

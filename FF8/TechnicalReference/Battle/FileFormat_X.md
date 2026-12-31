@@ -47,9 +47,9 @@ The first value (Number of sections) is fixed `06 00 00 00`; groups \#1..\#4 alw
 | Offset | Length | Description                |
 |--------|--------|----------------------------|
 | 0      | uint32 | Number of sections         |
-| 4      | uint32 | Pointer to Settings \#1    |
+| 4      | uint32 | Pointer to the skeleton    |
 | 8      | uint32 | Pointer to ObjectsList     |
-| 12     | uint32 | Pointer to Settings \#2    |
+| 12     | uint32 | Pointer to the animation   |
 | 16     | uint32 | Relative to end\_of\_group |
 
 ##### Objects List
@@ -59,23 +59,9 @@ The first value (Number of sections) is fixed `06 00 00 00`; groups \#1..\#4 alw
 | 0               | uint32 | Number of objects                                           |
 | Num\_of\_obj\*4 | uint32 | Relative pointer to segment (one .obj file) \[01 00 01 00\] |
 
-##### Settings 1
+##### Skeleton and animation
 
-| Offset | Length                       | Description                                                 |
-|--------|------------------------------|-------------------------------------------------------------|
-| 0      | uint16                       | Unknown, fixed 2?                                           |
-| 2      | sint16 (probably, or uint16) | Scale (01 is the smallest)                                  |
-| 4      | 4 bytes                      | PADDING                                                     |
-| 8      | 4 bytes                      | Nothing?                                                    |
-| 12     | 4 bytes                      | Nothing?                                                    |
-| 16     | 2 bytes                      | if not FF FF, then model vanishes                           |
-| 18     | sint16                       | X or Z Axis rot origin (Translation)                        |
-| 20     | 44 bytes                     | Left null for storing some engine data AFTER loaded in-game |
-| 64     | 2 bytes                      | if not FF FF or 00 00, then model vanishes                  |
-| 66     | 2 bytes                      | Nothing?                                                    |
-| 68     | ...up to end                 | Left null for storing some engine data AFTER loaded in-game |
-
-This might look difficult, but it's like multi-pointer file that starts at different location given by executable. See list at the beginning of this wiki to see which stages camera starts at which position (where FF8.exe really starts to read file as BattleStage) \[FF8 stores whole file, even with useless data before camera\] If this still makes trouble, see this video: TODO
+Same formats as in a monster file: [skeleton]({{site.baseurl}}/technical-reference/battle/model-sections/skeleton/) and [animation]({{site.baseurl}}/technical-reference/battle/model-sections/model-animation/). A group has one animation. All groups have 2 bones, except in stages 20 (4 bones), 26 (3) and 85 (6), in group \#3.
 
 ## Camera data
 
@@ -107,7 +93,7 @@ Geometry contains groups, that contains Triangles and/or quads poligons. Models 
 | 6 + (Number of vertices \*6) | (AbsolutePosition MOD 4) + 4 | Padding                                                                                                                   |
 | varies (just after above)    | 2 bytes                      | uint16 / number of triangles                                                                                              |
 | varies (just after above)    | 2 bytes                      | uint16 / number of quads                                                                                                  |
-| varies (just after above)    | 4 bytes                      | padding                                                                                                                   |
+| varies (just after above)    | 4 bytes                      | uint16 / number of coloured triangles, then uint16 / number of coloured quads. 0 in every original stage |
 | varies (just after above)    | number of triangles \* 20    | Triangle data. If NumOfTriangles = 0, then instead of any triangle data, there's quad data.                               |
 | varies (just after above)    | number of quads \* 24        | Triangle data. If NumOfQuads = 0, then instead of any quad data, there's either next header 01 00 01 00, or end of group. |
 
@@ -192,7 +178,7 @@ Complete list (without replacing bit order - as is in HEX editor/memory):
 
 ## Texture animation
 
-Optional block pointed to by geometry header offset `20` (present when that value differs from the texture offset). It animates parts of the stage texture by copying rectangles inside VRAM every few frames — waterfalls, scrolling conveyors, blinking lights. The engine runs it each frame in `BS_UpdateTextureAnimation`; the pointer to the block is kept in `dword_1D98A50`. See [Function addresses](#function-addresses).
+Optional block pointed to by geometry header offset `20` (present when that value differs from the texture offset). It animates parts of the stage texture by copying rectangles inside VRAM every few frames — waterfalls, scrolling conveyors, blinking lights. The engine runs it each frame in `BS_UpdateTextureAnimation`; the pointer to the block is kept in `PTR_BS_TEXTURE_ANIM_BLOCK`. See [Function addresses](#function-addresses).
 
 The block starts with an array of `uint16` entry offsets (in **words**, relative to the block start; a `0` entry is an unused slot), each pointing to one animated region:
 
@@ -202,12 +188,12 @@ The block starts with an array of `uint16` entry offsets (in **words**, relative
 | 2      | sint16                   | Destination Y (VRAM)                                              |
 | 4      | sint16                   | Width                                                            |
 | 6      | sint16                   | Height                                                           |
-| 8      | uint8                    | Number of frames (`0` = continuous 1-line scroll)                |
-| 9      | uint8                    | Speed                                                           |
-| 10     | uint16                   | Frame counter \[runtime\]                                        |
-| 12     | sint16 \* 2 \* nbFrames  | Per-frame source origin (X, Y) in VRAM (Y is stored minus 256)   |
+| 8      | uint8                    | Number of pictures minus 1 (`0` = continuous scroll, see below) |
+| 9      | uint8                    | Speed, in eighths of a picture per tick. For a scroll: lines per tick |
+| 10     | uint16                   | Counter, in eighths of a picture \[runtime\] |
+| 12     | sint16 \* 2 \* pictures | Place of each picture (X, Y) in VRAM (Y is stored minus 256) |
 
-Each tick the counter advances by `speed`; on a frame change the engine blits the source rectangle `(srcX, srcY + 256, width, height)` over the destination rectangle, cycling through the frames. Only 17 retail stages use this block.
+Each tick the counter advances by `speed`. When it reaches the next picture, the engine copies the source rectangle `(srcX, srcY + 256, width, height)` over the destination rectangle, then starts again after the last picture: a speed of 8 shows a new picture on every tick. 17 original stages use this block.
 
 ## Texture
 

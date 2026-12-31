@@ -75,7 +75,7 @@ checked against that section's page:
 | §26 Rinoa limit breaks (part 2) | `0x0B` | 20 | 0 only |
 
 A thirteenth field reaches it indirectly: magic `jElemAttack` (`0x20`) becomes a character's
-attack element through the junction (`get_elem_attack` → `hitElement` → `hit_element`).
+attack element through the junction (`Stat_GetJunctionedElementAttack` → `hitElement` → `hit_element`).
 
 **Across all 566 records of these fields, and every `jElemAttack`, no retail value has more
 than one bit set.** Combined with the damage paths reading only the lowest set bit, the
@@ -113,7 +113,7 @@ Two producers fill it:
 
 - **Monsters** — `setMonsterInfoFromDatInfoSection`: `elem_def[i] = 10 * ElemRes[i]` for `i` in 0..7.
 - **Party** — `setBattleSlotData`: straight 8-word copy of `FF8FieldCharData.elemDefInfo`,
-  which `Stat_RefreshCharaBattleStats` computes from junctions via `getMagicElemDefValue`
+  which `Stat_RefreshCharaBattleStats` computes from junctions via `Stat_ComputeElementDefense`
   (base 800, `+= jElemDefenseValue * stock / 100` over 4 junction slots, capped at 1000).
 
 A character is **never weak** to an element. `jElemDefenseValue` is an unsigned byte that is
@@ -402,7 +402,7 @@ not a recommended design.
    208-byte stride is a hardcoded immediate throughout the executable
    (`index_slot_data = 208 * target_slot_id`).
 3. **`FF8FieldCharData` cannot grow.** `elemDefInfo` is followed by `mentalRes` at `+0x1A4`.
-4. **`getMagicElemDefValue` truncates.** It builds `1 << elem_id` in a DWORD but compares
+4. **`Stat_ComputeElementDefense` truncates.** It builds `1 << elem_id` in a DWORD but compares
    `(unsigned __int8)mask & K_MAGIC[].jElemDefense`, so any index ≥ 8 yields neutral 800.
 5. **`StatusAI` 221–228 and 229–236 are adjacent**, so the AI's highest/lowest resistance
    ranges cannot both be extended in place.
@@ -431,7 +431,7 @@ Two things that are **not** blockers:
 
 - **The save format.** It stores junctioned *magic IDs* (`0x65` elem attack, `0x67` four
   elem-defense slots), never element bitfields.
-- **The monster `.dat` info section length.** `battle_monster_dat_loader` is entirely
+- **The monster `.dat` info section length.** `BattleModel_LoadMonster` is entirely
   offset-table driven: every section destination is computed as
   `next_offset - this_offset` from the header table (`many[4]`…`many[44]`), and the info
   section's length is only ever derived as `many[32] - many[28]`. Growing it past 380 bytes
@@ -449,7 +449,7 @@ The Cronos mod ships two patches built on the facts above:
 | Patch                    | Change                                                                                                                                                                                                                                                                                                                            |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | MultiElementAverage hext | Both damage paths use the **average** `elem_def` of every element on the attack instead of `list[0]` (Holy on a Zombie counts as 700). A single-element attack is unchanged.                                                                                                                                                      |
-| NegativeElemDef DLL      | A table file (`cronos\elemdef.csv`) gives each listed spell one **signed value per element** (Fire +50 / Ice −50 from one spell), replacing its `jElemDefense` mask/value in `getMagicElemDefValue`, the Elem-Def spell list and Auto; the total is clamped to 0–1000. Menus show a weakness as a red down-triangle + red number. |
+| NegativeElemDef DLL      | A table file (`cronos\elemdef.csv`) gives each listed spell one **signed value per element** (Fire +50 / Ice −50 from one spell), replacing its `jElemDefense` mask/value in `Stat_ComputeElementDefense`, the Elem-Def spell list and Auto; the total is clamped to 0–1000. Menus show a weakness as a red down-triangle + red number. |
 
 Because both damage formulas are linear in `elem_def`, averaging the resistances averages the
 damage multipliers: Fire+Ice against Fire 700 / Ice 800 deals ×1.5.
@@ -464,9 +464,9 @@ damage multipliers: Fire+Ice against Fire 700 / Ice 800 deals ×1.5.
 | `setMonsterInfoFromDatInfoSection` | 0x48BBD0 | Fills `elem_def` from `.dat` `ElemRes[8]` |
 | `setBattleSlotData` | 0x48B310 | Fills `elem_def` from `elemDefInfo[8]` |
 | `Stat_RefreshCharaBattleStats` | 0x495960 | Recomputes `elemDefInfo` / `hitElement` from junctions |
-| `get_elem_attack` | 0x496930 | Junctioned elemental attack bitfield |
-| `get_elem_attack_value` | 0x496960 | Junctioned elemental attack percentage |
-| `getMagicElemDefValue` | 0x4969E0 | Per-element junction defense (base 800, cap 1000) |
+| `Stat_GetJunctionedElementAttack` | 0x496930 | Junctioned elemental attack bitfield |
+| `Stat_ComputeElementAttackPercent` | 0x496960 | Junctioned elemental attack percentage |
+| `Stat_ComputeElementDefense` | 0x4969E0 | Per-element junction defense (base 800, cap 1000) |
 | `MonsterAI_SelectTargetsByStatus` | 0x486E70 | AI predicates incl. highest/lowest elemental resistance |
 | `MonsterAI` | 0x487DF0 | AI interpreter; opcode 0x2D at 0x488744 |
 | `Menu_DrawElemAttackPage` | 0x4E1210 | Junction/status menu, elemental attack page |
@@ -474,7 +474,7 @@ damage multipliers: Fire+Ice against Fire 700 / Ice 800 deals ×1.5.
 | `manageScanText` | 0xB67EF0 | Scan screen text builder |
 | `ScanText_CollectElementsByAffinity` | 0xB68230 | Buckets `elem_def` into the five affinity categories |
 | `Menu_DrawSp1SpriteById` | 0x4B7210 | `icon.sp1` sprite renderer (data-driven id cap) |
-| `battle_monster_dat_loader` | 0x507120 | Offset-table-driven `.dat` section placement |
+| `BattleModel_LoadMonster` | 0x507120 | Offset-table-driven `.dat` section placement |
 | `Menu_DrawStatusDefensePage` | 0x4E0FF0 | Status-defense preview page (13 rows) |
 | `Menu_DrawWindowFrame` | 0x4B2740 | Common tail call of every preview page; draws frame + header icon |
 | `Menu_ComputeWindowOpenScaleRect` | 0x4A35A0 | Window open/close scale animation over the POS/SIZE rect |
