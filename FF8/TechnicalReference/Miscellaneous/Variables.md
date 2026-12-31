@@ -68,13 +68,13 @@ Items in grey are unused by field scripts (some of them may be used in battle sc
 | Byte        | 89-99       | unused in fields |
 | Word        | 100         | Unused: only the opening logo script clears it, and nothing reads it. |
 | Byte        | 102-103     | unused in fields |
-| Long        | 104         | Engine switches. 8: no SeeD salary (SALARYOFF). 16: salary not shown (SALARYDISPOFF). 64: on-screen timer shown. 1024: random battles were on before a music load. |
+| Long        | 104         | Engine switches. 8: no SeeD salary (SALARYOFF). 16: salary not shown (SALARYDISPOFF). 32: battles started by BATTLE are off (BATTLECUT). 64: on-screen timer shown. 256: movies are off. 512: the party cannot be changed (PHSPOWER). 2048: abilities are sealed, in Ultimecia's Castle (LASTIN). 1024: random battles were on before a music load. |
 | Signed Long | 108         | Handle of the music playing. -1 means there is no field music to carry over, so the music stops after a battle. |
 | Signed Long | 112         | Handle of the second music channel, the one DUALMUSIC fills, -1 for none. MUSICLOAD only starts loading a track while it is -1. |
 | Byte        | 116-147     | Draw points in field                                                                                                                                                                                                                                                                                                       |
 | Byte        | 148-179     | Draw points in worldmap                                                                                                                                                                                                                                                                                                    |
 | Word        | 180         | Draw point refill counter: grows with steps. At 10240 it resets and each used draw point may refill. |
-| Word        | 182         | Flags of the BATTLEMODE opcode for this field. +2 no victory fanfare, the music keeps playing. +4 the countdown carries into battle; DISPTIMER and KILLTIMER switch it. +8 no EXP or items (no vanilla script uses it). +16 the battle uses the music already playing. +128 set in Dollet, Timber and Fisherman's Horizon, no game code tests it. +256 the timer reaching 0 doesn't end the game. |
+| Word        | 182         | Flags of the BATTLEMODE opcode for this field. +2 no victory fanfare, the music keeps playing. +4 the countdown carries into battle; DISPTIMER and KILLTIMER switch it. +8 no EXP or items (no vanilla script uses it). +16 the battle uses the music already playing. +128 no surprise attack by chance. +256 the timer reaching 0 doesn't end the game. +512 losing a battle doesn't end the game. |
 | Signed Word | 184         | Frames the SeeD salary message stays on screen after a payday. It counts down; 0 or less means no message, and most saves hold -1. A movie or a card game closes the message at once. |
 | Signed Word | 186         | SeeD points before the last payday, used to tell whether the rank changed. |
 | Byte        | 188         | Field party, first member: character id, 255 for nobody. SETPARTY and SWAP change it. |
@@ -103,7 +103,7 @@ Items in grey are unused by field scripts (some of them may be used in battle sc
 | Byte        | 211         | Message window channels with any text window open, one bit per channel. |
 | Byte        | 212         | Message window channels with a plain message open, one bit per channel. |
 | Signed Byte | 213         | Track loaded by the last MUSICLOAD, waiting for MUSICCHANGE or another music opcode. |
-| Byte        | 214         | 1 while a music track is loading. MUSICLOAD waits on it. Values: 0 = Idle, 1 = Loading. |
+| Byte        | 214         | 0 while a music track is loading, 1 once it is loaded. MUSICLOAD waits while it is 0. |
 | Byte        | 215         | Unused in fields. This region holds engine-only display/timer state rather than script variables: on-screen timer visibility (182) and X/Y position (205/206), a battle-disable flag (207), a "can save here" flag (209), and a battle-music A/B toggle (~201/203, toggled by `Battle_KeepMusicAfterBattle`). |
 | Word        | 216         | Screen fade in progress, so a loaded save resumes it: its type (2 is FADEIN). The fade opcodes write 216 to 239 together. |
 | Word        | 218         | Screen fade: frames elapsed. It climbs to the duration in variable 220. |

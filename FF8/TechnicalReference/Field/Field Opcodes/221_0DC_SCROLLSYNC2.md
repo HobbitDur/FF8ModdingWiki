@@ -36,7 +36,7 @@ SCROLLSYNC2
 
 ## Notes
 
--   Only `L` and `C` movements end. After a `D` opcode it waits forever.
+-   After [DSCROLLA2](../0d6-dscrolla2/) or [DSCROLLP2](../0d9-dscrollp2/) it waits forever: the layer follows its target, so its movement never ends. After [DSCROLL2](../0d3-dscroll2/) it does not wait.
 
 ## See also
 

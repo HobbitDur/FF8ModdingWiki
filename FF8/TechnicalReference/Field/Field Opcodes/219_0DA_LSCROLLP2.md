@@ -31,7 +31,9 @@ Push the stack values in this order: the last row is the top of the stack.
 
 ## Description
 
-The layer then keeps following the target. The script does not wait: use [SCROLLSYNC2](../0dc-scrollsync2/) for that.
+The layer stops at the end of the duration: it does not follow the target afterwards. The script does not wait: use [SCROLLSYNC2](../0dc-scrollsync2/) for that.
+
+The target is read from the scroll layer of the current camera ([SETCAMERA](../10a-setcamera/), layer 0 by default), not from the layer given here.
 
 | Movement | To a position | To an entity | To a party member |
 |---|---|---|---|

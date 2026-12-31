@@ -32,6 +32,8 @@ Push the stack values in this order: the last row is the top of the stack.
 
 The layer then keeps following the target.
 
+The target is read from the scroll layer of the current camera ([SETCAMERA](../10a-setcamera/), layer 0 by default), not from the layer given here.
+
 | Movement | To a position | To an entity | To a party member |
 |---|---|---|---|
 | **D**: at once | [DSCROLL](../071-dscroll/) | [DSCROLLA](../074-dscrolla/) | [DSCROLLP](../07f-dscrollp/) |

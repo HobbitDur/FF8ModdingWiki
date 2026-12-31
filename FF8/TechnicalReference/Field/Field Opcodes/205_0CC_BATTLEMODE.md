@@ -37,10 +37,10 @@ Sets the flags of the random battles of the field.
 | 32 | The party strikes first |
 | 64 | The enemies strike first |
 | 128 | Neither side strikes first by chance |
+| 256 | The game does not end when the countdown reaches 0 |
+| 512 | The game does not end when the battle is lost |
 
 Add the values to combine them.
-
-Some scripts also use 256. No code that reads it was found.
 
 ## Example
 

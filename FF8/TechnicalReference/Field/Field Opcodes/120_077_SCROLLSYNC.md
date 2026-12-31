@@ -29,7 +29,7 @@ SCROLLSYNC
 
 ## Notes
 
--   Only `L` and `C` movements end. After a `D` opcode it waits forever.
+-   After [DSCROLLA](../074-dscrolla/) or [DSCROLLP](../07f-dscrollp/) it waits forever: the camera follows its target, so its movement never ends. After [DSCROLL](../071-dscroll/) it does not wait.
 
 ## See also
 

@@ -127,7 +127,7 @@ The script system drives four arrays of entities, all sharing the same script-ex
 `field_script_vm_run_frame` runs once per field frame and executes the scripts of every entity. Before the scripts, it ticks the step-based systems:
 
 * the savemap step counter (`Steps`) advances by the distance walked this frame;
-* a status tick every 0x2800 step-units (poison-style effects on party slots);
+* every 0x2800 step-units, the draw points refill;
 * GF HP regeneration (+1 HP per healing period);
 * SeeD salary every 0x6000 step-units, and the SeeD rank point clamp to [100, 3100];
 * the field countdown timer (fires its script hook at zero);

@@ -57,7 +57,7 @@ COFFSET
 
 ## Notes
 
--   It starts from the **final value** of the previous movement, even if that movement has not ended. The value set by [DOFFSET](../0f0-doffset/) counts too.
+-   It starts from the **final value** of the previous movement, even if that movement has not ended. The value set by [DOFFSET](../0f0-doffset/) does not count: after a `DOFFSET`, the model first jumps back to that final value.
 
 ## See also
 

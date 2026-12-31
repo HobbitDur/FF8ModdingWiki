@@ -30,7 +30,7 @@ Push the stack values in this order: the last row is the top of the stack.
 
 ## Description
 
-The camera then keeps following the target. The script does not wait: use [SCROLLSYNC](../077-scrollsync/) for that.
+The camera stops at the end of the duration: it does not follow the target afterwards. The script does not wait: use [SCROLLSYNC](../077-scrollsync/) for that.
 
 | Movement | To a position | To an entity | To a party member |
 |---|---|---|---|

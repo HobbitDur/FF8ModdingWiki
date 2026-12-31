@@ -27,7 +27,7 @@ Triangles are 24 bytes (3 × int16 xyz verts) with a 3×int16 adjacency table an
 
 * **Movement step** (`Field_Walkmesh_MoveEntityStep`): probes facing ±32 and straight rays with slope-attenuated speed; each ray also runs the entity-vs-entity cylinder test; the entity auto-rotates ±8 toward the free ray — that's the wall slide.
 * **Triangle transitions** (`Field_Walkmesh_ResolveMovement`): 2D cross-product edge tests; leaving an edge hops to the adjacency neighbor unless it is −1 or blocked (wall + slide hint). Height always comes from the triangle plane equation — smooth slopes and stairs.
-* **Entity collision** (`Field_Collision_EntityVsEntities`): cylinder test on summed radii with height difference < 128; sets the touched flag consumed by TOUCH script events; through/push flags respected.
+* **Entity collision** (`Field_Collision_EntityVsEntities`): two entities touch when they are closer than the average of their two radii, with a height difference < 128; sets the touched flag consumed by TOUCH script events; through/push flags respected.
 
 ## Triggers
 

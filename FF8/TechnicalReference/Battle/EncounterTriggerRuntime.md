@@ -52,7 +52,7 @@ When the meter exceeds `0x100`, a "step" is processed and the meter keeps its fr
 
 ### Danger rating and threshold
 
-Each step adds a danger amount from field region data. The accumulated danger rating is compared against a shuffled 256-byte threshold table.
+Each step adds the speed of the player divided by 1,348: 2 when walking, 5 when running. The accumulated danger rating is compared against a shuffled 256-byte threshold table.
 
 | Address | Name | Description |
 |---------|------|-------------|
