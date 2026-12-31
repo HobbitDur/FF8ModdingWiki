@@ -242,6 +242,17 @@ otherwise           -> roll floor(chance × 255 / 100) against rand(0..255)
 >status-accuracy byte (the STR/VIT and MAG/SPR rows); for the rest it is genuinely dead, or the
 >Attack Type has its own success mechanic (Card HP-ratio, Devour HP-ratio, LV Up/Down action gate).
 
+## Cover {#cover}
+
+A character with *Cover* takes the hit of an ally, and the damage is halved. It always works when all of this is true:
+
+- the attack comes from a monster, is physical, has a single hit and a single target;
+- the ally has less than 25% HP;
+- the character stands next to the ally: slots 0 and 1, or 1 and 2. Slots 0 and 2 cover each other only when nobody is in slot 1;
+- the character is not KO, petrified, berserk, asleep, stopped, confused or in Angel Wing.
+
+If both neighbours of slot 1 can cover it, one of them is chosen at random.
+
 # Devour {#devour}
 
 Read from the English PC `FF8_EN.exe` (2013 release; image base `0x400000`,

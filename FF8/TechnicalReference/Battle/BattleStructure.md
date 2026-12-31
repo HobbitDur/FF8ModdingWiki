@@ -156,11 +156,11 @@ Enemy levels are represented by 1 byte.
 | 0x06       | 1    | Monster 7 LVL |
 | 0x07       | 1    | Monster 8 LVL |
 
-By default, the enemy level is determined by the average level of the current team `team level`, and the game adds or substracts `team level / 5`.
+`team level` is the average level of the party, and `N` the value of the byte. A "+- 1/5" is one or the other at random. The level never goes above 100.
 
-- Numbers from 0 to 100 are fixed levels `N +- (N / 5)`. 
-- From 101 to 200 are max levels fixed `min(team level +- (team level / 5), N)`
-- From 201 to 250 are added values `team level + (N - 200)  +- ((team level + (N - 200)) / 5)`
+- 0 to 100: exactly that level
+- 101 to 200: `min(team level +- (team level / 5), N - 100)`. 150: like the party, but never above 50
+- 201 to 250: `team level +- (team level / 5) + (N - 200)`
 - 251 is level between 1 to 65, but the game exceptionnaly doesn't divide the result by +-5, it adds or substracts a random value between 0 and 3 `min(team level +- rand(0, 3), 65)`
 - 252 is completely random `rand(1, 100)`
 - 253 is not used in the game, but the formula is random with a constraint `rand(1, team level +- (team level / 5))`
