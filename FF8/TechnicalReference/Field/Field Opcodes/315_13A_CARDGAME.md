@@ -314,7 +314,7 @@ looks 3 moves ahead on the first two turns, then 4 until 4 tiles are left. When 
 
 #### 2) Your hidden hand — bit `0x10`
 
-- **bit clear**, without the Open rule: the AI **invents a hand for you**, always 5 cards, each of a random level up to the
+- **bit clear**, without the Open rule: the AI **invents a hand for you**, always 5 cards even when you have fewer left, each of a random level up to the
   level of its own card in the same place. It does not know your cards.
 - **bit set**, or with the Open rule: the AI **knows your real hand** and searches with it, even when the cards are hidden.
 
@@ -381,6 +381,8 @@ Without the Same and Plus rules, presets 0, 1, 4, 5, 6 and 7 play the same way. 
 a deep profile with bit `0x10`, and not preset 3.
 
 The AI does not see **combos**: in its search, the cards taken by a Same or a Plus never take others in turn.
+
+When the last move it studies is its own, the card of that move counts both on the board and in its hand.
 
 ### How long it thinks
 
