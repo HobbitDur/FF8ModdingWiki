@@ -79,7 +79,7 @@ variable push (`PSHM_L`). No vanilla script uses the control bits.
 |--------------|----------------------------------|-------------------------------------------------------------------------|
 | `0x00000001` | **Open**                         | Both hands shown; the AI also knows the real hand of the player            |
 | `0x00000002` | **Same**                         |                                                                         |
-| `0x00000004` | **Plus**                         |                                                                         |
+| `0x00000004` | **Plus**                         | Only the first pair of equal sums counts (up, down, left, right)        |
 | `0x00000008` | **Random**                       | Hand becomes 5 random cards from the collection. Each card owned has the same chance, whatever its number of copies, rare ones included                         |
 | `0x00000010` | **Sudden Death**                 |                                                                         |
 | `0x00000020` | *(unused)*                       | Not referenced anywhere                                                 |
