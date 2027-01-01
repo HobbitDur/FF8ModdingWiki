@@ -792,11 +792,17 @@ It becomes visible and targetable whatever its flags in scene.out. Do not use it
 ### `0x1B` enterWithAnim: a monster comes with its entrance
 {: #op-1b }
 
-`enterWithAnim(<monster>, <parameter>)`
+`enterWithAnim(<monster>, <sequence>)`
 
-The monster is already loaded, in the battle slot `monster` + 3. It plays its entrance, then can be seen and targeted.
+The monster is already loaded, in the battle slot `monster` + 3. It plays one of its own [animation sequences](../model-sections/animation-sequences/), given by `sequence`, then can be targeted and has its turns:
 
-Only Biggs uses it, with `enterWithAnim(1, 0)`, to call Wedge on his 4th turn or when he dies. What the second parameter changes is not known.
+- `0`: no sequence;
+- `3`: its death, so it leaves at once;
+- an attack sequence can block the battle.
+
+A monster hidden at the start of the battle stays invisible on screen, even when it attacks, until a sequence shows it with [`A8 02`](../model-sections/animation-sequences/#op-a8). Give `enterWithAnim` a sequence that contains it, but not the entrance (sequence 8): that one already plays when the battle loads, so the monster would be seen from the start.
+
+Only Biggs uses it, with `enterWithAnim(1, 0)`, to call Wedge on his 4th turn or when he dies.
 
 ### `0x3B` assignSlot: a monster comes in a given place
 {: #op-3b }
