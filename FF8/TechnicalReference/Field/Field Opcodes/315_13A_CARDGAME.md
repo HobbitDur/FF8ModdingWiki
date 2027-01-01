@@ -91,6 +91,21 @@ variable push (`PSHM_L`). No vanilla script uses the control bits.
 
 With no control bits set, the game is player vs AI (`0x0203`).
 
+### What a move takes
+{: #captures }
+
+The card played is tested against its four neighbours in this order:
+
+1. **Same**: at least two neighbours have the same number as the side they touch, whoever owns them (with Wall, an A against the edge
+   is one of them). It takes the opponent's neighbours whose number is **equal or lower**: a lower card is taken too, although it is not
+   part of the Same.
+2. **Plus**: at least two sums are equal. It takes the opponent's neighbours of that sum only.
+3. **Basic rule**: it takes the opponent's neighbours whose number is lower. Only this rule counts the Elemental bonuses.
+
+When a Same or a Plus takes a card, **combos** follow: every card taken by the move, the lower ones of step 1 and the ones of step 3
+included, attacks its own neighbours with the basic rule, then the cards taken that way do the same, until nothing is taken. Without a
+Same nor a Plus there is no combo.
+
 ## Trade rules
 
 [*Trade rules*]({{ site.baseurl }}/technical-reference/list/card-list#trade-rules)
