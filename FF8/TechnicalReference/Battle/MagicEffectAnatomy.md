@@ -425,13 +425,20 @@ Verified against `MAG143_primModel_Spark` (0xDDCE48) and the `Effect_RenderPrimM
 | +*(+0) | sections | 8 consecutive sections, one per primitive type |
 
 Each section starts with a `u32 count` (0 = section absent, cursor just skips the u32).
-The first section (flat triangles, handled inline by 0x572200) has **12-byte entries**:
-`u32 gpu_packet_code` (PSX GPU command word: mode + RGB; bit `0x2000000` = semi-transparency,
-forced on/off by render-header flags 1/4), then `u16 idx0, idx1, idx2` — vertex indices
-**pre-multiplied ×2** (the renderer computes `vertex_base + 4*idx`, vertices are 8 bytes),
-then 2 pad bytes. The seven remaining section types are parsed by 0x572500, 0x572730,
-0x572950, 0x572BE0, 0x572DE0, 0x573050, 0x573290 (quads / textured variants / lines —
-decompile the one you need; same count-prefixed layout, different entry sizes).
+Each entry starts with its PSX GPU command word (mode + RGB, the colour of A; bit `0x2000000` = semi-transparency,
+forced on/off by render-header flags 1/4), followed by `u16` vertex indices **pre-multiplied ×2** (the renderer computes
+`vertex_base + 4*idx`, vertices are 8 bytes). A UV is 2 bytes, a colour 4 bytes:
+
+| Section | Faces                     | Entry size | After the command word                                                                      |
+|---------|---------------------------|------------|---------------------------------------------------------------------------------------------|
+| 1       | Triangles, one colour     | 12         | 3 vertices, 2 pad bytes                                                                     |
+| 2       | Quads, one colour         | 12         | 4 vertices                                                                                  |
+| 3       | Textured triangles        | 20         | 3 vertices, UV of C, UV of A + palette, UV of B + texture page                              |
+| 4       | Textured quads            | 24         | 4 vertices, UV of A + palette, UV of B + texture page, UV of C and D                        |
+| 5       | Shaded triangles          | 20         | 3 vertices, 2 pad bytes, colours of B and C                                                 |
+| 6       | Shaded quads              | 24         | 4 vertices, colours of B, C and D                                                           |
+| 7       | Shaded textured triangles | 28         | 3 vertices, UV of C, UV of A + palette, UV of B + texture page, colours of B and C          |
+| 8       | Shaded textured quads     | 36         | 4 vertices, UV of A + palette, UV of B + texture page, UV of C and D, colours of B, C and D |
 
 The 88-byte render header passed to `Effect_RenderPrimModel` (built per draw with
 `Scratch_Alloc(88)`; typed as `struct EffectPrimModelHeader` in the IDB): +0 `model_data` ptr, +4 (auto)
@@ -555,8 +562,6 @@ Globals: `MAGIC_EFFECT_ACTIVE_FLAG` (0x1D99A64), `MAGIC_EFFECT_INDEX` (0x1D99A68
 
 ## Open questions
 
-- Entry layouts of the seven secondary prim-model section types (0x572500…0x573290) —
-  the count-prefixed framing is known, per-type entry sizes still to derive.
 - Encoding of the `BdPlaySE3D` u32 sound code (bank/index split).
 - Identification of effect_ids 226–345 (`MAG_2xx/3xx_UNKNOWN`): which monster attack or
   story cinematic each one is.
