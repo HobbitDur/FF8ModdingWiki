@@ -77,15 +77,15 @@ variable push (`PSHM_L`). No vanilla script uses the control bits.
 
 | Bit          | Rule                             | Notes                                                                   |
 |--------------|----------------------------------|-------------------------------------------------------------------------|
-| `0x00000001` | **Open**                         | Both hands shown; the AI also stops guessing the hidden hand            |
+| `0x00000001` | **Open**                         | Both hands shown; the AI also knows the real hand of the player            |
 | `0x00000002` | **Same**                         |                                                                         |
 | `0x00000004` | **Plus**                         |                                                                         |
-| `0x00000008` | **Random**                       | Hand becomes 5 random cards from the collection                         |
+| `0x00000008` | **Random**                       | Hand becomes 5 random cards from the collection. Each card owned has the same chance, whatever its number of copies, rare ones included                         |
 | `0x00000010` | **Sudden Death**                 |                                                                         |
 | `0x00000020` | *(unused)*                       | Not referenced anywhere                                                 |
 | `0x00000040` | **Wall**                         | Need **Same** (`0x02`) to get Same Wall rule                            |
 | `0x00000080` | **Elemental**                    |                                                                         |
-| `0x20000000` | **Force give cards**             | Opponent deck built with no rares; cards handed over at end (no-stakes) |
+| `0x20000000` | **Force give cards**             | Both hands are built from the level mask, with no rares. At the end the player receives the 5 cards they were dealt, whatever the result |
 | `0x40000000` | **Both sides AI controlled**     | Demo/auto-play (`PARTICIPANT_CONTROLLER_TYPE = 0x0303`)                 |
 | `0x80000000` | **Both sides player controlled** | (`PARTICIPANT_CONTROLLER_TYPE = 0x0202`)                                |
 
@@ -101,8 +101,8 @@ at the end of the match:
 |-------|----------------|-----------------------------------------------------------------------|
 | `0`   | **None**       | No trade — each player keeps their own cards (also the draw fallback) |
 | `1`   | **One**        | Winner takes 1 card                                                   |
-| `2`   | **Difference** | Winner takes `2 × captured − 10` cards (the score difference)         |
-| `3`   | **Direct**     | Each player keeps every card they captured on the board               |
+| `2`   | **Difference** | Winner takes `2 × captured − 10` cards (the score difference), all 5 from 5 up         |
+| `3`   | **Direct**     | Each player keeps every card they captured on the board, also after a draw               |
 | `4`   | **All**        | Winner takes all 5                                                    |
 
 {: .note }
@@ -116,6 +116,12 @@ those two variables (`PSHM_B 292`, `PSHM_B 293`). This is why the rules reflect
 whatever the Queen of Cards has spread or abolished. Every vanilla CARDGAME call
 but one (the Queen's challenge in `eapod1`) does this. A mod can instead push a
 literal rules/trade value to force a fixed ruleset.
+
+## Start and end of a match
+
+- The player who begins is drawn at random.
+- With **Sudden Death**, a draw starts a new match: the other participant begins, and each one plays with the cards of their own colour on the board.
+- A draw without Sudden Death trades nothing, except with the Direct rule.
 
 ## Rare card chance
 
@@ -219,7 +225,7 @@ Two of the bytes control the computer opponent, and they are independent knobs:
 
 | Wiki name               | Engine global             | Controls                                                                     |
 |-------------------------|---------------------------|------------------------------------------------------------------------------|
-| **AI Search Profile**   | `AI_BEHAVIOR_PROFILE`     | *How hard it thinks* — look-ahead depth + whether it models your hidden hand |
+| **AI Search Profile**   | `AI_BEHAVIOR_PROFILE`     | *How hard it thinks* — look-ahead depth + whether it knows your hidden hand |
 | **AI Strategy Profile** | `AI_POWER_WEIGHT_PROFILE` | *What it wants* — how it scores a board (5 weights)                          |
 
 These two are usually hard-coded constants in the calling script (each NPC has a
@@ -228,7 +234,7 @@ state.
 
 ```mermaid
 flowchart TD
-    A["AI Search Profile<br/>AI_BEHAVIOR_PROFILE"] -->|how deep? guess hand?| C["AI's turn"]
+    A["AI Search Profile<br/>AI_BEHAVIOR_PROFILE"] -->|how deep? knows your hand?| C["AI's turn"]
     B["AI Strategy Profile<br/>AI_POWER_WEIGHT_PROFILE"] -->|5 scoring weights| C
     C --> D["1. List legal moves<br/>each hand card x each tile"]
     D --> E["2. Minimax search to the chosen depth"]
@@ -289,44 +295,30 @@ minimax strong.
 
 #### 1) Look-ahead depth — low 3 bits (`profile & 7`, 0–7)
 
-The low 3 bits pick a **row** in an internal table
-(`CARD_AI_SEARCH_DEPTH_TABLE`); the looked-up value is the minimax
-**search depth**. The **column** is `valid_outcome_count`, computed once when the
-AI's move-decision task is built (`PrepareAIMoveDecisionTask`): it starts at **9**
-and is decremented for every *empty* slot across **both players' hands**, so it
-tracks how many cards are still left to play (it shrinks as the game goes on) —
-*not* the number of moves open on the board. The net effect is still that the
-search is shallow early (hands full, too many branches to afford) and deeper in
-the mid/endgame. Index = `9 × (profile & 7) + valid_outcome_count`:
+The low 3 bits pick a **row** of `CARD_AI_SEARCH_DEPTH_TABLE`, and the number of **free tiles** on the board, from 9 to 1,
+picks the column. The value is the **search depth**:
 
-| profile | c0 | c1 | c2 | c3 | c4 | c5 | c6 | c7 | c8 |
-|---------|----|----|----|----|----|----|----|----|----|
-| 0       | 0  | 1  | 1  | 1  | 1  | 1  | 1  | 1  | 1  |
-| 1       | 1  | 1  | 2  | 2  | 2  | 1  | 1  | 1  | 1  |
-| 2       | 1  | 1  | 2  | 2  | 2  | 2  | 2  | 2  | 2  |
-| 3       | 2  | 1  | 2  | 3  | 3  | 3  | 2  | 2  | 2  |
-| 4       | 2  | 1  | 2  | 3  | 3  | 3  | 3  | 3  | 2  |
-| 5       | 2  | 1  | 2  | 3  | 4  | 3  | 3  | 3  | 2  |
-| 6       | 2  | 1  | 2  | 3  | 4  | 4  | 3  | 3  | 3  |
-| 7       | 3  | 1  | 2  | 3  | 4  | 4  | 4  | 4  | 3  |
+| profile | 1 free | 2 free | 3 free | 4 free | 5 free | 6 free | 7 free | 8 free | 9 free |
+|---------|--------|--------|--------|--------|--------|--------|--------|--------|--------|
+| 0       | 1      | 1      | 1      | 1      | 1      | 1      | 1      | 1      | 1      |
+| 1       | 1      | 2      | 2      | 2      | 1      | 1      | 1      | 1      | 1      |
+| 2       | 1      | 2      | 2      | 2      | 2      | 2      | 2      | 2      | 2      |
+| 3       | 1      | 2      | 3      | 3      | 3      | 2      | 2      | 2      | 2      |
+| 4       | 1      | 2      | 3      | 3      | 3      | 3      | 3      | 2      | 2      |
+| 5       | 1      | 2      | 3      | 4      | 3      | 3      | 3      | 2      | 2      |
+| 6       | 1      | 2      | 3      | 4      | 4      | 3      | 3      | 3      | 3      |
+| 7       | 1      | 2      | 3      | 4      | 4      | 4      | 4      | 3      | 3      |
 
-Higher profile ⇒ uniformly deeper search ⇒ stronger play. Profile **0** searches
-~1 ply almost everywhere (plays greedily/instantly); profile **7** reads 3–4 plies
-deep in the mid-game.
+Higher profile = deeper search, so a stronger opponent. Profile **0** never looks further than its own move. Profile **7**
+looks 3 moves ahead on the first two turns, then 4 until 4 tiles are left. When only 1 tile is left there is nothing more to look at.
 
-#### 2) Hidden-hand handling — bit `0x10`
+#### 2) Your hidden hand — bit `0x10`
 
-You normally can't see the opponent's hand, so the AI has to decide what to assume
-about *your* cards during its look-ahead:
+- **bit clear**, without the Open rule: the AI **invents a hand for you**, always 5 cards, each of a random level up to the
+  level of its own card in the same place. It does not know your cards.
+- **bit set**, or with the Open rule: the AI **knows your real hand** and searches with it, even when the cards are hidden.
 
-- **bit clear** (and not the Open rule): the AI **invents a plausible hand for
-  you** — random cards sized to your deck level — and plays around threats you
-  *might* hold → more cautious and realistic.
-- **bit set** (or the Open rule is active): the AI **does not guess** — it only
-  reasons about cards it can actually see.
-
-So `profile & 7` = *how deep it thinks*, `profile & 0x10` = *whether it models your
-hidden cards*.
+The bit makes the AI stronger: from depth 2 on, it answers the move you can really play.
 
 ### AI Strategy Profile (`AI_POWER_WEIGHT_PROFILE`)
 
@@ -341,7 +333,7 @@ score = 0
 
 # board - the 9 tiles
 for each occupied tile:
-    strength   = POWER_WEIGHT[card]                 # scaled card power (see below)
+    strength   = POWER_WEIGHT[card]                 # 0, 1 or 2 (see below)
     tile_value = TILE_BASE_VALUE + strength
     if the AI owns the tile:   score += tile_value
     else (you own it):         score -= tile_value
@@ -355,125 +347,52 @@ if RANDOMNESS > 0:
     score += random(0 .. RANDOMNESS)
 ```
 
-`POWER_WEIGHT[card]` is precomputed once per game as
-`(card_power_scale × card_power / 200) >> 12` (the `>> 12` un-scales the
-fixed-point weight, where `1.0 = 4096`; `card_power` is the card's top-edge stat).
-If `card_power_scale = 0`, **every card's strength becomes 0** and the AI scores
-purely by *how many tiles it holds*.
+`POWER_WEIGHT[card]` is `(card_power_scale × card_power / 200) >> 12`, where `1.0 = 4096`. `card_power` is not one of the four
+sides of the card: it is a separate byte (+5 in the card's data), from 18 (Fungar) to 116 (Squall). So the strength is **0 for every card** with a
+scale of 1.0, and 0 to 2 with a scale of 4.0, next to 4096 for a tile.
 
-One extra weight lives inside the minimax itself: leaf scores reached on the
-**AI's own move** are multiplied by `self_turn_score_scale` (your-turn nodes use ×1).
+A last weight is used in the search itself: when the AI's own move makes a **Same** or a **Plus** that takes a card, the
+score of that move is multiplied by `self_turn_score_scale`.
+
+Between moves of equal score the AI keeps the first one it tried: first card of its hand first, then the tiles from left to right and from top to bottom.
 
 **What each weight does:**
 
-| Weight (field name)        | Raising it makes the AI…                                                                     |
-|----------------------------|----------------------------------------------------------------------------------------------|
-| `tile_occupied_base_value` | value **territory** — every controlled tile counts, regardless of the card on it             |
-| `card_power_scale`         | care about **card strength** (0 = treats all cards as equal)                                 |
-| `hand_card_value_scale`    | **hoard** — value cards still in hand, so it's reluctant to spend its good ones              |
-| `self_turn_score_scale`    | be **greedy/impatient** — over-value gains it makes on its *own* move (grab the capture now) |
-| `evaluation_randomness`    | be **unpredictable** — occasionally pick a slightly worse move                               |
+| Weight (field name)        | Effect                                                                                                    |
+|----------------------------|-----------------------------------------------------------------------------------------------------------|
+| `tile_occupied_base_value` | Value of each tile held, whatever the card on it. It decides nearly everything                            |
+| `card_power_scale`         | Value of the power of a card on the board. Too small to matter in the original presets                    |
+| `hand_card_value_scale`    | Value of the power of the cards still in hand. Nothing in the original presets, as the strength is 0 to 2 |
+| `self_turn_score_scale`    | Makes the AI look for Same and Plus captures. A move with a negative score becomes worse                  |
+| `evaluation_randomness`    | Random amount added to each score                                                                         |
 
-**The 8 presets** (fixed-point, 1.0 = neutral):
+**The 8 presets** (1.0 = 4096):
 
-| idx       | tile | power   | random  | self-turn | hand    | Character                                                                                            |
-|-----------|------|---------|---------|-----------|---------|------------------------------------------------------------------------------------------------------|
-| 0 / 6 / 7 | 1.0  | 0       | 0       | 1.0       | 1.0     | Ignores card strength → pure **territory control**, all cards equal. Simple/weak, predictable.       |
-| 1         | 0.5  | 1.0     | 0       | 1.0       | **4.0** | **Hoards strong cards** — huge value on cards kept in hand; cares little about tiles. Defensive.     |
-| 2         | 1.0  | **4.0** | 0       | 1.0       | 0.5     | **Power-hungry** — wants strong cards on the board, plays and defends its heavy hitters. Aggressive. |
-| 3         | 1.0  | 0       | **1.0** | 1.0       | 1.0     | Territory play **with noise** → unpredictable.                                                       |
-| 4         | 1.0  | 0       | 0       | **2.0**   | 1.0     | **Greedy** — over-weights its own captures.                                                          |
-| 5         | 1.0  | 0       | 0       | **4.0**   | 1.0     | **Very greedy** — extreme version of 4.                                                              |
+| idx     | tile | power | random | Same / Plus | hand | What it does in the game                                                    |
+|---------|------|-------|--------|-------------|------|-----------------------------------------------------------------------------|
+| 0, 6, 7 | 1.0  | 0     | 0      | 1.0         | 1.0  | Counts the tiles                                                            |
+| 1       | 0.5  | 1.0   | 0      | 1.0         | 4.0  | Same play as 0: the strength of every card is 0                             |
+| 2       | 1.0  | 4.0   | 0      | 1.0         | 0.5  | Counts the tiles; a more powerful card only decides between equal moves     |
+| 3       | 1.0  | 0     | 1.0    | 1.0         | 1.0  | Counts the tiles, with a random amount of up to one tile: it makes mistakes |
+| 4       | 1.0  | 0     | 0      | 2.0         | 1.0  | Counts the tiles, and prefers Same and Plus captures                        |
+| 5       | 1.0  | 0     | 0      | 4.0         | 1.0  | Same as 4, stronger                                                         |
 
-#### Worked example
+Without the Same and Plus rules, presets 0, 1, 4, 5, 6 and 7 play the same way. What makes an opponent hard is the **search**:
+a deep profile with bit `0x10`, and not preset 3.
 
-Say strong cards are worth `5`, weak cards `1`, and each owned tile has a base of
-`1`. After some move the board looks like this (A = the AI, B = you):
+The AI does not see **combos**: in its search, the cards taken by a Same or a Plus never take others in turn.
 
-```
-        col0        col1        col2
-      +---------+---------+---------+
- row0 | A  D5   | B  .1   |  empty  |
-      +---------+---------+---------+
- row1 | A  .1   |  empty  | B  D5   |
-      +---------+---------+---------+
- row2 |  empty  | A  .1   |  empty  |
-      +---------+---------+---------+
-        D = strong (5)   . = weak (1)   base = 1 per owned tile
-```
+### How long it thinks
 
-- A owns 3 tiles: `(1+5) + (1+1) + (1+1)` = **10**
-- B owns 2 tiles: `(1+1) + (1+5)` = **8**
-- board score = `10 − 8` = **+2** (plus the hand term for A's unplayed cards)
+The search is spread over the frames of the game, so that the picture never stops:
 
-How the **Strategy Profile** changes the same board:
+- **100 positions per frame.** Each time the search puts a card on a tile, it spends one. At 0 it stops, and goes on from the same
+  place on the next frame.
+- **10 frames per card.** While it searches, the cursor of the AI moves along its hand and stays at least 10 frames on each card. It is only a
+  delay for the eye: a search that needs more frames goes on until it is finished.
+- **15 frames** on the chosen card before it is played.
 
-- **Preset 0** (`card_power_scale = 0`): strengths vanish → `3 owned − 2 owned = +1`.
-  The AI **doesn't even notice** you parked a strong card on `row1/col2`.
-- **Preset 2** (`card_power_scale ×4`): that strong B tile becomes a big negative →
-  the AI **fights hard** to flip power tiles and plant its own strong cards.
-- **Preset 1** (`hand_card_value_scale ×4`): the hand term dominates → the AI
-  **leads with weak cards and hoards its aces**, even at the cost of the board.
-
-### Personalities — example opponents
-
-| Nickname            | Search | Strategy | How it feels to play against                                                                                                                           |
-|---------------------|--------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **The Beginner**    | 0      | 0        | ~1-ply greedy, counts tiles only, guesses your hand at random. Grabs whatever flips the most squares *right now*; ignores card strength; easy to bait. |
-| **The Hoarder**     | 3      | 1        | Refuses to spend its best cards — opens with junk and clings to its aces. You can out-tempo it because it plays sub-optimally to protect cards.        |
-| **The Bruiser**     | 3      | 2        | Slaps its strongest cards down and bullies the board. Aggressive but readable; vulnerable to Same/Plus combos and to being out-positioned.             |
-| **The Gambler**     | 4      | 5        | Impatient — always takes the immediate capture, even when a patient move is better. Predictable → set a bait tile and punish.                          |
-| **The Wildcard**    | 4      | 3        | Solid but noisy; the randomness makes it misplay now and then.                                                                                         |
-| **The Grandmaster** | 7      | 2 (or 5) | Reads 3–4 plies deep, doesn't need to guess your hand, and wants a coherent, powerful board. A genuinely hard fight — save your combos for the end.    |
-
-The two knobs are orthogonal:
-
-|                    | Strategy: territory / weak                       | Strategy: power / greedy                                          |
-|--------------------|--------------------------------------------------|-------------------------------------------------------------------|
-| **Search shallow** | `0,0` Beginner (harmless)                        | `0,2` strong-but-blind (grabs power, no plan)                     |
-| **Search deep**    | `7,0` deep-but-aimless (thinks hard, wrong goal) | `7,2` / `7,5` Grandmaster (thinks hard AND wants the right thing) |
-
-The strongest opponents are **high Search + a coherent Strategy**.
-
-### Hard-coded search limits (advanced)
-
-Two fixed numbers cap how much the AI is allowed to think, no matter which profiles
-it was given. They are the same for every opponent in the game, and both can be
-changed by patching — the exact code addresses and byte patterns are in the
-[Reference](#pc-implementation) section at the bottom.
-
-To understand them you need one fact: **the AI thinks across several game frames, a
-little at a time.** A deep search done all in one go would freeze the screen, so
-while it is the AI's turn the card module runs a small "pick a move" task **once per
-frame**. Each frame does one slice of the search and then hands control back so the
-game keeps running smoothly.
-
-- **100 — positions per frame.** At the start of every frame this counter is reset
-  to 100. It counts *hypothetical placements*: each time the search asks "what if I
-  put this card on that empty tile?", it simulates that board and spends one. When
-  it reaches 0 the slice stops immediately — even in the middle of the look-ahead —
-  and the game moves on to the next frame. This exists only so that a single frame
-  never does too much work at once.
-- **10 — frames per move.** How many of those per-frame slices the AI may use to
-  settle on one move. The half-finished search is remembered between frames, so the
-  AI resumes where it left off; across the slices it can examine roughly
-  `10 × 100 = 1000` positions in total. Any slices it doesn't need (because the
-  search finished early) become a short "thinking" pause before it actually plays.
-
-Together these are the real ceiling on the AI's strength: the depth table can *ask*
-for a deep search, but if that search would need more than ~1000 positions it never
-finishes, and the AI simply plays the best move it found so far.
-
-| Number | What it limits                                                     |
-|--------|--------------------------------------------------------------------|
-| 100    | Hypothetical placements the AI may test in a single frame          |
-| 10     | Frames the AI may spend on one move (unused frames become a pause) |
-
-{: .note }
-Raising **100** lets each frame do more work, so deeper searches finish (stronger,
-but each frame costs more time). Raising **10** gives the AI more frames per move
-(stronger, but it pauses a little longer before playing). Both apply to every card
-match at once.
+So the search always reaches its depth. A higher number of positions per frame makes the AI answer sooner, not play better.
 
 ## See also
 
@@ -503,12 +422,12 @@ match at once.
 | `ExecuteAIMoveSelectionTask` | 0x53AFA0 |  |
 | `SearchBestMoveMinimax` | 0x53B170 |  |
 | `EvaluateBoardScore` | 0x53B430 |  |
-| `RunCardMatchTurnLoop` | 0x534BC0 | trade resolution |
+| `EnterCardTradePhase` | 0x534BC0 | trade resolution |
 | `AI_POWER_WEIGHT_PROFILE_ARRAY` | 0xC75BF8 |  |
-| `CARD_AI_SEARCH_DEPTH_TABLE` | 0xC75BAF | search-depth table |
-| `CARD_AI_SEARCH_POSITION_BUDGET` | 0x1DFF3F4 | positions per frame = 100 |
-| `CARD_AI_MOVE_FRAME_BUDGET` | 0x1DFF394 | frames per move = 10 |
+| `CARD_AI_SEARCH_DEPTH_TABLE` | 0xC75BB0 | search-depth table |
+| `CARD_AI_SEARCH_POSITION_BUDGET` | 0x1DFF3F4 | positions left in this frame, from 100 |
+| `CARD_AI_HAND_CARD_FRAMES_LEFT` | 0x1DFF394 | frames left on this card, from 10 |
 | `CARD_AI_SEARCH_NODE_STACK` | 0x1DFF2B8 | minimax per-ply node stack; root at base |
-| `CARD_AI_BOARD_STATE` | 0x1DFF010 | live board the AI search reads/copies |
+| `CARD_BOARD` | 0x1DFF010 | the board, copied by the AI for its search |
 | `CARD_GAME_RULES` | 0x1DCD794 | live |
 | `CARD_TRADE_RULES_ENGINE` | 0x1DCD766 | live |

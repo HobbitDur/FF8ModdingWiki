@@ -50,7 +50,7 @@ SETCARD
 
 ## Notes
 
--   Prefer [GETCARD](../136-getcard/) to give a card. `SETCARD` does not record that the player has owned it: [HOWMANYCARD](../15f-howmanycard/) then returns -1 for a normal card never owned before.
+-   Prefer [GETCARD](../136-getcard/) to give a card. `SETCARD` does not record that the player has owned it: [HOWMANYCARD](../15f-howmanycard/) then returns -1 for a card never owned before, normal or rare.
 
 ## See also
 

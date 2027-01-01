@@ -65,7 +65,7 @@ Each stage's camera animation collection declares its own number of sets (`NumOf
 
 Every encounter holds two of these bytes; we'll call the first one (offset 0x02) _Main Camera_ and the second one (offset 0x03) _Secondary Camera_.
 
-At battle load, `BS_CameraInit` picks one of the two with a **fair 50/50 coin flip** (`pnrg_lcg_algo() & 1` — the LCG bit used is well mixed, so there is no bias toward the main camera; earlier observations of ~80% main were sample bias).
+At battle load, `BS_CameraInit` picks one of the two with a **fair 50/50 coin flip** (`Random_Next15Bit() & 1` — the LCG bit used is well mixed, so there is no bias toward the main camera).
 
 There is exactly one hardcoded exception: **encounter ID 33** (3× G-Soldier, Dollet elevator) always uses the _Main Camera_, presumably to keep that scripted Dollet sequence consistent.
 
