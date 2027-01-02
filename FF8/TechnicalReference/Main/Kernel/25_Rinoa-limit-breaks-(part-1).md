@@ -54,9 +54,9 @@ Where `+2` comes from, per character:
 | **Rinoa (Combine)** | **this section, `0x0004`** — written by `BuildLimitMenuEntry_Rinoa` (`0x48CFB0`) |
 
 The consumer is the same for all of them: `BattleMenu_ListWindow_Update` state 8 calls
-`sub_4AB4F0(ctx, rec[3] /* TargetInfo */, rec[2] /* Status window */, rec[4], …)`, and
-`sub_4AB190` stores byte `+2` in the target-cursor context at `+36`, which is what
-`sub_4B1E70` reads to open the ally HP/status panel. So `0x0004` is the Status window byte,
+`BattleUI_StartTargetCursor(ctx, rec[3] /* TargetInfo */, rec[2] /* Status window */, rec[4], …)`, and
+`BattleUI_InitTargetCursor` stores byte `+2` in the target-cursor context at `+36`, which is what
+`BattleHUD_RequestStatusWindow` reads to open the ally HP/status panel. So `0x0004` is the Status window byte,
 not a separate flag set.
 
 Both vanilla entries hold `0xA0`: bit `0x80` (hide the ally status panel — correct for Angelo

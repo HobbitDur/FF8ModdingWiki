@@ -77,7 +77,7 @@ engine's pad state, so the hosted menu program navigates as if the player presse
 ### HOLD_BUTTON bit indices
 
 The HOLD_BUTTON operand (low byte) is the bit index ORed into the engine pad word (`PAD_PRESSED`/`PAD_REPEAT`).
-Bits 0-11 are the physical button slots consumed through the button-config remap (`sub_4A2D60`, identity with
+Bits 0-11 are the physical button slots consumed through the button-config remap (`remap_pad_input`, identity with
 the default config); bits 12-15 are the D-pad, passed through the remap unchanged:
 
 | Bit | Button   | Menu action              |

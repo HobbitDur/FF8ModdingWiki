@@ -80,14 +80,14 @@ LUT value `0` (and the unused `7`) mean *no effect* — the item cannot be consu
 
 | LUT | Function                     | Effect                               |
 |-----|------------------------------|--------------------------------------|
-| 1   | `sub_4FC1F0(target, p1, p2)` | Restore HP, optionally cure status   |
+| 1   | `itemAction_Heal(target, p1, p2)` | Restore HP, optionally cure status   |
 | 2   | *(inline in `case 17`)*      | Revive at `maxHP / 8`                |
-| 3   | `sub_4FC350(target)`         | Revive at full HP                    |
-| 4   | `sub_4FC650(target)`         | Restore full HP and clear all status |
-| 5   | `sub_4FC3A0(target, itemId)` | Modify GF compatibility              |
-| 6   | `sub_4FC6C0(target, p1)`     | Teach GF ability                     |
-| 8   | `sub_4FC8C0(target, p1, p2)` | Permanent stat increase              |
-| 9   | `sub_4FC2A0(target, p1, p2)` | Cure status                          |
+| 3   | `MenuItem_ReviveFullHP(target)`         | Revive at full HP                    |
+| 4   | `itemAction_FullRestore(target)`         | Restore full HP and clear all status |
+| 5   | `itemAction_ModifyGfCompatibility(target, itemId)` | Modify GF compatibility              |
+| 6   | `GFAbilityLearnComplete(target, p1)`     | Teach GF ability                     |
+| 8   | `itemAction_RaiseStats(target, p1, p2)` | Permanent stat increase              |
+| 9   | `itemAction_CureStatus(target, p1, p2)` | Cure status                          |
 
 ### Type reference
 
@@ -99,7 +99,7 @@ LUT value `0` (and the unused `7`) mean *no effect* — the item cannot be consu
 | 3    | `HEAL_GF`           | 1   | heal amount           | —                    | Identical action to type 0                                          |
 | 4    | `REVIVE_GF`         | 2   | —                     | —                    | Identical action to type 1                                          |
 | 5    | `REVIVE_FULL_GF`    | 3   | —                     | —                    | **No items use this type**                                          |
-| 6    | `FULL_RESTORE`      | 4   | —                     | `0x7F`               | Blocked unless `sub_4B2D50() & 1` (world map / save point)          |
+| 6    | `FULL_RESTORE`      | 4   | —                     | `0x7F`               | Blocked unless `Menu_GetMainMenuFlags() & 1` (world map / save point)          |
 | 7    | `BATTLE_ONLY`       | 0   | —                     | —                    | Usable in battle only                                               |
 | 8    | `AMMO`              | 0   | —                     | —                    | Irvine's ammunition                                                 |
 | 9    | `MAGAZINE`          | —   | first page            | last page            | Opens the magazine reader (states 80–93). Pages are [mmag.bin](../mmag/) entry indices; the reader uses the items module's own mmag.bin copy (`mmagbuffer`) |
@@ -141,7 +141,7 @@ Common combinations:
 | `0x7E` | All except Death                            | Remedy, Remedy&          |
 | `0x7F` | All except bit 7                            | Tent, Pet House, Cottage |
 
-Bit 7 is deliberately excluded everywhere. `sub_4FC650` hardcodes `status & 0x80` as the bits to preserve — exactly the complement of `0x7F`.
+Bit 7 is deliberately excluded everywhere. `itemAction_FullRestore` hardcodes `status & 0x80` as the bits to preserve — exactly the complement of `0x7F`.
 
 ---
 
@@ -178,7 +178,7 @@ Used by `param1` on type 16.
 
 ## Unused / duplicate types
 
-Types **2** and **5** (full revive, `sub_4FC350`) are referenced by the action LUT but no item in `mitem.bin` uses them. The function is unreachable from this table.
+Types **2** and **5** (full revive, `MenuItem_ReviveFullHP`) are referenced by the action LUT but no item in `mitem.bin` uses them. The function is unreachable from this table.
 
 Types **0** and **21** differ on a Zombie: type 0 is refused unless it also cures Zombie, type 21 cures its statuses.
 

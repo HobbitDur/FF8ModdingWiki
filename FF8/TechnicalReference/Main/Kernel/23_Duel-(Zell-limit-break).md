@@ -68,7 +68,7 @@ mask plus the D-pad nibble — and compares it against `stored & 0xF0FF`. `Build
 Each bit is a remappable **slot**, not a fixed key: the value stored in the kernel never changes,
 but which key or pad button performs it depends on the player's controls. The table gives the slot's
 default gamepad button and the `ff8input.cfg` line that rebinds it — `Create_ff8input_cfg`
-(0x498CB0) writes the fourteen commands in order and `sub_498550` maps each one to its pad bit.
+(0x498CB0) writes the fourteen commands in order and `MenuConfig_SetBindingForSlot` maps each one to its pad bit.
 
 | Value    | Default pad button | `ff8input.cfg` command |
 |----------|--------------------|------------------------|
@@ -98,7 +98,7 @@ drawn as Triangle and slot `0x0010` as Circle (FFNx's `ff8_use_gamepad_icons`), 
 > The kernel stores the *engine* pad mask, not the PSX hardware button word: the two halves are
 > swapped. The give-away is Dolphin Blow, whose four inputs are `0x0004 0x0008 0x0004 0x0008`: those are
 > L1/R1 in the engine mask, but R3/Start in the hardware word — and the PC input layer can never emit
-> R3 or Start (`sub_498550` emits `0x0001`-`0x0100`, `0x0800` and `0x1000`-`0x8000`, never `0x0200`
+> R3 or Start (`MenuConfig_SetBindingForSlot` emits `0x0001`-`0x0100`, `0x0800` and `0x1000`-`0x8000`, never `0x0200`
 > or `0x0400`). No vanilla entry sets `0x0001` at all.
 
 The pad-button names match the engine pad mask documented for the button-remap table (bits 0-11 =
@@ -106,7 +106,7 @@ L2, R2, L1, R1, Triangle, Circle, Cross, Square, Select, L3, R3, Start). The dir
 confirmed the same way, through `Create_ff8input_cfg`'s command order, and corroborated by My Final
 Heaven reading as a full clockwise circle.
 
-Bits `0x0200` and `0x0400` (L3/R3) are masked off and unreachable anyway — `sub_498550` never emits
+Bits `0x0200` and `0x0400` (L3/R3) are masked off and unreachable anyway — `MenuConfig_SetBindingForSlot` never emits
 them, which is why the Controls menu greys those rows out without an analog pad. The same
 goes for bit `0x0100` of buttons 2-5.
 
@@ -198,7 +198,7 @@ inputs out from what is visible of each button. It measures each one by drawing 
 A line too long for the window first narrows the gap around each "+", then the gap between inputs. The dots
 are left out when that gap is under 5 px.
 
-The "+" is two plain rectangles drawn with the gouraud quad of the ATB gauges (`sub_49C030`). Menu sprites
+The "+" is two plain rectangles drawn with the gouraud quad of the ATB gauges (`Menu_EmitGouraudQuad`). Menu sprites
 and rectangles are layered in drawing order, the first one drawn on top: a box drawn behind a pair would
 have to come after its icons.
 
@@ -268,10 +268,10 @@ moves' box only, with the moves and SPECIAL left out while it is shown.
 |------|----------|-------------------------|
 | `0x4AF905` | `BattleMenu_ZellDuel_Update` | The recorded word (`read_pad_pressed_raw` low byte, the d-pad, `& 0xF0FF`), translated |
 | `0x4B0386` | `BuildZellDuelMenu` (its end) | The 15 row icons (`0x1D76770`), translated |
-| `0x4CD190` | `sub_4CD190` (Zell's limit page) | Replaced: the second row, the moves 17 px lower, or the Duel buttons list in their place |
-| `0x4CE116` | `sub_4CE080` (the page's input, Triangle first) | Cross on Edit opens the list; while it is shown, it takes the input and keeps the Edit row's hand, blinking |
-| `0x4CE3BB` | `sub_4CE080` | Zell's rows 0 and 1 are option rows; Left and Right only change row 0 (bit `0x2`) |
-| `0x4CE536` | `sub_4CE080` | A move's help is the move of row - 2 (was - 1) |
+| `0x4CD190` | `StatusMenu_DrawDuelPage` (Zell's limit page) | Replaced: the second row, the moves 17 px lower, or the Duel buttons list in their place |
+| `0x4CE116` | `StatusMenu_Update` (the page's input, Triangle first) | Cross on Edit opens the list; while it is shown, it takes the input and keeps the Edit row's hand, blinking |
+| `0x4CE3BB` | `StatusMenu_Update` | Zell's rows 0 and 1 are option rows; Left and Right only change row 0 (bit `0x2`) |
+| `0x4CE536` | `StatusMenu_Update` | A move's help is the move of row - 2 (was - 1) |
 | `0x4CE989`, `0x4CE9AD`, `0x4CE9C5` | `StatusMenu_InitLimitHelpList` | Zell: 2 option rows 17 px apart, the moves from y 99, the second row's help |
 
 `DuelDoubleButton.dll` reads its held buttons and draws its window and the Combat King pages through

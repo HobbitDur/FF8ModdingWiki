@@ -54,7 +54,7 @@ permalink: /technical-reference/main/kernel/menu-abilities/
 
 ## Refine table record format (menu.fs, not kernel.bin)
 
-The item/magic conversions themselves are **not** in kernel.bin — they live in `menu.fs`'s `mngrp.bin`, in the mngrp section pair each table loads: `188`/`196` for table 0, `189`/`197` for table 1, `190`/`198` for table 2, `191`/`199` for table 3, **`192`/`200` for table 4 (Card Mod)** (`Menu_Prog19_RefineMenu_Init`). Card Mod's on-screen list is built at runtime from the cards you own, but the card→item recipes it slices with Start/End offset are still this static section 192. Decoded via `sub_4D9600`/`sub_4D9660` (the Refine screen's row-name resolvers), each record is 8 bytes:
+The item/magic conversions themselves are **not** in kernel.bin — they live in `menu.fs`'s `mngrp.bin`, in the mngrp section pair each table loads: `188`/`196` for table 0, `189`/`197` for table 1, `190`/`198` for table 2, `191`/`199` for table 3, **`192`/`200` for table 4 (Card Mod)** (`Menu_Prog19_RefineMenu_Init`). Card Mod's on-screen list is built at runtime from the cards you own, but the card→item recipes it slices with Start/End offset are still this static section 192. Decoded via `Refine_GetInputName`/`Refine_GetOutputName` (the Refine screen's row-name resolvers), each record is 8 bytes:
 
 | Offset | Length | Field |
 |--------|--------|-------|

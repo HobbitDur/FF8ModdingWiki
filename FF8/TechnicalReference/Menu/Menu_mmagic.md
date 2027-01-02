@@ -78,7 +78,7 @@ All other magic (offensive spells, buffs like Protect/Shell, Regen, etc.) have b
 
 ## Loading
 
-The file is read into a fixed buffer at menu init (`MenuReadFiles`) and re-read when the battle-command magic list is built (`sub_4C0B30`), both via `au_re_SmPcRead`. It is released by `MenuFreeFiles`.
+The file is read into a fixed buffer at menu init (`MenuReadFiles`) and read again each time the main menu opens (`Menu_Prog01_MainMenu_Init`). It is released by `MenuFreeFiles`.
 
 ## Relevant executable addresses (FF8_EN.exe)
 
@@ -88,5 +88,5 @@ The file is read into a fixed buffer at menu init (`MenuReadFiles`) and re-read 
 | `MenuReadFiles`               | `0x4A1C7A`  | Loads `mmagic.bin` into the buffer. |
 | `Menu_Prog03_MagicMenu_Update`| `0x4F02F0`  | Field magic menu; tests `menuUsableFlags & 1` at `0x4F0625`. |
 | `Menu_Magic_DrawUsableRow`    | `0x4F7140`  | Draws a magic-list row; tests `menuUsableFlags & 1` at `0x4F71E9`. |
-| `sub_4C0B30`                  | `0x4C0B30`  | Rebuilds the magic list (re-reads the file). |
+| `Menu_Prog01_MainMenu_Init`                  | `0x4C0B30`  | Opens the main menu (reads the file again).  |
 | `MenuFreeFiles`               | `0x4A1EC0`  | Frees the buffer. |
