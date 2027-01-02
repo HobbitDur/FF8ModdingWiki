@@ -34,7 +34,7 @@ The 2-byte text offset and the 3rd byte (unused padding, always 0 in the retail 
 affect gameplay; an editor keeps them as-is so the recipe stays byte-perfect.
 
 The game reads each field as a byte from `mweaponbinbuffer + 12 * weapon_id`. Affordability
-uses `gil >= 10 * price`, without the Haggle reduction: a weapon the player can only pay at 75% is not offered. Both both the "can afford" scan and the purchase loop iterate the four
+uses `gil >= 10 * price`, without the Haggle reduction: a weapon the player can only pay at 75% is not offered. Both the "can afford" scan and the purchase loop iterate the four
 item/quantity pairs starting at byte 4.
 
 ## Function addresses

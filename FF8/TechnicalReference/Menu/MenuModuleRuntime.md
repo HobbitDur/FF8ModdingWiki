@@ -75,7 +75,7 @@ Program table (index = program id): 0 root idle · 1 main menu · 2 item · 3 ma
 ### Auto junction
 {: #auto-junction }
 
-Auto empties the 19 junction places of the character, then fills the targets one after the other, in the order of a list of `JUNCTION_AUTO_ORDERS`. Each target takes the best spell still free: the highest `junction value × stock` (for elements and statuses, `value × number of elements or statuses × stock`). A score of 0 or less is never chosen. Elem-Def and ST-Def take the first empty place of the four.
+Auto empties the 19 junction places of the character, then fills the targets one after the other, in the order of a list of `JUNCTION_AUTO_ORDERS`. Each target takes the best spell still free: the highest `junction value × stock` (for elements and statuses, `value × number of elements or statuses × stock`). A score of 0 or less is never chosen. Elem-Def and ST-Def take one spell for each of the places the character's GFs give (up to four), all filled before the next target of the list.
 
 | List | Order                                                                                      |
 |------|--------------------------------------------------------------------------------------------|
