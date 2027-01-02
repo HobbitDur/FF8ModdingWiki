@@ -19,10 +19,10 @@ The world is a 32×24 grid of **segments** (8192 units each); a segment holds 4�
 ## Segment streaming (`Wmx_UpdateSegmentStreaming`)
 
 * The **wanted set** is rebuilt every frame: all segments within ±12287 units (up to a 4×4 area) of the look-ahead streaming center — a point 6144 units ahead of the camera (`World_ComputeCameraLookAheadPoint`), not the player itself.
-* Four linked lists of 12-byte nodes track state: *pending* → *loading* → *loaded*, plus a free list. Only **one** segment read is in flight at a time (async `Archive_IO_LoadFile` of 0x9000 bytes straight into a cache slot).
+* Four linked lists of 12-byte nodes track state: *pending* → *loading* → *loaded*, plus a free list. One segment is read per frame (`Archive_IO_LoadFile`, 0x9000 bytes straight into a cache slot), and the game waits for the read to end.
 * The cache has **16 slots**; a new segment takes the first free slot, or steals the slot of a loaded segment no longer in the wanted set.
 * **Alternate world states** — story flags in `wm_worldStateFlags` (Fisherman's Horizon bridge, the Lunar Cry crater, the shield around it, …) remap `fileSegIdx` through internal tables (`Wmx_ApplyAlternateSegmentRemap`) before the read, which is how replacement segments stored later in wmx.obj appear transparently.
-* The same pump streams **texl.obj detail pages**: each segment header names its detail page (byte 0, 0xFF = none); two pages stay resident (0x12800 bytes each, uploaded as 128×256 texture + CLUTs). Pages 2/3 remap +12 under state flag bit 0 (post-FH-battle Horizon).
+* The same pump streams **texl.obj detail pages**: each segment header names its detail page (byte 0, 0xFF = none); two pages stay resident (0x12800 bytes each, uploaded as 128×256 texture + CLUTs). Group g is pages 2g and 2g + 1; while Esthar is hidden, groups 2 and 3 become pages 16 to 19. Nothing draws these pages on PC.
 
 ## Runtime structures
 
@@ -39,7 +39,7 @@ The world is a 32×24 grid of **segments** (8192 units each); a segment holds 4�
 | 6–11 | three U,V pairs |
 | 12 | texture info: default (land) = high nibble → texl page, low nibble → palette (CLUT row 224 + page, UVs halved); with flag bit 5 (road) = index into the road table, wmset section 6; with bit 6 only (sea) = palette row (CLUT row 192 + value) |
 | 13 | terrain type (walkmesh material; also drives footstep/particle effects and script conditions) |
-| 14 | flags: bits 0–1 shade level, bit 3 read by script condition FF32, bit 4 semi-transparent, bits 5-6 texture source (none = land, bit 6 = sea, both = road), bit 7 the Ragnarok can land |
+| 14 | flags: bits 0–1 shade level, bit 3 ground of a place (field entrances and station scripts only work there, tested by script condition FF32), bit 4 semi-transparent, bits 5-6 texture source (none = land, bit 6 = sea, both = road), bit 7 the Ragnarok can land |
 | 15 | vehicle walkability mask (`World_IsTriangleWalkable`): bit 7 on foot, bit 6 car, bit 5 Balamb Garden (vehicle 48), bit 4 chocobo (vehicle 49). The Ragnarok (vehicle 50) ignores it |
 
 ## Per-frame rendering
@@ -48,9 +48,9 @@ The world is a 32×24 grid of **segments** (8192 units each); a segment holds 4�
 
 1. **Ground probes** — 2 sets × 8 rows of 5 probes (44-byte records: world pos, segment-local pos, resolved triangle ptr, ground height, terrain type, state) are placed around the player/vehicles (`World_SetupGroundProbeRow`) and resolved against square blocks (`World_ResolveGroundProbes`, with an MRU triangle cache) using `World_PointInTriangleGetHeight` — an XZ point-in-triangle test with plane-interpolated height. This is the ground query every vehicle altitude/walkability check uses (`World_IsTriangleWalkable` tests the vehicle mask at tri+15).
 2. **Visible square list** — frustum-culled (`World_CullVisibleSquareList`) around the camera.
-3. **Near blocks** — full triangle emission per square (`World_DrawNearBlock_*`, with fog-overlay and Ragnarok-flight variants): vertices are camera-relativized and sunk by the horizon-curvature function (`World_PretransformBlockVertices`, curvature starts at `wm_curvatureStartDist`), projected (`World_ProjectTerrainVertices`), then emitted with per-triangle texture/CLUT selection and shade level.
+3. **Near blocks** — full triangle emission per square (`World_DrawNearBlock_*`, with fog-overlay and Ragnarok-flight variants): vertices are camera-relativized and sunk by the horizon-curvature function (`World_PretransformBlockVertices`, curvature starts at `wm_curvatureStartDist`), projected (`World_ProjectTerrainVertices`), then emitted with per-triangle texture/CLUT selection and shade level. With the fog on, 19 small functions skip the triangles that `wmx.obj` holds twice: Esthar City (segment 375) and squares 3660, 3788 and 3916.
 4. **Blocks over 90 vertices** — they go to `World_DrawFarTerrainBlock`, which is not finished on PC: [the game freezes]({{site.baseurl}}/technical-reference/worldmap/worldmap-wmx-file-format/#limits). The distance plays no part, and no block of the original map has more than 90 vertices.
-5. **Texture animation** — beach/waterfall strips are advanced each frame by inline code in the world main loop (~0x540A8E) that updates the animated CLUT/tpage table and re-uploads 256×1 strips (`wmsets41_parse`).
+5. **Texture animation** — the sea and the beaches move in two ways: `World_UpdateTextureAnimations` copies the next picture of a texture (wmset section 16), `World_UpdatePaletteAnimations` the next palette (section 40).
 
 ## Function addresses
 
@@ -62,8 +62,8 @@ The world is a 32×24 grid of **segments** (8192 units each); a segment holds 4�
 | `Wmx_FindSegmentNode` | 0x553960 | Looks up a segment's streaming node |
 | `World_UpdateAndDrawTerrain_Fog` | 0x53BB90 | Per-frame terrain update/draw, fogged variant |
 | `World_UpdateAndDrawTerrain_NoFog` | 0x53C750 | Per-frame terrain update/draw, fogless variant |
-| `World_DrawNearBlock_Fog` / `_NoFog` | 0x552380 / 0x553FD0 | Near-square triangle emission |
-| `World_DrawNearBlock_RagnarokFlight_Fog` / `_NoFog` | 0x5519B0 / 0x5543A0 | Near-square emission, Ragnarok-flight variant |
+| `World_DrawNearBlock_Fog` / `_NoFog` | 0x552380 / 0x5543A0 | Near-square triangle emission |
+| `World_DrawNearBlock_RagnarokFlight_Fog` / `_NoFog` | 0x5519B0 / 0x553FD0 | Near-square emission, Ragnarok-flight variant |
 | `World_DrawFarTerrainBlock` | 0x5513A0 | Blocks over 90 vertices; endless loop on PC |
 | `World_ResolveGroundProbes` | 0x53E2A0 | Resolves ground probes against square blocks |
 | `World_PointInTriangleGetHeight` | 0x402620 | XZ point-in-triangle height test |

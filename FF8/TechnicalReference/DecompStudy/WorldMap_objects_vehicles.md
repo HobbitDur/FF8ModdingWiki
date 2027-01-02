@@ -38,17 +38,32 @@ Per frame, `World_UpdateAndPlaceEntityModels` recomputes in-range flags and rela
 
 Verified vehicle id mapping (see the module-runtime page table): 0–9/128 on foot, 16–22 trains, 32–40/132 cars, 48 Balamb Garden, 49 chocobo, 50 Ragnarok, 64–66 boats. `Wm_ModelIdToVehicleCode`/`Wm_VehicleCodeToModelId` convert between wmset model ids and vehicle codes (Ragnarok = model 1, chocobo = 2, chicobo = 3, Balamb Garden = 64/65, train = 70, cars = 73–75/81–87, ships = 77/78).
 
-* **Boarding** — `World_HandleVehicleBoardingInput`: Cross-button board/disembark with proximity checks, camera-mode toggle, starts the docking state machine (`World_UpdateDockingTransitions`: state 5 Ragnarok landing, 6 Ragnarok board, 7 chocobo dismount camera, 8 Garden descent, 13 Ragnarok map-screen fly-to, 14 train arrival) and boarding music (`World_GetBoardingMusicTrack`).
+* **Boarding** — `World_HandleVehicleBoardingInput`: Cross-button board/disembark with proximity checks, camera-mode toggle, starts the docking state machine (`World_UpdateDockingTransitions`: see the [list of states]({{ site.baseurl }}/technical-reference/worldmap/worldmap-wmsetxx-file-format/#world-map-states)) and boarding music (`World_GetBoardingMusicTrack`).
 * **Dismount** — `World_FindDismountPosition` probes 8 directions around the vehicle for a walkable spot (walkability bits, height difference < 200, no blocking entity); failure sets the savemap "vehicle cannot park" flag used by `World_RequestFieldJump`.
 * **Steering** — `World_UpdateVehicleSteeringAndCamera` integrates heading/velocity per vehicle class each frame (Ragnarok gets bank + pitch), with chase-camera yaw follow and coordinate wrap-around.
 * **Altitude** — `World_ComputeVehicleAltitude`: ground for foot/cars, hover for Garden (ground −128..−256), free flight for Ragnarok (max height 3584, approach ground −200 on landing).
-* **Cars consume fuel** — `World_UpdateCarFuelConsumption` decrements one Fuel item (id 0xA2) every 0x20000 distance units and displays "Fuel: N" via the world message-window system; empty tank forces dismount.
-* **Trains** — two line structs built by `World_InitTrainLines` from 2048-byte track blocks (16-byte polyline nodes); 3–5 cars of 52 bytes each move along the track (`World_MoveTrainCarAlongTrack`, 30-frame station stops), coupled by cumulative car-length offsets, and are projected/oriented on the walkmesh. Station boarding (`World_UpdateTrainStationBoarding`) costs 3000 gil and runs through the wmset warp script.
+* **Fuel** — vehicles 32 and 34 to 40 use Fuel (item 162), the yellow car (33) does not. The distance driven is added up in the save and one Fuel is used every 131,072 units, half the width of the map. A road counts for half, a railway or the desert for double. A message then says how many are left. **Without Fuel** nothing is counted and the car runs at a quarter of its top speed; the party does not have to get off.
+* **Trains** — two line structs built by `World_InitTrainLines` from 2048-byte track blocks (16-byte polyline nodes); 3–5 cars of 52 bytes each move along the track (`World_MoveTrainCarAlongTrack`, 30-frame station stops), coupled by cumulative car-length offsets, and are projected/oriented on the walkmesh. Station boarding (`World_UpdateTrainStationBoarding`) costs 3000 gil and runs through the station scripts of wmset section 11. A train that runs backward does not brake before the last point of its line.
 * **Chocobo auto-run** — on dismount, a small path VM (`World_ChocoboPathfindStateMachine`) incrementally searches walkable triangles with backtracking, keeps the best path, then replays it to run the chocobo away. The chicobo follower instead replays the player's 16-entry position-history ring with a delay (`World_UpdateFollowerTrail`).
+
+### Speeds
+
+In units per frame, for a map 262,144 units wide and 30 frames per second.
+
+|                        | On foot                        | Chocobo | Cars                  | Balamb Garden | Ragnarok                                    |
+|------------------------|--------------------------------|---------|-----------------------|---------------|---------------------------------------------|
+| Top speed              | 31                             | 63      | 64, or 16 without Fuel | 64            | 200                                         |
+| Gains / loses          | at once                        | at once | 2 / 4                 | 7 / 16        | 15 / 16                                     |
+| Turns (4096 = a turn)  | at once up to 22.5°, else 512  | same    | 32                    | 16            | 32, leaning up to 22.5°                     |
+| Height                 | ground                         | ground  | ground                | just above the ground | 59 per frame, up to 3584             |
+
+Going backward is as fast as going forward. In the default view, a vehicle turned more than 45° away from the camera turns half as fast.
+
+The automatic flight of the Ragnarok slows down under 4096 units and stops within 3072 × 2048 units of the place, or when Triangle is pressed.
 
 ## Rendering scaffolding
 
-`FFWorldInit` sets up double-buffered PSX-style draw/display environments and ordering tables (`World_InitRenderBuffers`), pre-built primitive pools for terrain polys, particles (64+64 slots), ground decals and the sky (gouraud gradient + sun/moon billboards on tpage 45). Per frame: `World_SelectSkyFogParams` (Ragnarok-airborne preset vs default), `World_DrawSkyAndHorizon` (camera-yaw-scrolled sky quads), `World_SpawnVehicleTerrainEffects` (dust/spray/wake/splash per ground type), `World_UpdateAndRenderGroundDecals` (48-byte trail entries projected on the walkmesh).
+`FFWorldInit` sets up double-buffered PSX-style draw/display environments and ordering tables (`World_InitRenderBuffers`), pre-built primitive pools for terrain polys, the polygons of the planet minimap (64 quads and 64 triangles), ground decals and the sky (two gradients, clouds and, at night, stars). Per frame: `World_SelectSkyFogParams` (Ragnarok-airborne preset vs default), `World_DrawSkyAndHorizon` (camera-yaw-scrolled sky quads), `World_SpawnVehicleTerrainEffects` (dust/spray/wake/splash per ground type), `World_UpdateAndRenderGroundDecals` (48-byte trail entries projected on the walkmesh).
 
 ## Function addresses
 
@@ -61,9 +76,9 @@ Verified vehicle id mapping (see the module-runtime page table): 0–9/128 on fo
 | `World_DrawObjectShadow` | 0x54C6C0 | Draws the 2-quad projected object shadow |
 | `Wm_ModelIdToVehicleCode` | 0x546F90 | wmset model id to vehicle code |
 | `Wm_VehicleCodeToModelId` | 0x546E10 | Vehicle code to wmset model id |
-| `World_RestoreParkedVehiclePositions` | 0x54D6A0 | Restores parked vehicle positions on load |
+| `World_ApplyVehiclePlacementRequests` | 0x54D6A0 | Moves a vehicle a story event asked to move (wmset section 35) |
 | `World_SaveWorldStateToSavemap` | 0x549E80 | Saves world object/vehicle state to the savemap |
-| `World_PlacePlayerAtWarpPoint` | 0x548AF0 | Places the player at a warp point |
+| `World_GetOffTrainAtStation` | 0x548AF0 | Puts the party off a train, at the place given by wmset section 12 |
 | `World_GetVehicleClearanceRadius` | 0x54D9C0 | Vehicle clearance radius (Garden/Ragnarok/cars) |
 | `World_GetBoardingMusicTrack` | 0x5447A0 | Boarding music track per vehicle |
 | `Wm_MsgWindow_Show/ShowAsk/Close` | 0x543790/0x5438D0/0x543A40 | World message-window open/ask/close |

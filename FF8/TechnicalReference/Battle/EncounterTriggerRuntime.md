@@ -18,7 +18,7 @@ Both field and world-map random encounter systems ultimately select a battle sce
 |--------|------------------|----------------|---------------|
 | Field random battle | `MenuState_opcode_menu_id` (`0x1CE4762`) | `globalFieldNextModuleID = 3` | `Field_Encounter_RollAndSelectScene` (`0x47CA90`) |
 | Field scripted battle | `MenuState_opcode_menu_id` (`0x1CE4762`) | `globalFieldNextModuleID = 3` | `SCRIPT_BATTLE` (`0x523270`) |
-| World map random battle | `WM_PENDING_SCENE_LO/HI` (`0x2036B4E/0x2036B4F`) | `WM_PENDING_MODULE_ID = 3` | `WM_Encounter_wm123456` (`0x541C80`) |
+| World map random battle | `WM_PENDING_SCENE_LO/HI` (`0x2036B4E/0x2036B4F`) | `WM_PENDING_MODULE_ID = 3` | `World_RollEncounter` (`0x541C80`) |
 
 ## Field random encounters
 
@@ -98,7 +98,7 @@ See [069_BATTLE](../../field/field-opcodes/069-battle/) for the field opcode pag
 
 ## World-map random encounters
 
-`WM_Encounter_wm123456` is called from `FFWorldInit` during the world-map frame tick.
+`World_RollEncounter` is called from `FFWorldInit` during the world-map frame tick.
 
 ### Guard conditions
 
@@ -106,7 +106,7 @@ See [069_BATTLE](../../field/field-opcodes/069-battle/) for the field opcode pag
 |-----------|---------|
 | `RARE_ITEM_ABILITY_IN_IT & 0x08 == 0` | Enc-None must be inactive |
 | `world_currentVehicle < 0x0A || world_currentVehicle == 128` | On foot, chocobo or car |
-| `isStateOfMovement != 0` | Party must be moving |
+| `world_lastMoveDistance != 0` | Party must be moving |
 
 Vehicle ids `>= 10` suppress random encounters except value `128`.
 
@@ -116,7 +116,7 @@ World-map encounters use region and terrain:
 
 ```c
 uint8_t region = wm_GetRegionNumber(WORLD_MAP_COORD_X, WORLD_MAP_COORD_Y);
-uint8_t terrain = *(Worldmap_weirdregister0_LocationDRAW + 13);
+uint8_t terrain = *(wm_playerGroundTriangle + 13);
 ```
 
 Terrain types 27 and 28 suppress encounters. Otherwise, the region/terrain pair is matched against wmset encounter data.
@@ -150,7 +150,7 @@ WM_PENDING_MODULE_ID = 3;
 WM_PENDING_SCENE_LO = scene_id;
 WM_PENDING_SCENE_HI = scene_id_hi;
 ENCOUTER_BATTLE_FLAG = 0;
-TOWN_BATTLE_SCENE = 1;
+g_World_IsLeaving = 1;
 ```
 
 Random world-map encounters therefore enter battle with `ENCOUTER_BATTLE_FLAG == 0`.
@@ -179,7 +179,7 @@ The loaded scene.out block contributes its own battle flags; scripted `ENCOUTER_
 | `Field_Encounter_RollAndSelectScene` | 0x47CA90 | Field encounter tick: increment, check, select and trigger (named `Field_RandomEncounterStep` in IDA) |
 | `Field_Chara_UpdateEntitiesMotion` | 0x4789A0 | Field per-frame state machine that calls the encounter tick (verified IDA function) |
 | `FIELD_FORMATION_TABLE_PTR` | 0x1CF3D78 | Global variable/data, not a function |
-| `WM_Encounter_wm123456` | 0x541C80 | World-map encounter tick (verified IDA function) |
+| `World_RollEncounter` | 0x541C80 | World-map encounter tick (verified IDA function) |
 | `World_HandleVehicleBoardInput` | 0x54A7F0 | World-map encounter orchestrator (verified IDA function) |
 | `SCRIPT_BATTLE` | 0x523270 | Field script forced battle opcode (see [069_BATTLE](../../field/field-opcodes/069-battle/)) (verified IDA function) |
 | `Battle_InitSurpriseAttackAndAtb` | 0x48AFD0 | Preemptive/back-attack resolution (verified IDA function) |

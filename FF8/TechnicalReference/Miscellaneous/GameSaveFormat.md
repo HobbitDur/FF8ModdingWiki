@@ -212,7 +212,7 @@ Squall, Zell, Irvine, Quistis, Rinoa, Selphie, Seifer, Edea. For each character:
 | 0x6D   | 1    | `world_flag` Bit 0 is what script condition FF21 tests                    |
 | 0x6E   | 1    | `disp_map_config` (0: none, 1: minisphere, 2: minimap)                    |
 | 0x6F   | 1    | `u4` (Unknown)                                                            |
-| 0x70   | 4    | Unused: no code reads it                                                  |
+| 0x70   | 4    | Distance driven since the last Fuel was used; one more at 131,072         |
 | 0x74   | 8    | `script_bits` 64 bits the wmset scripts test and set (FF27, FF28), see below |
 | 0x7C   | 2    | `script_vars` 2 bytes the wmset scripts test and set (FF2D, FF2E, FF30, FF31) |
 | 0x7E   | 2    | `u6[2]` (Unknown)                                                         |

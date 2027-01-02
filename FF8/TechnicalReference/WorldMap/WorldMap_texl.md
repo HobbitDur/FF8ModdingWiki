@@ -7,6 +7,10 @@ permalink: /technical-reference/worldmap/worldmap-texl-file-format/
 
 Contains 20 [.TIM](../../psx/tim-file-format/). Part between next 0x12800 and previous texture end is just filled with 0.
 
+These are detailed textures for the ground close to the camera. The PC version loads them two pages at a time, but never draws them: the ground always uses the textures of [wmsetxx.obj](../worldmap-wmsetxx-file-format/).
+
+Byte 0 of each segment of `wmx.obj` gives its group: group g is pages 2g and 2g + 1, numbered from 0. While Esthar is hidden, groups 2 and 3 (pages 4 to 7) are replaced by pages 16 to 19.
+
 | Number | Offset   | Comment                                                                              |
 |--------|----------|--------------------------------------------------------------------------------------|
 | 1      | 0x00     | Snowy ground, snowy rocks. Snow                                                      |

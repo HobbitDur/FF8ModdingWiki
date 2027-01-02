@@ -13,7 +13,7 @@ For each _Ground ID_, wmset section 0 gives a `group_id`, and section 3 holds th
 These 8 slots each contain an [EncounterID](../../battle/encounter-codes/), these IDs are used to load the correct encounter from [scene.out](../../battle/battle-structure-sceneout/).  
 The following is a list of all the possible encounters in FF8's World Map.
 
-World-map random encounters are selected by `WM_Encounter_wm123456`, called from `FFWorldDirector`. Encounters are blocked by Enc-None, most vehicle states, lack of movement, and some terrain ids (27 and 28). While moving, `WM_ENC_METER` increases by 16 each frame, or 4 with Enc-Half. When it exceeds 256, the world map uses `Encounter_RandomRollArray` with the current step/cycle bonus and terrain encounter rate to decide whether an encounter triggers. The selected scene id is handed to the battle module through `WM_PENDING_MODULE_ID = 3` and `WM_PENDING_SCENE_LO/HI`. See [Encounter Trigger Runtime](../../battle/encounter-trigger-runtime/) for the full runtime flow.
+World-map random encounters are selected by `World_RollEncounter`, called from `FFWorldDirector`. Encounters are blocked by Enc-None, most vehicle states, lack of movement, and some terrain ids (27 and 28). While moving, `WM_ENC_METER` increases by 16 each frame, or 4 with Enc-Half. When it exceeds 256, the world map uses `Encounter_RandomRollArray` with the current step/cycle bonus and terrain encounter rate to decide whether an encounter triggers. The selected scene id is handed to the battle module through `WM_PENDING_MODULE_ID = 3` and `WM_PENDING_SCENE_LO/HI`. See [Encounter Trigger Runtime](../../battle/encounter-trigger-runtime/) for the full runtime flow.
 
 1. TOC
 {:toc}
@@ -1392,7 +1392,7 @@ Shared with _Region ID 11_ (Ground ID 23 there, identical `group_id` 53).
 
 | Function                    | Address   | Description                                                                                          |
 |-----------------------------|-----------|------------------------------------------------------------------------------------------------------|
-| `WM_Encounter_wm123456`     | 0x541C80  | Encounter roll/selection                                                                             |
+| `World_RollEncounter`     | 0x541C80  | Encounter roll/selection                                                                             |
 | `FFWorldDirector`           | 0x53FAC0  | Per-frame world logic                                                                                |
 | `WM_ENC_METER`              | 0x2040A5C | Global variable/data, not a function                                                                 |
 | `Encounter_RandomRollArray` | 0xC75D20  | Global variable/data, not a function                                                                 |

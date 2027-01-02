@@ -21,13 +21,12 @@ Physical camera location/translation:
 
 | Offset | Static memory address | Default or medium value    | Type of value          | Description                                                                                     |
 |--------|-----------------------|----------------------------|------------------------|-------------------------------------------------------------------------------------------------|
-| 0      | 0x0203ECF8            | 0                          | short (2 bytes signed) | Camera Y axis translation. Camera.Location.Y = (Squall.Location + THIS);                        |
-| 2      | 0x0203ECFA            | AB FE                      | short (2 bytes signed) | Camera X axis translation. Camera.Location.X = (Squall.Location.X + THIS);                      |
-| 4      | 0x0203ECFC            | 00 E4 / 00 E0              | short (2 bytes signed) | Distance between camera and look-at-target (physical)                                           |
-| 8      | 0x0203ED00            | \~FF 92                    | uint16                 | Operates camera tangent Y axis position. This is: hacking this to bird-fly view or like in RPG  |
-| 10     | 0x0203ED02            | ranges from 00 00 to 0F FF | 12 bit                 | Operates camera tangent Z axis position. This is: the same as rotating camera in-game           |
-| 12     | 0x0203ED04            | 00 00 (FF 0F max)          | 12 bit                 | Camera root rotation. For up-side down example. 9-12th bit is irrelevant. (1111 1111 xxxx 1111) |
-| 40     | 0x0203ED2C            | 0                          | bool                   | RESET CAMERA                                                                                    |
+| 0      | 0x0203ECF8            | 0                          | short (2 bytes signed) | Offset of the camera to the side, always 0                                                      |
+| 2      | 0x0203ECFA            | AB FE                      | short (2 bytes signed) | Height offset of the camera, −341                                                               |
+| 4      | 0x0203ECFC            | 00 E4 / 00 E0              | short (2 bytes signed) | Distance to the party, −7168; −14336 in the Ragnarok                                            |
+| 8      | 0x0203ED00            | \~FF 92                    | uint16                 | Pitch: how much the camera looks down (4096 = a full turn)                                      |
+| 10     | 0x0203ED02            | ranges from 00 00 to 0F FF | 12 bit                 | Yaw: the direction the camera looks at, what the player turns in-game                           |
+| 12     | 0x0203ED04            | 00 00 (FF 0F max)          | 12 bit                 | Roll, 0 in the game                                                                             |
 
 Others:
 
@@ -50,7 +49,7 @@ PRESENTED OPCODE'S ARE FOR STEAM RELEASE! If no opcode for variable above, then 
 
 `FF8_EN.exe+5D7FA - mov [eax*4+FF8_EN.exe+18A927C],ecx`
 
-### Tangent Y
+### Pitch
 
 `FF8_EN.exe+15901F - add word ptr [FF8_EN.exe+1C3ED00],-10`  
 `FF8_EN.exe+15900F - add word ptr [FF8_EN.exe+1C3ED00],10`  
@@ -62,7 +61,7 @@ PRESENTED OPCODE'S ARE FOR STEAM RELEASE! If no opcode for variable above, then 
 -   ADD applies tick to smooth camera going down logic
 -   MOV applies camera going up and additional operations
 
-### Tangent X
+### Yaw
 
 `FF8_EN.exe+158676 - add [FF8_EN.exe+1C3ED02],ax`  
 `FF8_EN.exe+15873E - add [FF8_EN.exe+1C3ED02],ax`  

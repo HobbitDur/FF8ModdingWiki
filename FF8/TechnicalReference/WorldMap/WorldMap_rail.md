@@ -22,27 +22,27 @@ The file is built the similiar way as [World map WMX.obj]({{site.baseurl}}/techn
   
   
 
-| Offset           | Length            | Description               |
-|------------------|-------------------|---------------------------|
-| 0                | Byte              | Count of animation frames |
-| 1                | Byte              | Unknown                   |
-| 2                | 2 bytes           | Unknown (Padding?)        |
-| 4                | UInt32            | Train Stop offset \#1\*   |
-| 8                | UInt32            | Train Stop offset \#2\*   |
-| 12               | count \* 16 bytes | Animation frames          |
-| 12 + (count\*16) | varies            | Padding / 00              |
+| Offset             | Length            | Description                                                                 |
+|--------------------|-------------------|-----------------------------------------------------------------------------|
+| 0                  | Byte              | Count of points                                                             |
+| 1                  | Byte              | Count of stops, 4 at most                                                   |
+| 2                  | 2 bytes           | Padding                                                                     |
+| 4                  | 4 × Byte          | Stops when the rail is run backward: the numbers of the points to stop at   |
+| 8                  | 4 × Byte          | Stops when the rail is run forward                                          |
+| 12                 | count \* 16 bytes | Points                                                                      |
+| 12 + (count\*16)   | varies            | Padding / 00                                                                |
 
--   Train stops are offset to animation frames, in which the train stops like (running in the tunnel, or waiting at the station)
+A train stops for 30 frames at each of them (in a tunnel, or at a station).
 
-### Animation key frame
+### Point
 
-| Offset | Length           | Description |
-|--------|------------------|-------------|
-| 0      | 4 Bytes signed\* | X Axis      |
-| 4      | 4 Bytes signed\* | Z Axis      |
-| 8      | 4 Bytes signed\* | Y Axis      |
-| 12     | 4 Bytes          | Unknown     |
+| Offset | Length         | Description                           |
+|--------|----------------|---------------------------------------|
+| 0      | 4 bytes signed | X                                     |
+| 4      | 4 bytes signed | Altitude, up is negative              |
+| 8      | 4 bytes signed | Y, with the opposite sign             |
+| 12     | 4 bytes        | Never read                            |
 
--   Location on world map (global) is saved upon 4 bytes. To better understand this (and in fact-operate/hack) just convert it to decimal. Vars are in big-endian.
+The values are little-endian positions on the world map.
 
 00 00 FE FF is far west. FF FF 01 00 is far east.
