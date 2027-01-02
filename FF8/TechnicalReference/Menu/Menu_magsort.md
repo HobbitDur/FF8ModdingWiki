@@ -10,7 +10,7 @@ This file contains how each magic need to be ordered.
 There is 7 entry, each entry containing 64 Ids corresponding to the [MagicID]({{site.baseurl}}/technical-reference/list/magic-list/#magic).
 In practice, there is only 50 bytes used as there is only 50 magic that can appear in the menu. There is then 14 zeros: the first 0 ends the list.
 
-**A spell missing from a preset is lost when the player sorts with it**: the game empties the 32 magic slots of the character, then puts back only the spells of the list. A spell id over 63 writes outside the game's table.
+**A spell missing from a preset is lost when the player sorts with it**: the game empties the 32 magic slots of the character, then puts back only the spells of the list. A spell id over 63 writes outside the game's table. With a `kernel.bin` of more than 57 spells, FFNx does the sorting itself: any spell id works, and the spells missing from the preset are put last instead of being lost.
 
 Here the 7 entries possible, each with its line in the Rearrange menu:
 
