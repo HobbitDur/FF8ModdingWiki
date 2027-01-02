@@ -31,9 +31,9 @@ The file is an array of 68-byte entries (69 entries in the English PC release), 
 | 0x12   | 1    | Paper mat blue                                                                                 |
 | 0x13   | 1    | Paper background parameter A (PS1 GPU E1 texture page bits)                                    |
 | 0x14   | 1    | Paper background parameter B (PS1 GPU E2 texture window bits)                                  |
-| 0x15   | 1    | Text file index: the string section loaded is raw file 87 + this value                         |
+| 0x15   | 1    | Text file index: the string section loaded is raw file 87 + this value. The Item menu ignores it and always uses raw file 87 |
 | 0x16   | 1    | Page texture category (see the category table below)                                          |
-| 0x17   | 1    | Page texture page number                                                                       |
+| 0x17   | 1    | Page texture page number. The Item menu loads the picture of the first page only: all the pages of one magazine must share it |
 | 0x18   | 1    | Weapon index: ORed as a bit into the savemap unlocked-weapons mask, and the weapon's remodel line (from mwepon.bin) is drawn on the page. 0xFF = none. Used by the Weapons Monthly pages (one weapon per page) |
 | 0x19   | 1    | Weapon line spacing                                                                            |
 | 0x1A   | 1    | Zell Duel move id: unlocked in the savemap and its button combo (from the kernel Duel data) is drawn. 0xFF = none. Used by the Combat King pages |

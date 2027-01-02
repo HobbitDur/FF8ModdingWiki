@@ -269,13 +269,15 @@ opcode for how locations work.
 | 0x06   | 1 byte             | Rank                                                                                                           |
 | 0x07   | 1 byte             | Move                                                                                                           |
 | 0x08   | 4 bytes            | Save count                                                                                                     |
-| 0x0C   | 2 bytes            | id related                                                                                                     |
-| 0x0E   | 6 bytes            | Unknown                                                                                                        |
+| 0x0C   | 2 bytes            | World id, three digits of 4 bits; bit 15 = the save has its own Boko                                            |
+| 0x0E   | 2 bytes            | Boko is in Chocobo World (in the chocorpg file)                                                                |
+| 0x10   | 2 bytes            | Map position, x                                                                                                |
+| 0x12   | 2 bytes            | Map position, y                                                                                                |
 | 0x14   | 1 byte             | Item Class A count                                                                                             |
 | 0x15   | 1 byte             | Item Class B count                                                                                             |
 | 0x16   | 1 byte             | Item Class C count                                                                                             |
 | 0x17   | 1 byte             | Item Class D count                                                                                             |
-| 0x18   | 16 bytes           | Unknown                                                                                                        |
+| 0x18   | 16 bytes           | Places of the events: 8 pairs (x, y)                                                                           |
 | 0x28   | 4 bytes            | Associated save ID                                                                                             |
 | 0x2C   | 1 byte             | Unknown                                                                                                        |
 | 0x2D   | 1 byte             | Boko Attack (star count: 0 = ChocoFire, 1 = ChocoFlare, 2 = ChocoMeteor, 3 = ChocoBocle)                       |

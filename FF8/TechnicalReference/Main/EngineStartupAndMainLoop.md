@@ -122,7 +122,7 @@ Before dispatching, the handler performs two special checks:
 | 2 | World map | `worldmap_init` / `FFWorldModule_worldmap_main_loop` / `FFWorldExitSystem` (three-step sub-state, see below) |
 | 3, 4 | Battle | `FFBattleTransitionInitSystem` / `FFBattleTransitionModule` / `FFBattleTransitionExitSystem` |
 | 5, 7 | Unused | none (no-op) |
-| 6, 10 | Menu | `menu_init` / `menu_or_tuto_main_loop_1` / `menu_exit` |
+| 6, 10 | Menu | `MenuModule_Enter` / `menu_or_tuto_main_loop_1` / `MenuModule_Exit` |
 | 8 | Card game (Triple Triad) | `FFBattleInitSystem` / `battle_cardgame_main_loop` / `FFBattleExitSystem` |
 | 9 | Debug field jump | loads `wm2field.tbl`, sets the field ID from `MenuState_opcode_menu_id`, then CD-check module into field |
 | 11 | Post-battle GF tutorial | menu module once per newly obtained GF (see below) |
@@ -210,9 +210,9 @@ The menu module communicates its result through `menu_result_flags`. Bit 0 means
 | `FFBattleInitSystem` | 0x47CE10 | Card game module enter_main |
 | `battle_cardgame_main_loop` | 0x47CF60 | Card game (Triple Triad) main loop |
 | `FFBattleExitSystem` | 0x47CEF0 | Card game module exit_main |
-| `menu_init_sub_4A2280` | 0x4A2280 | Menu module enter_main |
+| `MenuModule_Enter` | 0x4A2280 | Menu module enter_main |
 | `menu_or_tuto_main_loop_1` | 0x4A22C0 | Menu / tutorial main loop |
-| `menu_exit_sub_4A22A0` | 0x4A22A0 | Menu module exit_main |
+| `MenuModule_Exit` | 0x4A22A0 | Menu module exit_main |
 | `cdcheck_init` | 0x52DC00 | CD-check module enter_main |
 | `cdcheck_main_loop` | 0x52DCF0 | CD-check module main loop |
 | `mode_StateGlobal` | 0x1CD8FC6 | Requested game mode (dispatch table above) |

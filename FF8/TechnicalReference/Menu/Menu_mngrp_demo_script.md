@@ -28,8 +28,8 @@ The nine demos come from a table of 12-byte records in the executable (`Menu_Tut
 | 4      | Byte  | mock_save_file | Raw mngrphd index of the mock save data (176 or 178)               |
 | 5      | Byte  | text_file      | Raw mngrphd index of the caption text, a [string section](../mngrp-string-section/) (160-167, 204) |
 | 6      | Byte  | script_file    | Raw mngrphd index of the demo script (168-175, 205)                |
-| 7      | Byte  | flag           | 1 = build the demo party from the real save's available characters (set only for the character switch demo) |
-| 8      | Byte  | help_id        | Description string id in the tutorial menu (62-70)                 |
+| 7      | Byte  | flag           | 1 = give the menu the list of the characters available in the mock save (set only for the character switch demo) |
+| 8      | Byte  | help_id        | Bit of the tutorial information in the savemap (62-70): the demo is listed once it is set |
 | 9-11   | Bytes | padding        |                                                                    |
 
 The four files are loaded to menu VRAM +0x2A000 / +0x29000 / +0x1B000 / +0x1F000 respectively, then the
@@ -130,4 +130,4 @@ The vanilla scripts only use bits 4, 6, 7 and 12-15.
 | `Menu_DemoScript_Cancelled` | 0x1D76B40 | Set when the player cancels the demo |
 | `Menu_Demo_ApplyMockSave` | 0x4C99E0 | Copies the mock character/GF records over the live savemap |
 | `Menu_Demo_RestoreRealSave` | 0x4CADA0 | Restores the real save backup when the demo ends |
-| `Menu_Demo_UseRealRosterFlag` | 0x1D771AC | Record flag byte: demo party from the real roster |
+| `Menu_Demo_UseRealRosterFlag` | 0x1D771AC | Record flag byte: the menu gets the list of the characters of the mock save |

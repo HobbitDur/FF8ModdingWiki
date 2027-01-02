@@ -27,7 +27,9 @@ On disk a save is `[u32 compressedSize][LZSS stream]` (standard FF8 LZSS), decom
 | 5412–8191 | zero padding |
 
 * **Checksum**: CRC-16/CCITT (poly 0x1021, init 0xFFFF, final NOT; table-driven, `Save_ComputeChecksumCRC16CCITT`) over savemap+80..+5023 (4944 bytes), stored at savemap+0 **and** duplicated at savemap+5024. No other obfuscation or encryption.
-* **Two-phase commit**: the file is first written raw with magic 0xFFFF (and a "write error" SJIS title from the header templates), then the first 512 bytes are rewritten with magic **0x08FF** + final title and the whole file is LZSS-recompressed in place (`Save_RecompressSaveFileLZSS`). A save interrupted between phases is detectable by its 0xFFFF magic.
+* **Two-phase commit**: the file is first written raw with magic 0xFFFF (and a "write error" SJIS title from the header templates), then the first 512 bytes are rewritten with magic **0x08FF** + final title and the whole file is LZSS-recompressed in place (`Save_RecompressSaveFileLZSS`). A save interrupted between the two phases is a raw file: PC reads it as compressed data all the same, its first 4 bytes taken as the size, without any check.
+* **Reading a file**: every read decompresses the whole file into 8192 bytes, then copies the part asked. The code that reads a raw file is only reached for a part past 8192 bytes.
+* **Size**: a card holds 30 blocks of 8192 bytes, and a file counts for whole blocks.
 * **Load**: requires `CRC(buf+80, 4944)` to equal both stored copies; then 5028 bytes are copied to `SG_CHECKSUM`, the RNG is reseeded from save statistics, and `engine_restore_game_status` recomputes derived character/GF stats. No version or region checks beyond the magic.
 * The PSX read-back verify states survive in the code but are **dead on PC**, and a leftover **debug quick-loader** (`Save_DebugLoadSaveFileByPath_UNUSED`) loads a raw file by path expecting magic 0x0FF8 with no CRC check.
 
@@ -69,7 +71,7 @@ A speed-up patch would (a) let the bar cap jump immediately (scan several files 
 
 ## Chocobo World
 
-`save\chocorpg` is `[u32 size][LZSS]` of 514 bytes: u16 magic 0x08FF + 512 bytes of Pocketstation world data. The savemap keeps a 64-byte mirror (`SG_CHOCOBO_WORLD_DATA`, savemap+4960) with a once-randomized world ID. Export writes a 128-byte region into chocorpg (converting Boko's level, clearing collected item counters); import decodes item-class counts into (item, quantity) pairs added to the inventory and merges event/level data back. The transfer screen is menu program 27, invoked from the card screen.
+`save\chocorpg` is `[u32 size][LZSS]` of 514 bytes: u16 magic 0x08FF + 512 bytes of Pocketstation world data. The savemap keeps a 64-byte mirror (`SG_CHOCOBO_WORLD_DATA`, savemap+4960) with a once-randomized world ID. Export writes a 128-byte region into chocorpg (converting Boko's level, clearing collected item counters); import decodes item-class counts into (item, quantity) pairs added to the inventory and merges event/level data back. In the file, level, HP and item counts are BCD and level 100 is 0; in the savemap the level is a plain number. The same file serves the two slots. The transfer screen is menu program 27, invoked from the card screen.
 
 ## Function addresses
 

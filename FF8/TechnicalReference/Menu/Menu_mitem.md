@@ -46,7 +46,7 @@ The meaning of `param1` and `param2` **depends entirely on `type`**. See the per
 | 3   | `0x08` | `TARGET_ALL`       | Hits every valid target on one side; no cursor.                                                   |
 | 4   | `0x10` | `TARGET_ALL_BOTH`  | Hits characters **and** GFs together. Only Cottage uses this.                                     |
 | 5   | `0x20` | `TARGET_DEAD`      | Valid on KO'd targets; the cursor auto-selects a dead target on open.                             |
-| 6   | `0x40` | `QUISTIS_ONLY`     | Target mask is forced to party slot 3 (Quistis). Used by all limit-break items.                   |
+| 6   | `0x40` | `QUISTIS_ONLY`     | Only character 3 (Quistis) can be the target; nobody during a Laguna dream. Used by all limit-break items.                   |
 | 7   | `0x80` | `GF_COMPAT_OTHERS` | *(type 16 only)* Also applies `param2 / 2` as a penalty to every non-target GF.                   |
 
 **Exception:** for `type == 9` (magazines), byte `flags` is **dead data**. An exhaustive sweep of the engine
@@ -104,9 +104,9 @@ LUT value `0` (and the unused `7`) mean *no effect* — the item cannot be consu
 | 8    | `AMMO`              | 0   | —                     | —                    | Irvine's ammunition                                                 |
 | 9    | `MAGAZINE`          | —   | first page            | last page            | Opens the magazine reader (states 80–93). Pages are [mmag.bin](../mmag/) entry indices; the reader uses the items module's own mmag.bin copy (`mmagbuffer`) |
 | 10   | `REFINE_ONLY`       | 0   | —                     | —                    | Inert; exists only as refine input                                  |
-| 11   | `RENAME_CARD`       | —   | —                     | —                    | Queues field event `(gfIndex + 3) \| 0x80`                          |
-| 12   | `PET_NAMETAG`       | —   | —                     | —                    | Queues field event `130`; blocked by `MAP_SEAL_RESURRECTION_LOCKED` |
-| 13   | `CHOCOBO_TAG`       | —   | —                     | —                    | Requires `sub_4AD350()->FlagInfo & 1`; queues field event `147`     |
+| 11   | `RENAME_CARD`       | —   | —                     | —                    | Opens the name entry for the GF chosen                              |
+| 12   | `PET_NAMETAG`       | —   | —                     | —                    | Opens the name entry for Angelo; refused when Angelo is disabled    |
+| 13   | `CHOCOBO_TAG`       | —   | —                     | —                    | Opens the name entry for Boko; refused when Boko is not known       |
 | 14   | `MAGICAL_LAMP`      | —   | —                     | —                    | Grants GF 5 (Diablos); consumes the item immediately                |
 | 15   | `SOLOMON_RING`      | —   | —                     | —                    | Checks `mthomasbuffer` recipe, grants GF 11 (Doomtrain)             |
 | 16   | `GF_COMPATIBILITY`  | 5   | GF id, or `255` = all | amount               | `flags & 0x80` also penalizes other GFs by `amount / 2`             |
@@ -159,7 +159,7 @@ Used by `param2` on type 20. `param1` is the amount added.
 | `0x20` | Spd  |
 | `0x40` | Luck |
 
-The item menu previews which stat will be raised: `case 11` reads `param2` and takes its first set bit.
+The item menu previews which stat will be raised: `case 11` reads `param2` and takes its first set bit. The **base** stat goes up, to 9999 at most for HP and 255 for the others.
 
 ---
 
@@ -179,6 +179,8 @@ Used by `param1` on type 16.
 ## Unused / duplicate types
 
 Types **2** and **5** (full revive, `sub_4FC350`) are referenced by the action LUT but no item in `mitem.bin` uses them. The function is unreachable from this table.
+
+Types **0** and **21** differ on a Zombie: type 0 is refused unless it also cures Zombie, type 21 cures its statuses.
 
 Types **0/3**, **1/4** and **2/5** are pairwise identical from the field menu's perspective: same LUT entry, and the character-vs-GF distinction is already carried by `flags` bits
 1 and 2. The split must be meaningful to the **battle-side** item handler, which reads the same table.

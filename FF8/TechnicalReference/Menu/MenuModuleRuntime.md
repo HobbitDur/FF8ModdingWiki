@@ -18,7 +18,7 @@ All menu resource files are loaded **once**, by `LoadMenuFiles` — registered a
 
 ## Module loops using the menu system
 
-Three registered module loops share the same init/exit (`menu_init` / `menu_exit`):
+Three registered module loops share the same init/exit (`MenuModule_Enter` / `MenuModule_Exit`):
 
 | Loop | Used for |
 |------|----------|
@@ -33,7 +33,7 @@ All three run a 60 fps frame limiter (busy-wait on the high-resolution timer) �
 Two globals select what the menu module shows:
 
 * `menu_id` — the menu to open. Observed values: 25 = title screen, 0x80000000 = the full in-game pause menu, `GF id + 5` = the "GF obtained" tutorial screens, and field scripts pass their menu ID through `MenuState_opcode_menu_id` (MENUNORMAL, MENUSHOP, MENUNAME... opcodes).
-* `menu_sub_id` — sub-parameter; for the pause menu it carries the save-enabled bits (`canSaveHere | 1` when opened from the field).
+* `menu_sub_id` — sub-parameter; for the main menu, bit 0 = the player can save here, bit 1 = the player can change the party (the `MENUPHS` opcode passes 2).
 
 ## The menu host state machine
 
@@ -51,9 +51,39 @@ The return value is 0 while the menu runs. **Bit 0x400 = menu closed**; the low 
 
 Inside the host, menus run as **programs** on a small stack machine. The requested menu ID (a *hosted id*) is mapped by `Menu_StartHostedProgram` to a *program id* — an index into **`Menu_ProgramTable`** (33 entries of `{init_function, mngrp_group}`). Programs invoke children with `Menu_InvokeProgram`, which pushes the program stack and loads the child's mngrp file group.
 
-Hosted ids: 0/default = main menu (param = "can save here") · 1 = party select · 2/3/4 = name entry Squall/Rinoa/Angelo · 5–20 = name entry GF 0–15 (post-battle GF naming = GF id + 5) · 22 = save-point menu (param = save flags) · 23 = shop (param = shop index; 21 opens the junk shop) · 24 = game-over Continue · 25 = title · 26 = tutorial · 27/28 = name Boko/Griever · 29 = tutorial direct page.
+Hosted ids: 0/default = main menu (param = the two bits of `menu_sub_id`) · 1 = party select · 2/3/4 = name entry Squall/Rinoa/Angelo · 5–20 = name entry GF 0–15 (post-battle GF naming = GF id + 5) · 22 = choice of who plays Kiros and Ward in a Laguna dream (param = mask of the dream members present: 1 Laguna, 2 Kiros, 4 Ward), opened by the `JUNCTION` opcode with mode 3 · 23 = shop (param = shop index; 21 opens the junk shop) · 24 = game-over Continue · 25 = title · 26 = tutorial · 27/28 = name Boko/Griever · 29 = tutorial direct page.
 
-Program table (index = program id): 0 root idle · 1 main menu · 2 item · 3 magic · 4 GF · 5 status · 6 game-over title variant · 7 card album · 8 config · 9/10 party select · 11 shop · 12 junk shop (weapon remodel) · 13 save menu · 14 Tonberry Call Shop · 15 name entry · 16 title · 17 junction · 18 junction demo · 19 refine (incl. Card Mod) · 20 tutorial · 21 Information hypertext browser ([TextBox pages](../mngrp-textbox-section/)) · 22 game-controls image browser (raw 63-65) · 23 SeeD written test · 24 GF demo · 25/26/31 [tutorial book viewers](../mmag/) (battle tutorial / card rules / card icons) · 27 Chocobo World screen ([mmag2.bin](../mmag2/)) · 28 limit-break demos · 29 character-switch demo · 30 tutorial direct · 32 partyRest (no UI). The main menu maps its entries to submenu program ids through a small byte table (low 5 bits per entry).
+Program table (index = program id): 0 root idle · 1 main menu · 2 item · 3 magic · 4 GF · 5 status · 6 save and load screen (Save, and Continue after a game over) · 7 card album · 8 config · 9/10 party select · 11 shop · 12 junk shop (weapon remodel) · 13 choice of the dream party · 14 Ability menu (Call Shop, refining...) · 15 name entry · 16 title · 17 junction · 18 junction demo · 19 refine (incl. Card Mod) · 20 tutorial · 21 Information hypertext browser ([TextBox pages](../mngrp-textbox-section/)) · 22 game-controls image browser (raw 63-65; no line of the Tutorial opens it on PC) · 23 SeeD written test · 24 GF demo · 25/26/31 [tutorial book viewers](../mmag/) (battle tutorial / card rules / card icons) · 27 Chocobo World screen ([mmag2.bin](../mmag2/)) · 28 limit-break demos · 29 character-switch demo · 30 tutorial direct · 32 partyRest (no UI). 
+### Main menu entries
+
+`Menu_MainMenu_Entries` has one `{text id, action}` pair per line. The low 5 bits of the action are the program id; bit 0x80 = a character is chosen first. Bits 0x40 (party members only) and 0x20 (not when KO) exist in the code, but no entry has them.
+
+| Entry    | Action | Program | Disabled when                                       |
+|----------|--------|---------|-----------------------------------------------------|
+| Junction | `0x91` | 17      | no GF                                               |
+| Item     | `0x02` | 2       | sealed by the field                                 |
+| Magic    | `0x83` | 3       |                                                     |
+| Status   | `0x85` | 5       |                                                     |
+| GF       | `0x04` | 4       | no GF                                               |
+| Ability  | `0x0E` | 14      | no menu ability, or GF sealed by the field          |
+| Switch   | `0x0A` | 10      | only one character                                  |
+| Card     | `0x07` | 7       |                                                     |
+| Config   | `0x08` | 8       |                                                     |
+| Tutorial | `0x14` | 20      |                                                     |
+| Save     | `0x06` | 6       | the player can't save here, or sealed by the field  |
+
+### Auto junction
+{: #auto-junction }
+
+Auto empties the 19 junction places of the character, then fills the targets one after the other, in the order of a list of `JUNCTION_AUTO_ORDERS`. Each target takes the best spell still free: the highest `junction value × stock` (for elements and statuses, `value × number of elements or statuses × stock`). A score of 0 or less is never chosen. Elem-Def and ST-Def take the first empty place of the four.
+
+| List | Order                                                                                      |
+|------|--------------------------------------------------------------------------------------------|
+| Atk  | Str, Spd, Eva, Hit, Luck, HP, Vit, Mag, Spr, Elem-Atk, ST-Atk, Elem-Def, ST-Def            |
+| Mag  | Mag, Spd, HP, Str, Vit, Spr, Eva, Hit, Luck, Elem-Atk, ST-Atk, Elem-Def, ST-Def            |
+| Def  | HP, Vit, Spr, Eva, **ST-Atk**, ST-Def, Str, Mag, Spd, Hit, Luck, Elem-Atk, **Elem-Def**    |
+
+The Def list fills ST-Atk early and Elem-Def last, on PlayStation too: the two numbers look swapped. Each list is a row of target numbers (0 to 8 = HP to Luck, 9 Elem-Atk, 10 ST-Atk, 11 Elem-Def, 12 ST-Def) ended by `0xFF`.
 
 ## Text engine (TEXT_LAYER)
 
@@ -67,7 +97,7 @@ All menu and dialog text renders through 8 window slots of 60 bytes at **`TEXT_L
 
 At session begin the host loads `mngrphd.bin` (the offset index into [mngrp.bin]({{ site.baseurl }}/technical-reference/menu/mngrpbin-file-format/)). `Menu_LoadMngrpGroupAsync(group)` then loads the program's file group and its shared text sub-file into menu VRAM (+0x2E000), where `getMenuString(1, section, index, variant)` reads the two-level word-offset (tkmnmes) format. Requests go through an 8-entry async ring (0x1D750D0); TIM sub-files are flagged by `Menu_RegisterTexUpload` for VRAM upload after the read.
 
-Each 20-byte ring entry is `{status, file_id, group_id, dest, callback, cb_arg}`. `Menu_FileLoadQueue_Process` pops entries: a `file_id` ≥ 0 is a **raw mngrphd entry index** (entry = `mngrphd + 8·file_id`); `file_id` = -1 loads the whole named file of `Menu_GroupFileTable[group]` (the PSX menuXXX.ovl names, mngrp.bin for group 17). Bit 0 of the mngrphd seek selects the copy mode: set → raw copy from `seek − 1` (all 118 PC entries); clear → LZS decompression via `File_LoadRange_LZSDecompress` (PSX leftover, unused on PC). Groups 1/8/11/12 share text kind 1 (tkmnmes2, entry 1), the other groups kind 2 (tkmnmes3, entry 2); group 0 text (tkmnmes1, entry 0) lives in its own 0x800 buffer.
+Each 20-byte ring entry is `{status, file_id, group_id, dest, callback, cb_arg}`. `Menu_FileLoadQueue_Process` pops entries: a `file_id` ≥ 0 is a **raw mngrphd entry index** (entry = `mngrphd + 8·file_id`); `file_id` = -1 reads nothing for the groups 0 to 17 on PC, only the callback runs: their names in `Menu_GroupFileTable` are the PlayStation files (menuXXX.ovl). Bit 0 of the mngrphd seek selects the copy mode: set → raw copy from `seek − 1` (all 118 PC entries); clear → LZS decompression via `File_LoadRange_LZSDecompress` (PSX leftover, unused on PC). Groups 1/8/11/12 share text kind 1 (tkmnmes2, entry 1), the other groups kind 2 (tkmnmes3, entry 2); group 0 text (tkmnmes1, entry 0) lives in its own 0x800 buffer.
 
 ### mngrp section consumers (raw mngrphd entry indices)
 
@@ -78,7 +108,7 @@ Each 20-byte ring entry is `{status, file_id, group_id, dest, callback, cb_arg}`
 | 7 | Magazine picture sprites (SP2 quad-list format), loaded by the tutorial, magazine and save-point card viewers |
 | 9, 10 | face1/face2: the two main-menu UI texture pages, reloaded on every sub-screen exit |
 | 12 | magita.tim: tutorial/magazine/item-use background texture |
-| 20/24/28/44/48/71/180 | Magazine category bases; page = base + mmag.bin entry byte 23 (Weapons Monthly 1st / Pet Pals / Weapons Monthly monthly / Occult Fan / Cards / Combat King & TT tutorial / Chocobo World) |
+| 20/24/28/44/48/71/180 | Magazine category bases; page = base + mmag.bin entry byte 23 (Combat King / Pet Pals / Weapons Monthly / Occult Fan / cards / battle and card rules / Chocobo World and card icons) |
 | 48 + page | Card Album pages 0-9 (mc00–mc09) |
 | 87 | Book/magazine viewer text |
 | 90 | Chocobo World intro story (save-point screen) |
@@ -113,9 +143,9 @@ Per-menu inits also load extras outside mngrp (magsort.bin, pet_exp.bin, shop.bi
 |------|---------|-------------|
 | `LoadMenuFiles` | 0x470340 | One-time menu resource loading (engine exit_main) |
 | `MenuReadFiles` | 0x4A1BF0 | mngrp & co. file loading |
-| `menu_init_sub_4A2280` | 0x4A2280 | Module enter_main (timer + init) |
+| `MenuModule_Enter` | 0x4A2280 | Module enter_main (timer + init) |
 | `menu_init_sub_4972D0` | 0x4972D0 | Menu system init |
-| `menu_exit_sub_4A22A0` | 0x4A22A0 | Module exit_main |
+| `MenuModule_Exit` | 0x4A22A0 | Module exit_main |
 | `menu_or_tuto_main_loop_1` | 0x4A22C0 | In-game menu / tutorial module loop |
 | `menu_endcombat_victory_main_loop` | 0x4A2690 | Post-battle victory screens loop |
 | `FFTitleMenuModule_main_loop` | 0x4A24B0 | Title screen loop |
@@ -140,6 +170,8 @@ Per-menu inits also load extras outside mngrp (magsort.bin, pet_exp.bin, shop.bi
 | `menu_id` | 0x1D2BB98 | Requested menu ID |
 | `menu_sub_id` | 0xB87798 | Menu sub-parameter (save-enable bits...) |
 | `menu_result_flags` | 0x1D2BB9C | Result returned to the module handler |
+| `Menu_MainMenu_Entries` | 0xB87FE0 | 11 × {text id, action} main menu entries, ended by 0xFF (global variable/data, not a function) |
+| `JUNCTION_AUTO_ORDERS` | 0xB885F8 | Pointers to the three Auto lists: 0xB885C8 (Atk), 0xB885D8 (Mag), 0xB885E8 (Def) (global variable/data, not a function) |
 | `Menu_TutorialDemoRecords` | 0xB88360 | 9 × 12-byte tutorial demo records (global variable/data, not a function) |
 | `Menu_TutorialPageList` | 0xB88570 | Tutorial page-browser TIM list `{63, 64, 65, -1}` (global variable/data, not a function) |
 

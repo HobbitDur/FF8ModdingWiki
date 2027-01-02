@@ -7,7 +7,7 @@ permalink: /technical-reference/menu/shop-shopbin/
 
 # Shop.bin doc
 
-The file shop.bin is composed of 20 shops, each shop having 16 items. Each item as 2 values: The item itself, and the rarity. When "rare" is checked, the item will be shown in shop
+The file shop.bin is composed of 20 shops, each shop having 16 items. Each item has 2 values: the item itself, and the rarity. A rare item (rarity from 0 to 128) is shown in the shop
 only if the player as the ability "[Familiar](https://finalfantasy.fandom.com/wiki/Familiar_(Final_Fantasy_VIII))" of tonberry.
 The shop list is sorted, meaning that there is no offset, and the X<sub>eme</sub> shop is hardlink to a specific shop.
 
@@ -17,14 +17,19 @@ A field script opens a shop with the **`MENUSHOP`** opcode (handler `SCRIPT_MENU
 
 | Field shop ID | Remapped value | Result |
 |---------------|----------------|--------|
-| 0 – 20 | 0 – 20 (identity) | Item shop — shop.bin record N |
+| 0 – 19 | 0 – 19 (identity) | Item shop — shop.bin record N |
+| 20 | 20 | Reads after the end of the file: shop.bin has no record 20 |
 | 21 – 31 | 0 | Falls back to item shop 0 (effectively invalid) |
 | **32 – 42** | **21** | **Junk Shop** (weapon remodel) |
 | 43 – 51 | 0 | Falls back to item shop 0 |
 
-The value **21 is a reserved sentinel**, not a real item shop: when `SHOP_ID_REMAP_TABLE[id] == 21` the program branches to the Junk Shop (`Menu_Prog12_JunkShop_Init`, weapon-upgrade menu built from mwepon.bin), never touching shop.bin. This is why **shop ID 32 appears to have "no shop"** — it is not an item shop at all, it is the first of the 11 junk-shop IDs (32–42). All eleven behave identically: the junk-shop code ignores which ID was used, so 32–42 all open the same weapon-remodel menu.
+The value **21 is a reserved sentinel**, not a real item shop: when `SHOP_ID_REMAP_TABLE[id] == 21` the program branches to the Junk Shop (`Menu_Prog12_JunkShop_Init`, weapon-upgrade menu built from mwepon.bin), never touching shop.bin. This is why **shop ID 32 appears to have "no shop"** — it is not an item shop at all, it is the first of the 11 junk-shop IDs (32–42). They all open the same weapon-remodel menu; the ID only chooses the name shown: 32 to 39 each have their own, 40 to 42 have none.
 
-Consequently shop.bin only needs records **0–20** (the 21 item shops); IDs in 21–31 and 43+ are unused and fall back to shop 0.
+IDs in 21–31 and 43+ are unused and fall back to shop 0.
+
+## Limits
+
+The player buys up to 100 of an item, and gil stops at 99,999,999. The savemap keeps 20 bytes per shop: one per item, 1 if it was on sale the last time, then one set to 1 once the shop was visited, which makes it available in Call Shop.
 
 ## Reference
 
@@ -41,7 +46,7 @@ Consequently shop.bin only needs records **0–20** (the 21 item shops); IDs in 
 | Data size | Description                                         |
 |-----------|-----------------------------------------------------|
 | 1 byte    | [Item ID](#items)                                   |
-| 1 byte    | Rarity _<br/><br/> 0x00 - Rare <br/> 0xFF - Common_ |
+| 1 byte    | Rarity: 0 to 128 = rare, sold only with Familiar; 129 to 255 = common, always sold. The original file only has 0x00 and 0xFF |
 
 ## Shop description
 

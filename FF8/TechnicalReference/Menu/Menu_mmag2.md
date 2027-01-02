@@ -21,6 +21,8 @@ Differences from the magazine viewer in how the fields are used:
 * **Page textures**: all entries use category 6 (base raw file 180): page 0 = raw 180 (story pictures),
   page 1 = raw 181 (manual pictures).
 
+The three story pages last 760, 824 and 690 frames. The manual shows the entries 3 to 9 and 11; **entry 10 is never shown**.
+
 ## Entry map (English PC release)
 
 | Entries | Content                                  | Text ids (raw 90) | Page picture |

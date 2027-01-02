@@ -44,18 +44,20 @@ Observed values across the retail file:
 
 | Value | Bits set        | Meaning |
 |-------|-----------------|---------|
-| `0x00`| —               | Spell is hidden from the field Magic menu. |
+| `0x00`| —               | Spell shown in grey in the field Magic menu; choosing it is refused. |
 | `0x03`| bit0 + bit1     | Usable in the menu, targets a **living** ally. |
 | `0x23`| bit0 + bit1 + bit5 | Usable in the menu, targets a **KO'd** ally (revive spells). |
 
 **Important — what the PC executable actually reads:** the magic-menu code touches this buffer at only two places, and both mask it with `& 1`:
 
-- Drawing a magic-list row (`sub_4F7140`) — `menuUsableFlags & 1` picks the text colour: bit clear → the spell is drawn greyed-out/disabled; bit set → normal, selectable.
+- Drawing a magic-list row (`Menu_Magic_DrawUsableRow`) — `menuUsableFlags & 1` picks the text colour: bit clear → the spell is drawn greyed-out/disabled; bit set → normal, selectable.
 - The main field magic menu (`Menu_Prog03_MagicMenu_Update`) — same `& 1` test to decide whether the entry is enabled.
 
 So on the PC port **only bit 0 (`0x01`) is consulted** — `0x03` and `0x23` are treated identically (both "usable"). The higher bits (`0x02`, `0x20`) are never read.
 
 The living-vs-KO'd distinction that the `0x23` value seems to encode is instead derived at runtime from the spell's **kernel `AttackType`**: the game recognises revive spells (Life / Full-life) through the `ATTACK_TYPE_REVIVE … ATTACK_TYPE_REVIVE_AT_FULL_HP` range, not through this byte. This can be seen in the same draw routine, where revive spells are greyed out when the Resurrection map-seal is active (`checkMapSeal(MAP_SEAL_RESURRECTION_LOCKED)` + `K_MAGIC[id].attackType`). Bits `0x02`/`0x20` therefore appear to be legacy/informational data carried over from the PSX version and have no effect on the retail PC EXE.
+
+A spell made usable here also needs a kernel `AttackType` that the menu can apply, **3, 5 or 6**. With any other, it can be chosen but is refused on the target.
 
 ## Menu-usable spells in the retail file
 
@@ -85,6 +87,6 @@ The file is read into a fixed buffer at menu init (`MenuReadFiles`) and re-read 
 | `mmagicbinbuffer`             | `0x1D2BB10` | Loaded file buffer: `mmmagicData[57]`, indexed by magic ID. |
 | `MenuReadFiles`               | `0x4A1C7A`  | Loads `mmagic.bin` into the buffer. |
 | `Menu_Prog03_MagicMenu_Update`| `0x4F02F0`  | Field magic menu; tests `menuUsableFlags & 1` at `0x4F0625`. |
-| `sub_4F7140`                  | `0x4F7140`  | Draws a magic-list row; tests `menuUsableFlags & 1` at `0x4F71E9`. |
+| `Menu_Magic_DrawUsableRow`    | `0x4F7140`  | Draws a magic-list row; tests `menuUsableFlags & 1` at `0x4F71E9`. |
 | `sub_4C0B30`                  | `0x4C0B30`  | Rebuilds the magic list (re-reads the file). |
 | `MenuFreeFiles`               | `0x4A1EC0`  | Frees the buffer. |
