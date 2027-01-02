@@ -99,7 +99,7 @@ Same shape as Section 2 but for post-Lunar-Cry encounters. Always `0x08` in the 
 
 Same shape as Section 3 (16-byte groups of 8 × `uint16`), but for Lunar Cry encounters. To find the post-Lunar-Cry group at a given location, look up Section 0 with `region == 10` (Esthar) and subtract `80` from the resulting `esi` — that is the index into Section 5.
 
-The battle rates of Section 4 are read one row too late for group 80, the plateaus of Esthar (ground 14): the game only takes the new rate from group 81 on. The plateaus keep their rate of 2 from Section 2, with the new battles of Section 5.
+The battle rates of Section 4 are read one row too late for group 80, the plateaus of Esthar (ground 14): the game only takes the new rate from group 81 on. The plateaus keep their rate of 2 from Section 2, with the new battles of Section 5 (see [Bugs of the original game]({{ site.baseurl }}/technical-reference/list/game-bugs/#plateaus)).
 
 ---
 
@@ -543,7 +543,7 @@ The section is `0x2C` (44) bytes of header followed by exactly **128** four-byte
 
 ### Mapping to the EXE draw table
 
-Record index `N` (0..127) is world draw point `N`; its magic/refill/high-yield lives at EXE `DrawPointData[128 + N]`, i.e. **Draw ID `129 + N`** in the 1-based numbering used by [Draw point]({{site.baseurl}}/technical-reference/exedata/draw-point/). Record 127 is the unused final entry (`x=y=sub_id=0`, Draw ID 256). The section is parsed by `Wmset_ParseSections` into the global `dword_2040124`.
+Record index `N` (0..127) is world draw point `N`; its magic/refill/high-yield lives at EXE `DrawPointData[128 + N]`, i.e. **Draw ID `129 + N`** in the 1-based numbering used by [Draw point]({{site.baseurl}}/technical-reference/exedata/draw-point/). Record 86 (draw point 215) is on the sea and cannot be reached (see [Bugs of the original game]({{ site.baseurl }}/technical-reference/list/game-bugs/#flare)). Record 127 is the unused final entry (`x=y=sub_id=0`, Draw ID 256). The section is parsed by `Wmset_ParseSections` into the global `dword_2040124`.
 
 ---
 

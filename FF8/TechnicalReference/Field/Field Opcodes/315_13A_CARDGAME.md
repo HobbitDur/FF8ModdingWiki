@@ -415,6 +415,8 @@ So the search always reaches its depth. A higher number of positions per frame m
 
 [GETCARD](../136-getcard/), [SETCARD](../15e-setcard/), [LBL](../005-lbl/)
 
+Mistakes of the opponents, of Plus and of the combos: [Bugs of the original game]({{ site.baseurl }}/technical-reference/list/game-bugs/#triple-triad)
+
 ## PC implementation
 
 | Function | Address | Role |

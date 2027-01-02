@@ -59,7 +59,7 @@ Returns 1 (true), −1 (false), or 0 (not a condition → treated as an action b
 | FF19 | vehicle arg comes down to let the party off (state 5 = Ragnarok/50, state 8 = Garden/48) |
 | FF1A | touched object's model == arg |
 | FF1B | touched object's model == arg and it is not one of the 8 reserved vehicle slots |
-| FF1C | nearest-object model == arg, player facing it (45° at most; on one side the test passes up to half a turn away) |
+| FF1C | nearest-object model == arg, player facing it (45° at most; on one side the test passes up to half a turn away, see [Bugs of the original game]({{ site.baseurl }}/technical-reference/list/game-bugs/#back-turned)) |
 | FF1D | same as FF1C plus not-a-vehicle-slot check |
 | FF1E | always false |
 | FF20 | button pressed this frame (arg = mask, −1 = any incl. stick deflection > 45) |

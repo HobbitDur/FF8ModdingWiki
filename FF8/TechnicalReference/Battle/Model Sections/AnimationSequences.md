@@ -913,7 +913,7 @@ The original game only uses `64` to `67`, in the final fight.
 Stage 142 is the one of the final fight. Two more things are in the code but do not show:
 
 - `66` leaves a trail behind what moves. The original game copies the picture shown on the screen over the new one; FFNx copies the new one over itself.
-- `64` changes the colours of the stage, by drawing over its palettes in the PlayStation video memory. The PC version cannot do it.
+- `64` changes the colours of the stage, by drawing over its palettes in the PlayStation video memory. The PC version cannot do it (see [Bugs of the original game]({{ site.baseurl }}/technical-reference/list/game-bugs/#final-stage)).
 
 **Example** (Griever, c0m122, sequence 18): `83 64`. Start the fast clouds and the shake.
 
