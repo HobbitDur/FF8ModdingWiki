@@ -49,7 +49,7 @@ The world is a 32×24 grid of **segments** (8192 units each); a segment holds 4�
 1. **Ground probes** — 2 sets × 8 rows of 5 probes (44-byte records: world pos, segment-local pos, resolved triangle ptr, ground height, terrain type, state) are placed around the player/vehicles (`World_SetupGroundProbeRow`) and resolved against square blocks (`World_ResolveGroundProbes`, with an MRU triangle cache) using `World_PointInTriangleGetHeight` — an XZ point-in-triangle test with plane-interpolated height. This is the ground query every vehicle altitude/walkability check uses (`World_IsTriangleWalkable` tests the vehicle mask at tri+15).
 2. **Visible square list** — frustum-culled (`World_CullVisibleSquareList`) around the camera.
 3. **Near blocks** — full triangle emission per square (`World_DrawNearBlock_*`, with fog-overlay and Ragnarok-flight variants): vertices are camera-relativized and sunk by the horizon-curvature function (`World_PretransformBlockVertices`, curvature starts at `wm_curvatureStartDist`), projected (`World_ProjectTerrainVertices`), then emitted with per-triangle texture/CLUT selection and shade level.
-4. **Far blocks** — `World_DrawFarTerrainBlock` renders distant squares with the same curvature sink and texl detail LOD swap.
+4. **Blocks over 90 vertices** — they go to `World_DrawFarTerrainBlock`, which is not finished on PC: [the game freezes]({{site.baseurl}}/technical-reference/worldmap/worldmap-wmx-file-format/#limits). The distance plays no part, and no block of the original map has more than 90 vertices.
 5. **Texture animation** — beach/waterfall strips are advanced each frame by inline code in the world main loop (~0x540A8E) that updates the animated CLUT/tpage table and re-uploads 256×1 strips (`wmsets41_parse`).
 
 ## Function addresses
@@ -64,7 +64,7 @@ The world is a 32×24 grid of **segments** (8192 units each); a segment holds 4�
 | `World_UpdateAndDrawTerrain_NoFog` | 0x53C750 | Per-frame terrain update/draw, fogless variant |
 | `World_DrawNearBlock_Fog` / `_NoFog` | 0x552380 / 0x553FD0 | Near-square triangle emission |
 | `World_DrawNearBlock_RagnarokFlight_Fog` / `_NoFog` | 0x5519B0 / 0x5543A0 | Near-square emission, Ragnarok-flight variant |
-| `World_DrawFarTerrainBlock` | 0x5513A0 | Distant square rendering with LOD swap |
+| `World_DrawFarTerrainBlock` | 0x5513A0 | Blocks over 90 vertices; endless loop on PC |
 | `World_ResolveGroundProbes` | 0x53E2A0 | Resolves ground probes against square blocks |
 | `World_PointInTriangleGetHeight` | 0x402620 | XZ point-in-triangle height test |
 | `World_IsTriangleWalkable` | 0x53E6B0 | Tests the vehicle walkability mask of a triangle |

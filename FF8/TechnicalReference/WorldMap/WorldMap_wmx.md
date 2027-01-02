@@ -173,11 +173,11 @@ The order of F1, F2, F3 decides which side of the face exists. Seen from above, 
 | Limit                | Maximum                     | Original maximum |
 |----------------------|-----------------------------|------------------|
 | Polygons per block   | 255 (one byte)              | 173              |
-| Vertices per block   | 255 (one byte), see below   | 90               |
+| Vertices per block   | 90, see below               | 90               |
 | Normals per block    | 255 (one byte)              | 106              |
 | Bytes per segment    | 36864                       | 36076            |
 
-The engine transforms the vertices of a block in one go, in a buffer of 90 entries. A block with more than 90 vertices is drawn by another routine, `World_DrawFarTerrainBlock`, which transforms the vertices again for every polygon and does not draw the fog. No block of the original file is over 90, so the original game never uses this routine.
+The engine transforms the vertices of a block in one go, in a buffer of 90 entries. **A block with more than 90 vertices freezes the PC game** as soon as it is drawn: it goes to another routine, `World_DrawFarTerrainBlock`, where the function that gives the palette of land and sea triangles is an endless loop on PC.
 
 ## Block explained
 
