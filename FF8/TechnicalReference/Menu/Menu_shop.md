@@ -29,7 +29,7 @@ IDs in 21–31 and 43+ are unused and fall back to shop 0.
 
 ## Limits
 
-The player buys up to 100 of an item, and gil stops at 99,999,999. The savemap keeps 20 bytes per shop: one per item, 1 if it was on sale the last time, then one set to 1 once the shop was visited, which makes it available in Call Shop.
+The player can hold 100 of an item, so the shop sells at most 100 minus the number already held, and refuses when there are 100. Gil stops at 99,999,999. The savemap keeps 20 bytes per shop: one per item, 1 if it was on sale the last time, then one set to 1 once the shop was visited, which makes it available in Call Shop.
 
 ## Reference
 
