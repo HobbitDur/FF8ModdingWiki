@@ -144,7 +144,7 @@ Per-menu inits also load extras outside mngrp (magsort.bin, pet_exp.bin, shop.bi
 | `LoadMenuFiles` | 0x470340 | One-time menu resource loading (engine exit_main) |
 | `MenuReadFiles` | 0x4A1BF0 | mngrp & co. file loading |
 | `MenuModule_Enter` | 0x4A2280 | Module enter_main (timer + init) |
-| `menu_init_sub_4972D0` | 0x4972D0 | Menu system init |
+| `MenuFont_Init` | 0x4972D0 | Menu viewport, font and window textures |
 | `MenuModule_Exit` | 0x4A22A0 | Module exit_main |
 | `menu_or_tuto_main_loop_1` | 0x4A22C0 | In-game menu / tutorial module loop |
 | `menu_endcombat_victory_main_loop` | 0x4A2690 | Post-battle victory screens loop |
